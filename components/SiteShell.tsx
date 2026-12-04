@@ -14,7 +14,9 @@ type SiteShellProps = {
 
 function activeId(pathname: string): SectionId {
   if (pathname === "/") return "home";
-  const match = getNavItems().find((item) => item.href !== "/" && pathname.startsWith(item.href));
+  const match = getNavItems().find(
+    (item) => !item.external && item.href !== "/" && pathname.startsWith(item.href),
+  );
   return match?.id ?? "home";
 }
 
@@ -41,15 +43,21 @@ export default function SiteShell({ tagline, children }: SiteShellProps) {
 
       <main className="site-main">
         <nav className="site-nav action-bar" aria-label="サイト内ナビゲーション">
-          {getNavItems().map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              className={`action-btn${current === item.id ? " active" : ""}`}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {getNavItems().map((item) =>
+            item.external ? (
+              <a key={item.id} href={item.href} className="action-btn">
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`action-btn${current === item.id ? " active" : ""}`}
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="site-content">{children}</div>
