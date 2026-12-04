@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title-04">
+  <title id="title-04">案4：地球レコード</title>
+
+  <!-- Vinyl disc body -->
+  <circle cx="58" cy="68" r="46" fill="#2b2722"/>
+  <!-- Grooves -->
+  <circle cx="58" cy="68" r="38" fill="none" stroke="#f5eedc" stroke-width="2" stroke-opacity="0.35"/>
+  <circle cx="58" cy="68" r="31" fill="none" stroke="#f5eedc" stroke-width="2" stroke-opacity="0.3"/>
+
+  <!-- Globe center label -->
+  <circle cx="58" cy="68" r="23" fill="#4e73ab"/>
+  <ellipse cx="58" cy="68" rx="11" ry="23" fill="none" stroke="#f5eedc" stroke-width="2.6"/>
+  <line x1="35" y1="68" x2="81" y2="68" stroke="#f5eedc" stroke-width="2.6"/>
+  <path d="M39 56 Q58 61 77 56" fill="none" stroke="#f5eedc" stroke-width="2.2"/>
+  <path d="M39 80 Q58 75 77 80" fill="none" stroke="#f5eedc" stroke-width="2.2"/>
+  <circle cx="58" cy="68" r="23" fill="none" stroke="#b5493a" stroke-width="3.5"/>
+  <!-- Spindle hole -->
+  <circle cx="58" cy="68" r="4.5" fill="#f5eedc"/>
+
+  <!-- Tonearm & cartridge -->
+  <circle cx="107" cy="25" r="8" fill="#b5493a"/>
+  <circle cx="107" cy="25" r="3" fill="#f5eedc"/>
+  <path d="M107 25 L103 55 L88 68" fill="none" stroke="#b5493a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="81" y="64" width="13" height="8" rx="2.5" transform="rotate(-42 87.5 68)" fill="#b5493a"/>
+  <rect x="83" y="66" width="9" height="4" rx="1" transform="rotate(-42 87.5 68)" fill="#2b2722"/>
+</svg>

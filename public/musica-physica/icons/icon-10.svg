@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title-10">
+  <title id="title-10">案10：経線を宿す音符</title>
+
+  <!-- Flowing terracotta flag emerging cleanly from the right-tangent stem -->
+  <path
+    d="M74 20
+       C91 22 106 34 103 54
+       C96 43 87 38 74 37 Z"
+    fill="#b5493a"
+    stroke="#2b2722"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+
+  <!-- Tangent stem rising cleanly from the right side of the globe notehead -->
+  <line x1="74" y1="86" x2="74" y2="20" stroke="#2b2722" stroke-width="6.5" stroke-linecap="round"/>
+
+  <!-- Globe serving as the musical notehead (tangent to stem at x=74) -->
+  <circle cx="49" cy="87" r="25" fill="#4e73ab"/>
+  <ellipse cx="49" cy="87" rx="12" ry="25" fill="none" stroke="#f5eedc" stroke-width="3"/>
+  <line x1="24" y1="87" x2="74" y2="87" stroke="#f5eedc" stroke-width="3"/>
+  <path d="M29 74 Q49 80 69 74" fill="none" stroke="#f5eedc" stroke-width="2.6"/>
+  <path d="M29 100 Q49 94 69 100" fill="none" stroke="#f5eedc" stroke-width="2.6"/>
+  <circle cx="49" cy="87" r="25" fill="none" stroke="#2b2722" stroke-width="5"/>
+</svg>
