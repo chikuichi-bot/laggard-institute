@@ -7,12 +7,15 @@ export type SectionId =
   | "apps"
   | "amappola"
   | "map"
-  | "contact";
+  | "contact"
+  | "musica";
 
 export type NavItem = {
   id: SectionId;
   href: string;
   label: string;
+  /** サイト外（別アプリ）へのリンク。Next の basePath を付けない */
+  external?: boolean;
 };
 
 export const navItems: NavItem[] = [
@@ -28,10 +31,18 @@ export const navItems: NavItem[] = [
 
 const minimalNavIds = new Set<SectionId>(["news", "map", "contact"]);
 
-/** 本番は全項目。Lolipop ミニマル公開は営業日・地図・連絡のみ */
+/** 公開済み Musica Physica（MUSICA PHYSICA — Web Lab） */
+const musicaPhysicaNavItem: NavItem = {
+  id: "musica",
+  href: "/musica/",
+  label: "科学音楽",
+  external: true,
+};
+
+/** 本番は全項目。Lolipop ミニマル公開は営業日・地図・連絡 + 科学音楽 */
 export function getNavItems(): NavItem[] {
   if (process.env.NEXT_PUBLIC_LOLIPOP_MINIMAL === "1") {
-    return navItems.filter((item) => minimalNavIds.has(item.id));
+    return [...navItems.filter((item) => minimalNavIds.has(item.id)), musicaPhysicaNavItem];
   }
   return navItems;
 }
