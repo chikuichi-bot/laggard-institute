@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title-09">
+  <title id="title-09">案9：音叉と地球</title>
+
+  <!-- Vibration arcs off tuning fork prongs -->
+  <g fill="none" stroke="#b5493a" stroke-width="4.5" stroke-linecap="round">
+    <path d="M23 26 A22 22 0 0 0 23 54"/>
+    <path d="M13 20 A34 34 0 0 0 13 60" stroke-opacity="0.65"/>
+    <path d="M105 26 A22 22 0 0 1 105 54"/>
+    <path d="M115 20 A34 34 0 0 1 115 60" stroke-opacity="0.65"/>
+  </g>
+
+  <!-- Globe cradled between the prongs -->
+  <circle cx="64" cy="48" r="21" fill="#4e73ab" fill-opacity="0.18"/>
+  <circle cx="64" cy="48" r="21" fill="none" stroke="#4e73ab" stroke-width="4.5"/>
+  <ellipse cx="64" cy="48" rx="9.5" ry="21" fill="none" stroke="#4e73ab" stroke-width="3.2"/>
+  <line x1="43" y1="48" x2="85" y2="48" stroke="#4e73ab" stroke-width="3.2"/>
+  <path d="M47 38 Q64 43 81 38" fill="none" stroke="#4e73ab" stroke-width="2.8"/>
+  <path d="M47 58 Q64 53 81 58" fill="none" stroke="#4e73ab" stroke-width="2.8"/>
+
+  <!-- Scientific tuning fork -->
+  <g fill="none" stroke="#2b2722" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M35 20 V54 C35 72 48 84 64 84 C80 84 93 72 93 54 V20"/>
+    <line x1="64" y1="84" x2="64" y2="112"/>
+  </g>
+  <circle cx="64" cy="113" r="5.5" fill="#b5493a"/>
+</svg>
