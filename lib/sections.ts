@@ -365,6 +365,33 @@ export const apps: AppEntry[] = [
       },
     ],
   },
+  {
+    slug: "musica-physica",
+    name: "MUSICA PHYSICA",
+    /** アイコン候補 案1（選定前の仮置き · SVG） */
+    icon: "/icons/musica-physica.svg",
+    description:
+      "物理の方程式を、映像と音で体験する Web。式を選んで、しくみを見て、聴く。",
+    intro: [
+      "「MUSICA PHYSICA（ミュジカ・フィジカ）」は、万有引力や相対論、量子、カオスなど物理・数学の方程式を、リアルタイムの映像と生成音楽に変えて体験できる Web アプリです。教科書の式を読むだけでなく、動きと音で「式がやっていること」に触れるためのものです。",
+      "科学や音楽が好きな人、むずかしい式を感覚で味わってみたい人、学校や自習の合間に短い実験として開きたい人向けです。専門の計算ソフトでも、演奏ソフトでもありません。ブラウザで開いて、式を選ぶところから始められます。",
+      "使い方は三つです。式を選ぶ → 図でしくみを知る → 音楽を聴く。朝（紙）モードと夜モードの切り替え、かんたん／くわしくの解説もあります。音階・音色・速度を変えながら、同じ式を何度でも聴けます。いまは Web（https://lagado.jp/musica/）で公開中です。",
+    ],
+    gallery: [
+      "/apps/musica-physica/01.jpg",
+      "/apps/musica-physica/02.jpg",
+    ],
+    releasedAt: "2026-12-04",
+    updatedAt: "2026-12-10",
+    editions: [
+      {
+        platform: "web",
+        href: "https://lagado.jp/musica/",
+        releasedAt: "2026-12-04",
+        version: "0.5",
+      },
+    ],
+  },
 ];
 
 /** 委託制作（自作アプリと分けて掲載） */

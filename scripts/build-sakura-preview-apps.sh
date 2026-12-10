@@ -2,7 +2,7 @@
 # 私設プレビュー用: basePath=/preview-apps-intro で静的ビルドし、
 # www/preview-apps-intro/ に上げる束だけを作る（本番 lagado2026 には触れない）
 #
-# 含む: apps 紹介 · 街で見つけたモノ · 海で見つけたモノ · アマポーラ詩集 · Musica Physica アイコン候補
+# 含む: apps 紹介（MUSICA PHYSICA 含む）· 街で見つけたモノ · 海で見つけたモノ · アマポーラ詩集 · Musica Physica アイコン候補
 # 含まない: antiques · api/admin（本番公開面・認証付き本番とは別）
 # 注: 購入 API（Stripe）は静的束に含まない。購入ページは表示のみ（カード決済はプレビューでは動かない）
 set -euo pipefail
@@ -127,7 +127,8 @@ for name in \
   4s-camera.png \
   abomon-game.png \
   sorakara.png \
-  past-today.png
+  past-today.png \
+  musica-physica.svg
 do
   if [[ -f "public/icons/$name" ]]; then
     cp "public/icons/$name" "$OUT_ROOT/$ASSET_DIR/icons/$name"
@@ -172,6 +173,7 @@ cat > "$OUT_ROOT/README-UPLOAD.txt" <<EOF
 
 【URL】
   https://lagado.jp/preview-apps-intro/apps/
+  https://lagado.jp/preview-apps-intro/apps/musica-physica/
   https://lagado.jp/preview-apps-intro/city/
   https://lagado.jp/preview-apps-intro/sea/
   https://lagado.jp/preview-apps-intro/amappola/

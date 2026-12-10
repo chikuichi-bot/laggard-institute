@@ -79,7 +79,7 @@ export default function AppDetailView({ app, others }: AppDetailViewProps) {
               画面のようす
             </h2>
             <p className="app-detail-gallery-note">
-              App Store に掲載されている画面です（見た目の参考）。
+              実際の画面です（見た目の参考）。
             </p>
           </div>
           <ul className="app-detail-gallery">
