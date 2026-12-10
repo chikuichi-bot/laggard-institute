@@ -64,7 +64,7 @@ export default function AppsPage() {
   const commissionedByDate = sortAppsByReleasedAt(commissionedApps);
 
   return (
-    <SiteShell tagline="Lagado がつくった、小さなアプリたち。">
+    <SiteShell tagline="開発したアプリ。">
       <article className="content-card content-card--apps">
         <div className="apps-block horizontal-body">
           <p className="apps-lead">
