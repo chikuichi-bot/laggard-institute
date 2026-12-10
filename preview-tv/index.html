@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#1a1714" />
+  <title>Lagado TV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f5eedc;
+      --cream-deep: #e8dfc8;
+      --ink: #1c1814;
+      --ink-soft: #3a342c;
+      --phosphor: #f7f1e2;
+      --bezel: #2a2420;
+      --bezel-edge: #4a4038;
+      --glow: rgba(245, 238, 220, 0.22);
+      /* TV overscan / couch safe area */
+      --safe-x: max(4vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+      --safe-y: max(3.5vh, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      min-height: 100dvh;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(110% 90% at 50% 35%, #3a322c 0%, #1a1714 58%, #0b0a09 100%);
+      font-family: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+      overflow: hidden;
+    }
+
+    /* Full-bleed landscape stage — no phone column */
+    .room {
+      height: 100dvh;
+      height: 100vh;
+      width: 100%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: clamp(0.4rem, 1.4vh, 1rem);
+      padding:
+        calc(var(--safe-y) + 0.4rem)
+        var(--safe-x)
+        calc(var(--safe-y) + 0.6rem);
+      align-content: stretch;
+    }
+
+    .brand {
+      margin: 0;
+      justify-self: center;
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+      font-weight: 700;
+      font-size: clamp(2.4rem, 5.2vw, 4.2rem);
+      letter-spacing: 0.22em;
+      color: var(--cream);
+      text-shadow: 0 0 28px var(--glow);
+      line-height: 1;
+      animation: brand-in 800ms ease-out both;
+    }
+
+    .tv {
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      background:
+        linear-gradient(160deg, #3d342e 0%, var(--bezel) 42%, #14110f 100%);
+      border: 1px solid var(--bezel-edge);
+      border-radius: clamp(16px, 1.6vw, 28px);
+      padding: clamp(10px, 1.4vw, 22px);
+      box-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: clamp(8px, 1.2vh, 14px);
+      position: relative;
+      animation: tv-rise 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .tv::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      translate: -50% 0;
+      width: min(18vw, 220px);
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1b1714, #5a5048, #1b1714);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+      pointer-events: none;
+    }
+
+    .screen-frame {
+      min-height: 0;
+      border-radius: clamp(12px, 1.2vw, 20px);
+      padding: clamp(8px, 1vw, 14px);
+      background: radial-gradient(circle at 28% 18%, #4a433c, #1f1a17 72%);
+      box-shadow: inset 0 0 0 2px #0f0d0b;
+      display: grid;
+    }
+
+    .screen {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: clamp(8px, 1vw, 14px);
+      background:
+        radial-gradient(120% 100% at 50% 0%, #fff8e8 0%, var(--phosphor) 48%, var(--cream-deep) 100%);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      align-content: stretch;
+      gap: clamp(0.6rem, 1.8vh, 1.2rem);
+      padding:
+        clamp(1rem, 2.8vh, 2rem)
+        clamp(1.2rem, 2.4vw, 2.4rem);
+      isolation: isolate;
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(28, 24, 20, 0.03) 0 1px,
+          transparent 1px 3px
+        );
+      pointer-events: none;
+      z-index: 2;
+      animation: scan 8s linear infinite;
+      opacity: 0.65;
+    }
+
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(75% 70% at 50% 42%, transparent 42%, rgba(28, 24, 20, 0.16) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      position: relative;
+      z-index: 3;
+      margin: 0;
+      text-align: center;
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      letter-spacing: 0.32em;
+      color: var(--ink-soft);
+    }
+
+    /* Landscape row of 3 huge channels */
+    .channels {
+      position: relative;
+      z-index: 3;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(0.75rem, 1.8vw, 1.6rem);
+      width: 100%;
+      align-self: stretch;
+    }
+
+    .ch {
+      appearance: none;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      justify-items: center;
+      align-content: center;
+      gap: clamp(0.35rem, 1.2vh, 0.9rem);
+      padding: clamp(1rem, 2.4vh, 1.8rem) clamp(0.7rem, 1.2vw, 1.2rem);
+      border: 3px solid var(--ink);
+      border-radius: clamp(14px, 1.4vw, 22px);
+      background: linear-gradient(180deg, #fffaf0 0%, var(--cream) 100%);
+      color: var(--ink);
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 10px 0 rgba(28, 24, 20, 0.12);
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ch:hover,
+    .ch:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 0 rgba(28, 24, 20, 0.14);
+      background: #fffdf6;
+      outline: none;
+    }
+
+    .ch:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 rgba(28, 24, 20, 0.16);
+    }
+
+    .ch:focus-visible {
+      outline: 4px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    .ch-num {
+      font-family: "Shippori Mincho", serif;
+      font-size: clamp(2rem, 4.2vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.8;
+    }
+
+    .ch-label {
+      font-family: "Shippori Mincho", serif;
+      font-size: clamp(1.55rem, 2.8vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      display: grid;
+      place-items: center;
+      max-width: 12em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .ch-go {
+      font-size: clamp(1.2rem, 2vw, 1.7rem);
+      font-weight: 700;
+      opacity: 0.65;
+      letter-spacing: 0.12em;
+    }
+
+    .hint {
+      position: relative;
+      z-index: 3;
+      margin: 0;
+      text-align: center;
+      font-size: clamp(1rem, 1.6vw, 1.35rem);
+      color: var(--ink-soft);
+      letter-spacing: 0.12em;
+    }
+
+    .dials {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-inline: clamp(6px, 1vw, 14px);
+      flex: 0 0 auto;
+    }
+
+    .dial {
+      width: clamp(28px, 2.4vw, 40px);
+      height: clamp(28px, 2.4vw, 40px);
+      border-radius: 50%;
+      border: 2px solid #6a5f52;
+      background:
+        conic-gradient(from 30deg, #2a2420, #8a7b68, #2a2420 70%, #cfc0a4 100%);
+      box-shadow: inset 0 0 0 4px #1a1613;
+      animation: dial-hum 4.5s ease-in-out infinite;
+    }
+
+    .dial:nth-child(3) { animation-delay: -1.4s; }
+
+    .power {
+      width: clamp(10px, 1vw, 14px);
+      height: clamp(10px, 1vw, 14px);
+      border-radius: 50%;
+      background: #7a9a5a;
+      box-shadow: 0 0 12px rgba(140, 190, 100, 0.75);
+      animation: power-pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes brand-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes tv-rise {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes scan {
+      from { background-position: 0 0; }
+      to { background-position: 0 120px; }
+    }
+    @keyframes dial-hum {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.12); }
+    }
+    @keyframes power-pulse {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+
+    /* Still landscape-first if the window is short: keep 3 columns, shrink type */
+    @media (max-height: 520px) {
+      .brand { font-size: clamp(1.6rem, 4.5vh, 2.4rem); }
+      .ch-label { font-size: clamp(1.15rem, 3.6vh, 1.7rem); }
+      .ch-num { font-size: clamp(1.4rem, 4vh, 2rem); }
+      .hint, .eyebrow { font-size: 0.95rem; letter-spacing: 0.18em; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="room">
+    <h1 class="brand">LAGADO</h1>
+    <section class="tv" aria-label="古いテレビ">
+      <div class="screen-frame">
+        <div class="screen">
+          <p class="eyebrow">チャンネルを選ぶ</p>
+          <nav class="channels" aria-label="3つのサイト">
+            <a class="ch" href="https://lagado.jp/omikuji_bunko/?tv=1">
+              <span class="ch-num" aria-hidden="true">1</span>
+              <span class="ch-label">おみくじ文庫</span>
+              <span class="ch-go" aria-hidden="true">開く</span>
+            </a>
+            <a class="ch" href="https://lagado.jp/soba/crt.html">
+              <span class="ch-num" aria-hidden="true">2</span>
+              <span class="ch-label">ランデヴーラジオ</span>
+              <span class="ch-go" aria-hidden="true">開く</span>
+            </a>
+            <a class="ch" href="https://lagado.jp/musica/?tv=1">
+              <span class="ch-num" aria-hidden="true">3</span>
+              <span class="ch-label">MUSICA PHYSICA</span>
+              <span class="ch-go" aria-hidden="true">開く</span>
+            </a>
+          </nav>
+          <p class="hint">横長テレビ用 · 押すと各サイトのTV表示へ</p>
+        </div>
+      </div>
+      <div class="dials" aria-hidden="true">
+        <span class="dial"></span>
+        <span class="power"></span>
+        <span class="dial"></span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Private Lagado TV portal — Basic auth (same user as preview-apps-intro)
+AuthType Basic
+AuthName "Lagado preview-tv"
+AuthUserFile "/HOME/www/preview-tv/.htpasswd"
+Require valid-user
+
+# Never list directory; keep portal private
+Options -Indexes
+DirectoryIndex index.html
+
+# Soft hardening
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
