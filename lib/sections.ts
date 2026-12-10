@@ -368,8 +368,8 @@ export const apps: AppEntry[] = [
   {
     slug: "musica-physica",
     name: "MUSICA PHYSICA",
-    /** アイコン候補 案1（選定前の仮置き · SVG） */
-    icon: "/icons/musica-physica.svg",
+    /** iPhone AppIcon 1024（musica-physica repo · AppIcon.appiconset / docs/brand/AppIcon-1024.png） */
+    icon: "/icons/musica-physica.png",
     description:
       "物理の方程式を、映像と音で体験する Web。式を選んで、しくみを見て、聴く。",
     intro: [

@@ -128,7 +128,7 @@ for name in \
   abomon-game.png \
   sorakara.png \
   past-today.png \
-  musica-physica.svg
+  musica-physica.png
 do
   if [[ -f "public/icons/$name" ]]; then
     cp "public/icons/$name" "$OUT_ROOT/$ASSET_DIR/icons/$name"
