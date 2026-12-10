@@ -3,11 +3,13 @@
 Owner-only channel switcher (old TV UI) for three Lagado sites.
 **Landscape / wide TV first** — three side-by-side channels, couch-sized type, overscan safe margins. Not a phone portrait stack.
 
-| Channel | Label | URL |
+| Channel | Label | Deep link (opens already in TV mode) |
 |---------|-------|-----|
-| 1 | おみくじ文庫 | https://lagado.jp/omikuji_bunko/ |
-| 2 | ランデヴーラジオ | https://lagado.jp/soba/ |
-| 3 | MUSICA PHYSICA | https://lagado.jp/musica/ |
+| 1 | おみくじ文庫 | https://lagado.jp/omikuji_bunko/?tv=1 |
+| 2 | ランデヴーラジオ | https://lagado.jp/soba/crt.html |
+| 3 | MUSICA PHYSICA | https://lagado.jp/musica/?tv=1 |
+
+Mechanisms: omikuji `?tv=1` → 展示モード; soba `crt.html` (existing CRT page); musica `?tv=1` → `startTv()` (skips confirm).
 
 ## Deploy (Sakura · private)
 
