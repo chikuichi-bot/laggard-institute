@@ -1,6 +1,7 @@
 # Lagado private TV portal
 
 Owner-only channel switcher (old TV UI) for three Lagado sites.
+**Landscape / wide TV first** — three side-by-side channels, couch-sized type, overscan safe margins. Not a phone portrait stack.
 
 | Channel | Label | URL |
 |---------|-------|-----|
