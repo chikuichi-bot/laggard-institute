@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title-03">
+  <title id="title-03">案3：軌道を巡る音符</title>
+
+  <!-- Back half of tilted orbit -->
+  <path d="M14 82 A54 20 -24 0 1 114 46" fill="none" stroke="#2b2722" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.4"/>
+
+  <!-- Earth sphere -->
+  <circle cx="60" cy="68" r="32" fill="#4e73ab" fill-opacity="0.18"/>
+  <circle cx="60" cy="68" r="32" fill="none" stroke="#2b2722" stroke-width="5"/>
+  <ellipse cx="60" cy="68" rx="15" ry="32" fill="none" stroke="#4e73ab" stroke-width="3.8"/>
+  <path d="M32 54 Q60 61 88 54" fill="none" stroke="#4e73ab" stroke-width="3.5"/>
+  <path d="M32 82 Q60 75 88 82" fill="none" stroke="#4e73ab" stroke-width="3.5"/>
+
+  <!-- Front half of tilted orbit -->
+  <path d="M114 46 A54 20 -24 0 1 14 82" fill="none" stroke="#2b2722" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Small orbital accent dot on lower-left -->
+  <circle cx="24" cy="83" r="4.5" fill="#b5493a"/>
+
+  <!-- Orbiting beamed eighth notes on upper-right -->
+  <g fill="#b5493a">
+    <ellipse cx="87" cy="48" rx="7.5" ry="5.5" transform="rotate(-18 87 48)"/>
+    <ellipse cx="107" cy="41" rx="7.5" ry="5.5" transform="rotate(-18 107 41)"/>
+    <path d="M91.5 47 V20 L114.5 13 V40 H109.5 V20.5 L96.5 24.5 V47 Z"/>
+  </g>
+</svg>

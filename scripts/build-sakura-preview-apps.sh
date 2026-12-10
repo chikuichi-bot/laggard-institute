@@ -2,7 +2,7 @@
 # 私設プレビュー用: basePath=/preview-apps-intro で静的ビルドし、
 # www/preview-apps-intro/ に上げる束だけを作る（本番 lagado2026 には触れない）
 #
-# 含む: apps 紹介 · 街で見つけたモノ · 海で見つけたモノ · アマポーラ詩集
+# 含む: apps 紹介 · 街で見つけたモノ · 海で見つけたモノ · アマポーラ詩集 · Musica Physica アイコン候補
 # 含まない: antiques · api/admin（本番公開面・認証付き本番とは別）
 # 注: 購入 API（Stripe）は静的束に含まない。購入ページは表示のみ（カード決済はプレビューでは動かない）
 set -euo pipefail
@@ -38,7 +38,7 @@ for path in "${SKIP_MOVE[@]}"; do
   stash_path_for_export "$path"
 done
 
-echo "→ 私設プレビュービルド basePath=${PREVIEW_BASE}（apps + city + sea + amappola）"
+echo "→ 私設プレビュービルド basePath=${PREVIEW_BASE}（apps + city + sea + amappola + musica-icons）"
 LOLIPOP_EXPORT=1 LOLIPOP_BASE_PATH="$PREVIEW_BASE" npm run build
 
 restore_skipped
@@ -71,6 +71,7 @@ copy_tree "apps"
 copy_tree "city"
 copy_tree "sea"
 copy_tree "amappola"
+copy_tree "musica-icons"
 
 # ルート HTML（あれば）
 if [[ -f "$SRC/index.html" ]]; then
@@ -110,6 +111,11 @@ if [[ -d public/uploads/amappola ]]; then
   echo "→ uploads/amappola を同梱"
   cp -R public/uploads/amappola "$OUT_ROOT/$ASSET_DIR/uploads/amappola"
 fi
+if [[ -d public/musica-physica ]]; then
+  echo "→ musica-physica アイコン SVG を同梱"
+  rm -rf "$OUT_ROOT/$ASSET_DIR/musica-physica"
+  cp -R public/musica-physica "$OUT_ROOT/$ASSET_DIR/musica-physica"
+fi
 
 mkdir -p "$OUT_ROOT/$ASSET_DIR/icons"
 for name in \
@@ -148,13 +154,14 @@ if [[ ! -f "$OUT_ROOT/$ASSET_DIR/index.html" ]]; then
   <p><a href="${PREVIEW_BASE}/city/">街で見つけたモノ</a></p>
   <p><a href="${PREVIEW_BASE}/sea/">海で見つけたモノ</a></p>
   <p><a href="${PREVIEW_BASE}/amappola/">アマポーラ詩集</a></p>
+  <p><a href="${PREVIEW_BASE}/musica-icons/">Musica Physica アイコン候補</a></p>
 </body>
 </html>
 EOF
 fi
 
 cat > "$OUT_ROOT/README-UPLOAD.txt" <<EOF
-私設プレビュー（apps + 街 + 海 + アマポーラ詩集）
+私設プレビュー（apps + 街 + 海 + アマポーラ詩集 + Musica Physica アイコン候補）
 
 【上げ先】
   さくら www/preview-apps-intro/ のみ
@@ -169,6 +176,7 @@ cat > "$OUT_ROOT/README-UPLOAD.txt" <<EOF
   https://lagado.jp/preview-apps-intro/sea/
   https://lagado.jp/preview-apps-intro/amappola/
   https://lagado.jp/preview-apps-intro/amappola/purchase/
+  https://lagado.jp/preview-apps-intro/musica-icons/
 EOF
 
 echo "→ 完了: $OUT_ROOT/$ASSET_DIR/"
@@ -181,3 +189,7 @@ echo "  sea:"
 find "$OUT_ROOT/$ASSET_DIR/sea" -name index.html 2>/dev/null | wc -l
 echo "  amappola:" 
 find "$OUT_ROOT/$ASSET_DIR/amappola" -name index.html 2>/dev/null | wc -l
+echo "  musica-icons:" 
+find "$OUT_ROOT/$ASSET_DIR/musica-icons" -name index.html 2>/dev/null | wc -l
+echo "  musica-physica svgs:" 
+find "$OUT_ROOT/$ASSET_DIR/musica-physica/icons" -name '*.svg' 2>/dev/null | wc -l
