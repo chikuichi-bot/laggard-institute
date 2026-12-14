@@ -177,13 +177,13 @@ export const apps: AppEntry[] = [
     ],
     gallery: ["/apps/past-today/01.jpg", "/apps/past-today/02.jpg"],
     releasedAt: "2026-11-03",
-    updatedAt: "2026-11-03",
+    updatedAt: "2026-11-09",
     editions: [
       {
         platform: "ios",
         href: "https://apps.apple.com/jp/app/%E4%BB%8A%E6%97%A5%E3%81%AE%E9%81%8E%E5%8E%BB%E6%96%B0%E8%81%9E/id6828013368",
         releasedAt: "2026-11-03",
-        version: "1.1",
+        version: "1.2.2",
       },
     ],
   },
@@ -201,13 +201,13 @@ export const apps: AppEntry[] = [
     ],
     gallery: ["/apps/sorakara/01.jpg", "/apps/sorakara/02.jpg"],
     releasedAt: "2026-10-09",
-    updatedAt: "2026-11-03",
+    updatedAt: "2026-12-14",
     editions: [
       {
         platform: "ios",
         href: "https://apps.apple.com/jp/app/%E3%81%9D%E3%82%89%E3%81%8B%E3%82%89/id6819470015",
         releasedAt: "2026-10-09",
-        version: "1.6.2",
+        version: "1.7.4",
       },
     ],
     /** App Store Connect カスタムオファーコード SORAKARA1Y（2026-12-31 まで · 最大500） */
@@ -234,7 +234,7 @@ export const apps: AppEntry[] = [
       "/apps/omikuji-bunko/poster.jpg",
     ],
     releasedAt: "2026-03-03",
-    updatedAt: "2026-11-02",
+    updatedAt: "2026-11-13",
     editions: [
       {
         platform: "web",
@@ -245,7 +245,7 @@ export const apps: AppEntry[] = [
         platform: "ios",
         href: "https://apps.apple.com/jp/app/%E3%81%8A%E3%81%BF%E3%81%8F%E3%81%98%E6%96%87%E5%BA%AB/id6760742804",
         releasedAt: "2026-03-26",
-        version: "1.3.1",
+        version: "1.3.3",
       },
       {
         platform: "android",
@@ -333,13 +333,13 @@ export const apps: AppEntry[] = [
     ],
     gallery: ["/apps/wazukana-byo/01.jpg", "/apps/wazukana-byo/02.jpg"],
     releasedAt: "2026-08-25",
-    updatedAt: "2026-09-17",
+    updatedAt: "2026-11-12",
     editions: [
       {
         platform: "ios",
         href: "https://apps.apple.com/jp/app/%E7%9B%B8%E5%AF%BE%E6%80%A7%E7%90%86%E8%AB%96%E8%A8%88/id6804165772",
         releasedAt: "2026-08-25",
-        version: "2.2",
+        version: "2.3.1",
       },
     ],
   },
@@ -355,13 +355,13 @@ export const apps: AppEntry[] = [
     ],
     gallery: ["/apps/4s-camera/01.jpg", "/apps/4s-camera/02.jpg"],
     releasedAt: "2026-09-03",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-10",
     editions: [
       {
         platform: "ios",
         href: "https://apps.apple.com/jp/app/4s-%E3%82%AB%E3%83%A1%E3%83%A9/id6803322523",
         releasedAt: "2026-09-03",
-        version: "1.0.4",
+        version: "1.0.6",
       },
     ],
   },
@@ -430,13 +430,13 @@ export const commissionedApps: AppEntry[] = [
     ],
     gallery: ["/apps/abomon-game/01.jpg", "/apps/abomon-game/02.jpg"],
     releasedAt: "2026-07-20",
-    updatedAt: "2026-08-20",
+    updatedAt: "2026-11-12",
     editions: [
       {
         platform: "ios",
         href: "https://apps.apple.com/jp/app/%E3%82%A2%E3%83%9C%E3%83%A2%E3%83%B3%E3%82%B2%E3%83%BC%E3%83%A0/id6767998877",
         releasedAt: "2026-07-20",
-        version: "1.1.2",
+        version: "1.1.3",
       },
       {
         platform: "android",
