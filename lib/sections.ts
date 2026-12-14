@@ -20,7 +20,7 @@ export const navItems: NavItem[] = [
   { id: "antiques", href: "/antiques", label: "古道具" },
   { id: "city", href: "/city", label: "街で見つけたモノ" },
   { id: "sea", href: "/sea", label: "海で見つけたモノ" },
-  { id: "apps", href: "/apps", label: "アプリ" },
+  { id: "apps", href: "/apps", label: "開発したアプリ" },
   { id: "amappola", href: "/amappola", label: "街で拾った言葉" },
   { id: "map", href: "/map", label: "地図" },
   { id: "contact", href: "/contact", label: "連絡" },

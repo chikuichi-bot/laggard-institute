@@ -24,7 +24,7 @@ export default function AppDetailView({ app, others }: AppDetailViewProps) {
     <article className="content-card content-card--apps app-detail">
       <div className="action-bar app-detail-nav">
         <Link href="/apps" className="action-btn">
-          ← アプリ一覧
+          ← 開発したアプリ
         </Link>
       </div>
 

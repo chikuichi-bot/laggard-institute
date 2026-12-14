@@ -151,7 +151,7 @@ if [[ ! -f "$OUT_ROOT/$ASSET_DIR/index.html" ]]; then
   <link rel="canonical" href="${PREVIEW_BASE}/apps/" />
 </head>
 <body>
-  <p><a href="${PREVIEW_BASE}/apps/">アプリ一覧へ</a></p>
+  <p><a href="${PREVIEW_BASE}/apps/">開発したアプリへ</a></p>
   <p><a href="${PREVIEW_BASE}/city/">街で見つけたモノ</a></p>
   <p><a href="${PREVIEW_BASE}/sea/">海で見つけたモノ</a></p>
   <p><a href="${PREVIEW_BASE}/amappola/">アマポーラ詩集</a></p>
