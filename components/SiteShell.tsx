@@ -45,7 +45,14 @@ export default function SiteShell({ tagline, children }: SiteShellProps) {
         <nav className="site-nav action-bar" aria-label="サイト内ナビゲーション">
           {getNavItems().map((item) =>
             item.external ? (
-              <a key={item.id} href={item.href} className="action-btn">
+              <a
+                key={item.id}
+                href={item.href}
+                className="action-btn"
+                {...(item.href.startsWith("http://") || item.href.startsWith("https://")
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+              >
                 {item.label}
               </a>
             ) : (
