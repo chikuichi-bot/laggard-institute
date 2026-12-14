@@ -8,7 +8,8 @@ export type SectionId =
   | "amappola"
   | "map"
   | "contact"
-  | "musica";
+  | "musica"
+  | "journal";
 
 export type NavItem = {
   id: SectionId;
@@ -31,6 +32,14 @@ export const navItems: NavItem[] = [
 
 const minimalNavIds = new Set<SectionId>(["news", "map", "contact"]);
 
+/** Tumblr 日誌（営業日の次） */
+const journalNavItem: NavItem = {
+  id: "journal",
+  href: "https://takehitoawashima.tumblr.com/",
+  label: "日誌",
+  external: true,
+};
+
 /** 公開済み Musica Physica（MUSICA PHYSICA — Web Lab） */
 const musicaPhysicaNavItem: NavItem = {
   id: "musica",
@@ -39,10 +48,18 @@ const musicaPhysicaNavItem: NavItem = {
   external: true,
 };
 
-/** 本番は全項目。Lolipop ミニマル公開は営業日・地図・連絡 + 科学音楽 */
+/** 本番は全項目。Lolipop ミニマル公開は営業日・日誌・地図・連絡 + 科学音楽 */
 export function getNavItems(): NavItem[] {
   if (process.env.NEXT_PUBLIC_LOLIPOP_MINIMAL === "1") {
-    return [...navItems.filter((item) => minimalNavIds.has(item.id)), musicaPhysicaNavItem];
+    const minimal = navItems.filter((item) => minimalNavIds.has(item.id));
+    const newsIdx = minimal.findIndex((item) => item.id === "news");
+    const insertAt = newsIdx >= 0 ? newsIdx + 1 : 1;
+    return [
+      ...minimal.slice(0, insertAt),
+      journalNavItem,
+      ...minimal.slice(insertAt),
+      musicaPhysicaNavItem,
+    ];
   }
   return navItems;
 }
