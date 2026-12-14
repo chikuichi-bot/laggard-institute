@@ -382,7 +382,7 @@ export const apps: AppEntry[] = [
       "/apps/musica-physica/02.jpg",
     ],
     releasedAt: "2026-12-04",
-    updatedAt: "2026-12-10",
+    updatedAt: "2026-12-14",
     editions: [
       {
         platform: "web",
