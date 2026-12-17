@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="秘書" />
+  <meta name="theme-color" content="#0f1c2e" />
+  <title>秘書</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #152033;
+      --muted: #6a7685;
+      --line: #dce3ec;
+      --paper: #eef2f6;
+      --white: #fff;
+      --navy: #14304f;
+      --gold: #8a6a32;
+      --ok: #1f7a4c;
+      --alert: #a33;
+      --run: #1a5f8a;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: "IBM Plex Sans JP", "Hiragino Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(800px 360px at 8% -8%, #d9e4f2 0%, transparent 55%),
+        radial-gradient(560px 280px at 100% 0%, #ebe4d8 0%, transparent 48%),
+        var(--paper);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .app {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: calc(0.35rem + env(safe-area-inset-top)) max(0.35rem, env(safe-area-inset-right)) calc(0.8rem + env(safe-area-inset-bottom)) max(0.35rem, env(safe-area-inset-left));
+    }
+    header.top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.14em;
+      color: var(--navy);
+      display: inline;
+    }
+    .lede {
+      margin: 0;
+      display: inline;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-left: 0.55rem;
+    }
+    .right {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.65rem;
+      flex-shrink: 0;
+    }
+    .meta { font-size: 0.68rem; color: var(--muted); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.25rem;
+      margin-bottom: 0.35rem;
+    }
+    @media (min-width: 700px) {
+      .kpis { grid-template-columns: repeat(8, 1fr); }
+    }
+    .kpi {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.28rem 0.35rem;
+      min-width: 0;
+    }
+    .kpi .n {
+      display: block;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi .l {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi.warn .n { color: var(--alert); }
+    .kpi.run .n { color: var(--run); }
+    .kpi.gold .n { color: var(--gold); }
+    .dash {
+      display: grid;
+      gap: 0.3rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 760px) {
+      .dash { grid-template-columns: 1fr 1fr; align-items: start; }
+      .dash > .span2 { grid-column: span 2; }
+    }
+    @media (min-width: 1000px) {
+      .dash { grid-template-columns: 1.2fr 1fr 1fr; }
+      .dash > .span2 { grid-column: span 2; }
+      .dash > .span3 { grid-column: span 3; }
+      .dash > .tonbo { grid-row: span 3; }
+    }
+    @media (min-width: 1280px) {
+      .dash { grid-template-columns: 1.15fr 1fr 1fr 1fr; }
+      .dash > .span2 { grid-column: span 2; }
+      .dash > .span3 { grid-column: span 3; }
+      .dash > .span4 { grid-column: span 4; }
+      .dash > .weekstrip { grid-column: 1 / -1; }
+      .dash > .tonbo { grid-row: span 4; }
+    }
+    @media (min-width: 1600px) {
+      .dash { grid-template-columns: 1.1fr 1fr 1fr 1fr 1fr; }
+      .dash > .span2 { grid-column: span 2; }
+      .dash > .span3 { grid-column: span 3; }
+      .dash > .weekstrip { grid-column: 1 / -1; }
+      .dash > .tonbo { grid-row: span 5; }
+    }
+    @media (min-width: 760px) and (max-width: 999px) {
+      .dash > .weekstrip { grid-column: 1 / -1; }
+    }
+    @media (min-width: 1000px) and (max-width: 1279px) {
+      .dash > .weekstrip { grid-column: 1 / -1; }
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--white);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.32rem 0.6rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    a.quiet {
+      color: var(--navy);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(20,48,79,.25);
+    }
+
+    .situation {
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem 0.5rem;
+      margin-bottom: 0;
+      border: 1px solid var(--line);
+      background: var(--white);
+      box-shadow: none;
+    }
+    .situation.attention {
+      border-color: #efd5d5;
+      background: linear-gradient(180deg, #fff7f7, #fff);
+    }
+    .situation.running {
+      border-color: #cfe0ec;
+      background: linear-gradient(180deg, #f3f8fc, #fff);
+    }
+    .situation.scheduled {
+      border-color: rgba(138, 106, 50, 0.35);
+      background: linear-gradient(180deg, #fbf8f1, #fff);
+    }
+    .situation.calm {
+      border-color: #d5e8dc;
+      background: linear-gradient(180deg, #f4faf6, #fff);
+    }
+    .situation .mode {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+      background: #e8eef5;
+      border-radius: 999px;
+      padding: 0.12rem 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .situation.attention .mode { color: var(--alert); background: #f8e8e8; }
+    .situation.running .mode { color: var(--run); background: #e4eef6; }
+    .situation.scheduled .mode { color: var(--gold); background: #f3ecdf; }
+    .situation.calm .mode { color: var(--ok); background: #e5f2ea; }
+    .situation h2 {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+    .situation ul {
+      margin: 0.3rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.15rem 0.85rem;
+    }
+    .situation li {
+      padding: 0;
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+    .situation li::before {
+      content: "·";
+      color: var(--gold);
+      font-weight: 700;
+      margin-right: 0.4rem;
+    }
+    .ops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2rem 0.55rem;
+      margin: 0.35rem 0 0;
+      font-size: 0.66rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ops .dot { display: inline-flex; align-items: center; gap: 0.28rem; }
+    .ops .dot::before {
+      content: "";
+      width: 0.42rem; height: 0.42rem; border-radius: 50%;
+      background: #c5ccd4;
+    }
+    .ops .dot.on::before { background: var(--ok); }
+    .ops .dot.warn::before { background: #c48a1a; }
+    .ops .dot.off::before { background: var(--alert); }
+
+    .banner {
+      border-radius: 10px;
+      padding: 0.45rem 0.65rem;
+      margin-bottom: 0;
+      border: 1px solid var(--line);
+      background: var(--white);
+    }
+    .banner.alert { background: #faf0f0; border-color: #efd5d5; }
+    .banner.shop { background: #f3f7fb; border-color: #d5e2ef; }
+    .banner h2 {
+      margin: 0 0 0.2rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+    }
+    .banner.alert h2 { color: var(--alert); }
+    .banner .cta {
+      margin: 0.45rem 0 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .banner code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      background: #e8eef5;
+      padding: 0.08rem 0.28rem;
+      border-radius: 4px;
+    }
+    .hidden { display: none !important; }
+
+    .section {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.45rem 0.55rem 0.4rem;
+      margin-bottom: 0;
+    }
+    .section.today {
+      border-color: rgba(138, 106, 50, 0.4);
+      box-shadow: none;
+    }
+    .section.tonbo {
+      border-color: rgba(26, 95, 138, 0.35);
+      background: linear-gradient(180deg, #f3f8fc, #fff);
+      padding: 0.4rem 0.5rem 0.35rem;
+      max-height: min(85vh, 720px);
+      overflow: auto;
+    }
+    .section.tonbo .section-head { margin-bottom: 0.15rem; }
+    .section.tonbo .sub { margin: 0 0 0.2rem; }
+    .tonbo-next {
+      margin: 0 0 0.25rem;
+      font-family: "Shippori Mincho", serif;
+      font-size: 0.95rem;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+    }
+    table.tonbo-dense {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+    }
+    table.tonbo-dense th {
+      text-align: left;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0.06rem 0.15rem 0.12rem 0;
+      border-bottom: 1px solid #e4ebf2;
+      position: sticky;
+      top: 0;
+      background: #f7fafc;
+      z-index: 1;
+    }
+    table.tonbo-dense td {
+      padding: 0.14rem 0.15rem 0.14rem 0;
+      border-top: 1px solid #eef2f6;
+      vertical-align: top;
+      line-height: 1.2;
+    }
+    table.tonbo-dense tr:first-child td { border-top: 0; }
+    table.tonbo-dense td.when {
+      width: 3.4rem;
+      color: var(--gold);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 0.74rem;
+    }
+    table.tonbo-dense td.out {
+      width: 2.8rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.tonbo-dense td.num {
+      width: 2.2rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+      font-size: 0.7rem;
+    }
+    table.tonbo-dense td.yen {
+      width: 3.6rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 0.68rem;
+      text-align: right;
+      padding-right: 0.25rem;
+    }
+    table.tonbo-dense .tag {
+      display: inline-block;
+      margin-left: 0.2rem;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--run);
+      background: #e4eef6;
+      border-radius: 3px;
+      padding: 0.01rem 0.22rem;
+      vertical-align: 0.05em;
+    }
+    table.tonbo-dense tr.next-row td {
+      background: rgba(26, 95, 138, 0.08);
+    }
+    table.tonbo-dense button.x {
+      width: 1.2rem; height: 1.2rem; font-size: 0.85rem;
+    }
+    .weekstrip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(4.5rem, 1fr));
+      gap: 0.2rem;
+      margin: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .weekstrip .d {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 0.22rem 0.28rem;
+      min-height: 3.2rem;
+    }
+    .weekstrip .d.today {
+      border-color: rgba(138, 106, 50, 0.55);
+      background: #fbf8f1;
+    }
+    .weekstrip .d .wd {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .weekstrip .d .md {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      margin: 0.05rem 0 0.15rem;
+    }
+    .weekstrip .d ul {
+      margin: 0; padding: 0; list-style: none;
+    }
+    .weekstrip .d li {
+      font-size: 0.62rem;
+      line-height: 1.2;
+      color: var(--ink);
+      margin: 0 0 0.1rem;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .weekstrip .d li.tonbo { color: var(--run); font-weight: 600; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem;
+      margin-bottom: 0.25rem;
+    }
+    .section h2 {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+    }
+    .count {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #eef2f6;
+      border-radius: 999px;
+      padding: 0.08rem 0.4rem;
+    }
+    .sub {
+      margin: 0 0 0.25rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    ul.list { margin: 0; padding: 0; list-style: none; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem;
+      align-items: start;
+      padding: 0.28rem 0;
+      border-top: 1px solid #eef2f6;
+      font-size: 0.8rem;
+    }
+    .row:first-child { border-top: 0; padding-top: 0; }
+    .row.dated { grid-template-columns: 4.5rem 1fr auto; }
+    .when {
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding-top: 0.12rem;
+    }
+    .txt { min-width: 0; }
+    .txt .tag {
+      display: inline-block;
+      margin-right: 0.35rem;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: #e8eef5;
+      border-radius: 4px;
+      padding: 0.05rem 0.3rem;
+      vertical-align: 0.05em;
+    }
+    .empty { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .row.gone {
+      opacity: 0; max-height: 0; padding: 0; border: 0; overflow: hidden;
+      transition: opacity .18s ease, max-height .18s ease, padding .18s ease;
+    }
+    button.x {
+      width: 1.65rem; height: 1.65rem; padding: 0;
+      border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: #9aa5b2; font-size: 1.05rem;
+    }
+    button.x:hover { background: #f0f3f6; color: var(--ink); border-color: var(--line); }
+
+    .grid2 {
+      display: grid;
+      gap: 0.35rem;
+      margin: 0.35rem 0 0;
+    }
+    @media (min-width: 560px) {
+      .grid2 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1100px) {
+      .grid2 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .dept {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.4rem 0.5rem;
+      border-top: 2px solid var(--accent, var(--navy));
+    }
+    .dept h3 {
+      margin: 0 0 0.15rem;
+      font-family: "Shippori Mincho", serif;
+      font-size: 0.98rem;
+    }
+    .dept .blurb { margin: 0 0 0.45rem; font-size: 0.72rem; color: var(--muted); }
+    .dept .row { font-size: 0.84rem; padding: 0.35rem 0; }
+    .dept .hint { margin: 0.45rem 0 0; font-size: 0.7rem; color: var(--gold); font-weight: 600; }
+
+    .cmds { display: grid; gap: 0.35rem; }
+    .cmd {
+      display: grid;
+      grid-template-columns: minmax(7.2rem, auto) 1fr;
+      gap: 0.5rem;
+      align-items: baseline;
+      padding: 0.4rem 0;
+      border-top: 1px solid #eef2f6;
+      font-size: 0.84rem;
+    }
+    .cmd:first-child { border-top: 0; padding-top: 0; }
+    .cmd code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: #eef3f8;
+      padding: 0.12rem 0.35rem;
+      border-radius: 6px;
+    }
+    .cmd .note { color: var(--muted); font-size: 0.78rem; }
+
+    details.more {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.35rem 0.55rem 0.45rem;
+      margin-bottom: 0;
+    }
+    details.more > summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.9rem;
+      padding: 0.35rem 0;
+      list-style: none;
+    }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::after { content: " ▾"; color: var(--muted); font-weight: 500; }
+    details.more[open] > summary::after { content: " ▴"; }
+
+    footer {
+      margin-top: 0.9rem;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: grid;
+      gap: 0.35rem;
+      justify-items: center;
+    }
+    footer .restore {
+      border: 0; background: transparent; color: var(--muted);
+      text-decoration: underline; font-size: 0.7rem; padding: 0; display: none;
+    }
+    footer .restore.show { display: inline; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>秘書</h1>
+        <p class="lede">状況一眼 · 情報をぎっしり</p>
+      </div>
+      <div class="right">
+        <span class="meta" id="updated"></span>
+        <button type="button" id="refresh">更新</button>
+        <a class="quiet" href="./tonbo.html">トンボ拡大</a>
+        <a class="quiet" href="./role.html">役割</a>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpis" aria-label="数字一眼"></div>
+
+    <div class="dash">
+    <div class="weekstrip span4" id="weekstrip" aria-label="7日ストリップ"></div>
+
+    <section class="situation calm span2" id="situation" aria-label="いまの状況">
+      <span class="mode" id="sit-mode">状況</span>
+      <h2 id="sit-headline">読込中…</h2>
+      <ul id="sit-bullets"></ul>
+      <div class="ops" id="ops" aria-label="稼働"></div>
+    </section>
+
+    <section class="banner alert hidden" id="decision">
+      <h2>要判断</h2>
+      <ul class="list" id="decision-list"></ul>
+    </section>
+
+    <section class="banner shop hidden" id="shop-queue">
+      <h2>買い物待ち</h2>
+      <ul class="list" id="shop-list"></ul>
+      <p class="cta">Mac · <code>買い物処理</code></p>
+    </section>
+
+    <section class="section tonbo" aria-label="トンボ台帳">
+      <div class="section-head">
+        <h2>トンボ台帳</h2>
+        <a class="quiet" href="./tonbo.html">拡大</a>
+      </div>
+      <p class="tonbo-next" id="tonbo-next">—</p>
+      <p class="sub" id="tonbo-sub">これからの予約</p>
+      <table class="tonbo-dense" aria-label="トンボ予約一覧">
+        <thead>
+          <tr><th>CI</th><th>CO</th><th>泊</th><th>名</th><th>円</th><th>内容</th><th></th></tr>
+        </thead>
+        <tbody id="tonbo-body"></tbody>
+      </table>
+    </section>
+
+    <section class="section today" aria-label="今日すること">
+      <div class="section-head">
+        <h2>今日</h2>
+        <span class="count" id="today-count">0</span>
+      </div>
+      <ul class="list" id="today-list"></ul>
+    </section>
+
+    <section class="section" aria-label="今週すること">
+      <div class="section-head">
+        <h2>今週</h2>
+        <span class="count" id="week-count">0</span>
+      </div>
+      <ul class="list" id="week-list"></ul>
+    </section>
+
+    <section class="section" aria-label="近日の予定">
+      <div class="section-head">
+        <h2>近日</h2>
+        <span class="count" id="soon-count">0</span>
+      </div>
+      <ul class="list" id="soon-list"></ul>
+    </section>
+
+    <section class="section" aria-label="いま動いている">
+      <div class="section-head">
+        <h2>実行中／待ち</h2>
+        <span class="count" id="live-count">0</span>
+      </div>
+      <ul class="list" id="live-list"></ul>
+    </section>
+
+    <section class="section" aria-label="最近">
+      <div class="section-head">
+        <h2>最近</h2>
+        <span class="count" id="recent-count">0</span>
+      </div>
+      <ul class="list" id="recent-list"></ul>
+    </section>
+
+    <details class="more span2" open>
+      <summary>部署メモ</summary>
+      <div class="grid2" id="pillars" aria-label="部署"></div>
+    </details>
+
+    <details class="more" open>
+      <summary>LINE</summary>
+      <div class="cmds" id="line-cmds"></div>
+    </details>
+
+    <details class="more" open>
+      <summary>指示ログ</summary>
+      <ul class="list" id="staff-list"></ul>
+    </details>
+
+    <section class="section hidden" id="last-shop">
+      <div class="section-head"><h2>直前の買い物</h2></div>
+      <p class="txt" id="last-shop-top" style="font-weight:600;margin:0 0 .15rem;font-size:0.82rem"></p>
+      <p class="sub" id="last-shop-ver" style="margin:0"></p>
+      <a class="quiet" id="last-shop-link" href="#" target="_blank" rel="noopener">Amazon</a>
+    </section>
+    </div>
+
+    <footer>
+      <div>窓口は LINE · 頭は Grok · 調査は Gemini</div>
+      <button type="button" class="restore" id="restore">消した項目を戻す</button>
+    </footer>
+  </div>
+
+  <script>
+    let DATA = null;
+    const WD = ["日","月","火","水","木","金","土"];
+    const STORE_KEY = "secretary-dismissed-v2";
+    const MODE_LABEL = {
+      attention: "要対応",
+      running: "作業中",
+      scheduled: "予定あり",
+      calm: "落ち着き",
+    };
+
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function parseISO(s) {
+      const [y,m,d] = String(s).split("-").map(Number);
+      return new Date(y, m-1, d);
+    }
+    function fmtMD(iso) {
+      const d = parseISO(iso);
+      return (d.getMonth()+1) + "/" + d.getDate() + "（" + WD[d.getDay()] + "）";
+    }
+    function cleanText(raw) {
+      let t = String(raw || "");
+      t = t.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, "$1");
+      t = t.replace(/\s*→\s*\.\.\/.*$/u, "");
+      t = t.replace(/\s*→\s*[^。\n]{0,12}\/[^。\n]+$/u, "");
+      t = t.replace(/\*\*/g, "");
+      return t.trim();
+    }
+    function itemId(kind, text) {
+      const s = kind + "::" + String(text || "").trim();
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+    function loadDismissed() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) { return new Set(); }
+    }
+    function saveDismissed(set) {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...set]));
+    }
+    function updateRestoreBtn() {
+      const btn = document.getElementById("restore");
+      const n = loadDismissed().size;
+      if (n > 0) {
+        btn.classList.add("show");
+        btn.textContent = "消した項目を戻す（" + n + "）";
+      } else btn.classList.remove("show");
+    }
+    function dismiss(id, row) {
+      const set = loadDismissed();
+      set.add(id);
+      saveDismissed(set);
+      row.classList.add("gone");
+      setTimeout(() => {
+        const ul = row.parentElement;
+        row.remove();
+        if (ul && !ul.querySelector(".row")) ul.appendChild(el("p", "empty", "なし"));
+        updateRestoreBtn();
+      }, 180);
+    }
+    function makeRow(id, nodes, dated) {
+      if (loadDismissed().has(id)) return null;
+      const li = el("li", "row" + (dated ? " dated" : ""));
+      nodes.forEach((n) => li.appendChild(n));
+      const x = el("button", "x", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", "消す");
+      x.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dismiss(id, li);
+      });
+      li.appendChild(x);
+      return li;
+    }
+    function fillList(ul, rows) {
+      ul.innerHTML = "";
+      let n = 0;
+      rows.forEach((r) => {
+        if (r) { ul.appendChild(r); n++; }
+      });
+      if (!n) ul.appendChild(el("p", "empty", "いまは特になし"));
+      return n;
+    }
+    function addDaysISO(iso, days) {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,"0");
+      const day = String(d.getDate()).padStart(2,"0");
+      return y + "-" + m + "-" + day;
+    }
+    function uniqKeepOrder(arr) {
+      const seen = new Set();
+      const out = [];
+      arr.forEach((x) => {
+        const k = typeof x === "string" ? x : (x.date + "|" + x.title);
+        if (seen.has(k)) return;
+        seen.add(k);
+        out.push(x);
+      });
+      return out;
+    }
+
+    function fallbackSituation() {
+      const p = DATA.president || {};
+      const shop = DATA.shop_queue || [];
+      const req = (DATA.columns && DATA.columns.requested) || [];
+      const lists = DATA.lists || {};
+      const near = p.near_week || DATA.upcoming || [];
+      if (req.length || shop.length) {
+        return {
+          mode: "attention",
+          headline: (req.length ? "要判断 " + req.length : "") +
+            (req.length && shop.length ? " · " : "") +
+            (shop.length ? "買い物待ち " + shop.length : ""),
+          bullets: [],
+        };
+      }
+      if ((lists.today || []).length) {
+        return { mode: "scheduled", headline: "今日 " + lists.today.length + "件", bullets: lists.today.slice(0,1) };
+      }
+      if (near.length) {
+        const d = String(near[0].date || "");
+        return { mode: "scheduled", headline: "次は " + d.slice(5).replace("-", "/"), bullets: [cleanText(near[0].title || "")] };
+      }
+      return { mode: "calm", headline: p.verdict || "いま判断は不要", bullets: [] };
+    }
+
+    function render() {
+      const p = DATA.president || {};
+      const st = DATA.status || {};
+      const lists = DATA.lists || {};
+      const agenda = DATA.agenda || {};
+      const todayISO = DATA.today || "";
+      const sit = DATA.situation || fallbackSituation();
+      const live = DATA.live || { running: [], queued: [], recent: [] };
+
+      document.getElementById("updated").textContent = DATA.updated_at || "";
+
+      const sitBox = document.getElementById("situation");
+      const mode = sit.mode || "calm";
+      sitBox.className = "situation " + mode;
+      document.getElementById("sit-mode").textContent = MODE_LABEL[mode] || mode;
+      document.getElementById("sit-headline").textContent = sit.headline || "—";
+      const bullets = document.getElementById("sit-bullets");
+      bullets.innerHTML = "";
+      (sit.bullets || []).forEach((b) => bullets.appendChild(el("li", null, cleanText(b))));
+
+      const ops = document.getElementById("ops");
+      ops.innerHTML = "";
+      const disk = st.disk_avail_gb;
+      [
+        { label: "LINE", on: !!st.line_bot, warn: false },
+        { label: "keep-awake", on: !!st.keep_awake, warn: false },
+        {
+          label: disk != null ? ("空き " + Number(disk).toFixed(0) + "GB") : "空き —",
+          on: !st.disk_warn, warn: !!st.disk_warn
+        },
+        {
+          label: st.shop_pending ? ("買い物待ち " + st.shop_pending) : "買い物待ち 0",
+          on: !st.shop_pending, warn: !!st.shop_pending
+        },
+      ].forEach((o) => {
+        ops.appendChild(el("span", "dot" + (o.warn ? " warn" : o.on ? " on" : " off"), o.label));
+      });
+
+      const req = (DATA.columns && DATA.columns.requested) || [];
+      const dbox = document.getElementById("decision");
+      const dlist = document.getElementById("decision-list");
+      let dn = 0;
+      dlist.innerHTML = "";
+      req.forEach((it) => {
+        const text = cleanText(it.text || it);
+        const row = makeRow(itemId("decision", text), [el("span", "txt", text)]);
+        if (row) { dlist.appendChild(row); dn++; }
+      });
+      dbox.classList.toggle("hidden", !dn);
+
+      const sbox = document.getElementById("shop-queue");
+      const slist = document.getElementById("shop-list");
+      slist.innerHTML = "";
+      let sn = 0;
+      (DATA.shop_queue || []).forEach((q) => {
+        const kind = q.kind === "page" ? "ページ" : "欲しい";
+        const text = kind + " · " + cleanText(q.want || "");
+        const row = makeRow(itemId("shopq", q.id || text), [el("span", "txt", text)]);
+        if (row) { slist.appendChild(row); sn++; }
+      });
+      sbox.classList.toggle("hidden", !sn);
+
+      // Tonbo ledger (dense · multi-col)
+      const tonbo = DATA.tonbo || {};
+      const nextGroup = tonbo.next || [];
+      const upcomingAll = tonbo.upcoming || [];
+      const nextDay = nextGroup.length ? String(nextGroup[0].check_in || "") : "";
+      const tonboNext = document.getElementById("tonbo-next");
+      const tonboSub = document.getElementById("tonbo-sub");
+      const stayN = upcomingAll.filter((r) => r.kind !== "event").length;
+      const eventN = upcomingAll.length - stayN;
+      if (nextGroup.length) {
+        const names = nextGroup.map((r) => r.guest).filter(Boolean).join("／");
+        tonboNext.textContent = "次CI " + fmtMD(nextDay) + " · " + names;
+        tonboSub.textContent =
+          "これから " + upcomingAll.length + "件（宿泊 " + stayN + " · 公演 " + eventN + "）";
+      } else {
+        tonboNext.textContent = "これから宿泊の予定なし";
+        tonboSub.textContent = "台帳に追加するとここに出ます";
+      }
+      const tbody = document.getElementById("tonbo-body");
+      tbody.innerHTML = "";
+      let shown = 0;
+      upcomingAll.forEach((r) => {
+        const id = itemId("tonbo", r.id || (r.check_in + r.guest));
+        if (loadDismissed().has(id)) return;
+        const tr = document.createElement("tr");
+        if (nextDay && r.check_in === nextDay && r.kind !== "event") tr.className = "next-row";
+        const tdWhen = document.createElement("td");
+        tdWhen.className = "when";
+        if (r.check_in) {
+          const d = parseISO(r.check_in);
+          tdWhen.textContent = (d.getMonth() + 1) + "/" + d.getDate();
+        } else tdWhen.textContent = "—";
+        const tdOut = document.createElement("td");
+        tdOut.className = "out";
+        if (r.check_out) {
+          const d = parseISO(r.check_out);
+          tdOut.textContent = (d.getMonth() + 1) + "/" + d.getDate();
+        } else tdOut.textContent = "—";
+        const tdNights = document.createElement("td");
+        tdNights.className = "num";
+        tdNights.textContent = r.nights != null ? String(r.nights) : "—";
+        const tdGuests = document.createElement("td");
+        tdGuests.className = "num";
+        tdGuests.textContent = r.guests_count != null ? String(r.guests_count) : "—";
+        const tdYen = document.createElement("td");
+        tdYen.className = "yen";
+        tdYen.textContent = r.amount != null ? Number(r.amount).toLocaleString("ja-JP") : "—";
+        const tdTxt = document.createElement("td");
+        const parts = [];
+        if (r.guest) parts.push(r.guest);
+        if (r.note) parts.push(r.note);
+        if (r.room) parts.push(r.room);
+        if (r.status && r.status !== "confirmed") parts.push(r.status);
+        tdTxt.textContent = parts.filter(Boolean).join(" · ");
+        if (r.kind === "event") {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "公演";
+          tdTxt.appendChild(tag);
+        }
+        const tdX = document.createElement("td");
+        const x = el("button", "x", "×");
+        x.type = "button";
+        x.setAttribute("aria-label", "消す");
+        x.addEventListener("click", (e) => {
+          e.preventDefault();
+          const set = loadDismissed();
+          set.add(id);
+          saveDismissed(set);
+          tr.remove();
+          updateRestoreBtn();
+        });
+        tdX.appendChild(x);
+        tr.appendChild(tdWhen);
+        tr.appendChild(tdOut);
+        tr.appendChild(tdNights);
+        tr.appendChild(tdGuests);
+        tr.appendChild(tdYen);
+        tr.appendChild(tdTxt);
+        tr.appendChild(tdX);
+        tbody.appendChild(tr);
+        shown++;
+      });
+      if (!shown) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 7;
+        td.className = "empty";
+        td.textContent = "いまは特になし";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+
+      const todaySrc = uniqKeepOrder([
+        ...((lists.today && lists.today.length) ? lists.today : (agenda.today || [])),
+        ...((DATA.events || []).filter((e) => e.date === todayISO).map((e) => e.title)),
+      ].map(cleanText).filter(Boolean));
+      const todayRows = todaySrc.map((t) =>
+        makeRow(itemId("today", t), [el("span", "txt", t)])
+      );
+      document.getElementById("today-count").textContent =
+        fillList(document.getElementById("today-list"), todayRows) + "件";
+
+      const weekSrc = uniqKeepOrder([
+        ...((lists.tomorrow || agenda.tomorrow || []).map((t) => ({ kind: "明日", text: cleanText(t) }))),
+        ...((lists.week || agenda.week || []).map((t) => ({ kind: "", text: cleanText(t) }))),
+      ].filter((x) => x.text));
+      const weekRows = weekSrc.map((x) => {
+        const wrap = el("span", "txt");
+        if (x.kind) wrap.appendChild(el("span", "tag", x.kind));
+        wrap.appendChild(document.createTextNode(x.text));
+        return makeRow(itemId("week", x.kind + x.text), [wrap]);
+      });
+      document.getElementById("week-count").textContent =
+        fillList(document.getElementById("week-list"), weekRows) + "件";
+
+      const soonEvents = uniqKeepOrder(
+        (DATA.upcoming || DATA.events || [])
+          .filter((e) => e.date && e.date >= todayISO)
+          .slice(0, 28)
+      );
+      const soonRows = soonEvents.map((e) => {
+        const title = cleanText(e.title || "");
+        return makeRow(
+          itemId("soon", e.date + "|" + title),
+          [el("span", "when", fmtMD(e.date)), el("span", "txt", title)],
+          true
+        );
+      });
+      document.getElementById("soon-count").textContent =
+        fillList(document.getElementById("soon-list"), soonRows) + "件";
+
+      const liveItems = [...(live.running || []), ...(live.queued || [])];
+      const liveRows = liveItems.map((j) => {
+        const tag = j.status === "running" ? "実行中" : "待ち";
+        const wrap = el("span", "txt");
+        wrap.appendChild(el("span", "tag", tag));
+        wrap.appendChild(document.createTextNode(
+          cleanText((j.dept ? j.dept + " · " : "") + (j.prompt || ""))
+        ));
+        return makeRow(itemId("live", j.id || tag + j.prompt), [wrap]);
+      });
+      document.getElementById("live-count").textContent =
+        fillList(document.getElementById("live-list"), liveRows) + "件";
+
+      const recentRows = (live.recent || []).map((j) => {
+        const when = (j.finished_at || "").slice(5, 16) || "";
+        const wrap = el("span", "txt");
+        wrap.appendChild(el("span", "tag", j.status || "ok"));
+        let line = cleanText((j.dept ? j.dept + " · " : "") + (j.prompt || ""));
+        if (j.elapsed_s != null) line += " · " + Math.round(Number(j.elapsed_s)) + "s";
+        wrap.appendChild(document.createTextNode(line));
+        return makeRow(
+          itemId("recent", (j.id || "") + j.prompt),
+          [el("span", "when", when), wrap],
+          true
+        );
+      });
+      document.getElementById("recent-count").textContent =
+        fillList(document.getElementById("recent-list"), recentRows) + "件";
+
+      const cmds = document.getElementById("line-cmds");
+      cmds.innerHTML = "";
+      const lineCmds = [
+        { cmd: "（自然文でOK）", note: "Grok 秘書が受けて返事" },
+        ...((p.line_cmds && p.line_cmds.length) ? p.line_cmds : []),
+      ];
+      lineCmds.forEach((c) => {
+        const row = el("div", "cmd");
+        const code = document.createElement("code");
+        code.textContent = c.cmd || "";
+        row.appendChild(code);
+        row.appendChild(el("span", "note", c.note || ""));
+        cmds.appendChild(row);
+      });
+
+      const ls = DATA.last_shop;
+      const lsBox = document.getElementById("last-shop");
+      if (ls && ls.top) {
+        lsBox.classList.remove("hidden");
+        document.getElementById("last-shop-top").textContent = ls.top;
+        document.getElementById("last-shop-ver").textContent = ls.verdict || ls.want || "";
+        const a = document.getElementById("last-shop-link");
+        if (ls.amazon_url) { a.href = ls.amazon_url; a.style.display = ""; }
+        else a.style.display = "none";
+      } else lsBox.classList.add("hidden");
+
+      const pillars = document.getElementById("pillars");
+      pillars.innerHTML = "";
+      (DATA.pillars || []).forEach((pil) => {
+        const sec = el("article", "dept");
+        sec.style.setProperty("--accent", pil.accent || "#14304f");
+        sec.appendChild(el("h3", null, pil.title));
+        if (pil.blurb) sec.appendChild(el("p", "blurb", pil.blurb));
+        let items = (pil.items || []).slice(0, 12);
+        const ul = el("ul", "list");
+        let n = 0;
+        items.forEach((t) => {
+          const text = cleanText(t);
+          const row = makeRow(itemId(pil.id, text), [el("span", "txt", text)]);
+          if (row) { ul.appendChild(row); n++; }
+        });
+        if (!n) sec.appendChild(el("p", "empty", "いま特記なし"));
+        else sec.appendChild(ul);
+        if (pil.line_hint) sec.appendChild(el("p", "hint", "LINE: " + pil.line_hint));
+        pillars.appendChild(sec);
+      });
+
+      const staff = document.getElementById("staff-list");
+      staff.innerHTML = "";
+      const logs = DATA.staff_log || [];
+      if (!logs.length) {
+        staff.appendChild(el("p", "empty", "まだなし · LINE で送るとここに残ります"));
+      } else {
+        logs.forEach((row) => {
+          const kind = row.kind || "";
+          const staffName = row.staff || kind;
+          let summary = row.prompt || row.want || row.text || JSON.stringify(row).slice(0, 80);
+          summary = cleanText(summary);
+          const id = itemId("staff", (row.at || "") + "|" + summary);
+          const li = makeRow(id, [
+            el("span", "when", row.at || ""),
+            el("span", "txt", staffName + " ← " + summary),
+          ], true);
+          if (li) staff.appendChild(li);
+        });
+        if (!staff.querySelector(".row")) staff.appendChild(el("p", "empty", "なし"));
+      }
+      // KPI strip
+      const kpiBox = document.getElementById("kpis");
+      kpiBox.innerHTML = "";
+      const kpiItems = [
+        { n: todaySrc.length, l: "今日", cls: todaySrc.length ? "gold" : "" },
+        { n: weekSrc.length, l: "今週", cls: "" },
+        { n: soonEvents.length, l: "近日", cls: "" },
+        { n: stayN, l: "トンボ宿泊", cls: stayN ? "run" : "" },
+        { n: eventN, l: "公演", cls: "" },
+        { n: (live.running || []).length, l: "実行中", cls: (live.running || []).length ? "run" : "" },
+        { n: (live.queued || []).length, l: "待ち", cls: (live.queued || []).length ? "warn" : "" },
+        {
+          n: st.shop_pending || sn || 0,
+          l: "買い物",
+          cls: (st.shop_pending || sn) ? "warn" : "",
+        },
+      ];
+      kpiItems.forEach((k) => {
+        const box = el("div", "kpi" + (k.cls ? " " + k.cls : ""));
+        box.appendChild(el("span", "n", String(k.n)));
+        box.appendChild(el("span", "l", k.l));
+        kpiBox.appendChild(box);
+      });
+
+      // 7-day strip (agenda + tonbo CI)
+      const strip = document.getElementById("weekstrip");
+      strip.innerHTML = "";
+      if (todayISO) {
+        const byDay = {};
+        for (let i = 0; i < 7; i++) {
+          byDay[addDaysISO(todayISO, i)] = [];
+        }
+        soonEvents.forEach((e) => {
+          if (byDay[e.date]) byDay[e.date].push({ t: cleanText(e.title || ""), tonbo: false });
+        });
+        upcomingAll.forEach((r) => {
+          if (byDay[r.check_in]) {
+            byDay[r.check_in].push({
+              t: (r.kind === "event" ? "公演·" : "CI·") + (r.guest || ""),
+              tonbo: true,
+            });
+          }
+        });
+        Object.keys(byDay).forEach((iso) => {
+          const d = parseISO(iso);
+          const cell = el("div", "d" + (iso === todayISO ? " today" : ""));
+          cell.appendChild(el("div", "wd", WD[d.getDay()]));
+          cell.appendChild(el("div", "md", (d.getMonth() + 1) + "/" + d.getDate()));
+          const ul = el("ul", null);
+          byDay[iso].slice(0, 4).forEach((it) => {
+            ul.appendChild(el("li", it.tonbo ? "tonbo" : "", it.t));
+          });
+          if (!byDay[iso].length) ul.appendChild(el("li", null, "—"));
+          cell.appendChild(ul);
+          strip.appendChild(cell);
+        });
+      }
+
+      updateRestoreBtn();
+    }
+
+    async function load() {
+      const res = await fetch("board.json?ts=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("board");
+      DATA = await res.json();
+      if (!DATA.tonbo || !(DATA.tonbo.next || DATA.tonbo.upcoming)) {
+        try {
+          const tr = await fetch("tonbo-reservations.json?ts=" + Date.now(), { cache: "no-store" });
+          if (tr.ok) {
+            const raw = await tr.json();
+            const todayISO = DATA.today || "";
+            const items = (raw.reservations || []).slice().sort((a, b) =>
+              String(a.check_in).localeCompare(String(b.check_in))
+            );
+            const upcoming = items.filter((r) => r.check_in >= todayISO);
+            const stays = upcoming.filter((r) => r.kind !== "event");
+            const next = stays.length
+              ? stays.filter((r) => r.check_in === stays[0].check_in)
+              : [];
+            DATA.tonbo = { next, upcoming, all: items, updated_at: raw.updated_at || "" };
+          }
+        } catch (_) { /* ignore */ }
+      }
+      render();
+    }
+
+    document.getElementById("refresh").onclick = () => {
+      document.getElementById("updated").textContent = "…";
+      load().catch(() => { document.getElementById("updated").textContent = "失敗"; });
+    };
+    document.getElementById("restore").onclick = () => {
+      localStorage.removeItem(STORE_KEY);
+      updateRestoreBtn();
+      if (DATA) render();
+    };
+
+    load().catch(() => { document.getElementById("sit-headline").textContent = "読込失敗"; });
+    setInterval(() => load().catch(() => {}), 20000);
+  </script>
+</body>
+</html>

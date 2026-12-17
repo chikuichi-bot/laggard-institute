@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f1c2e" />
+  <title>トンボ台帳 · 秘書</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #152033;
+      --muted: #6a7685;
+      --line: #dce3ec;
+      --paper: #eef2f6;
+      --white: #fff;
+      --navy: #14304f;
+      --gold: #8a6a32;
+      --run: #1a5f8a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: "IBM Plex Sans JP", "Hiragino Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(800px 360px at 8% -8%, #d4e5f2 0%, transparent 55%),
+        radial-gradient(560px 280px at 100% 0%, #ebe4d8 0%, transparent 48%),
+        var(--paper);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    .app {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: calc(0.35rem + env(safe-area-inset-top)) max(0.35rem, env(safe-area-inset-right)) calc(0.8rem + env(safe-area-inset-bottom)) max(0.35rem, env(safe-area-inset-left));
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.12em;
+      color: var(--navy);
+      display: inline;
+    }
+    .lede {
+      margin: 0;
+      display: inline;
+      margin-left: 0.5rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.65rem; }
+    a.quiet {
+      color: var(--navy);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(20,48,79,.25);
+    }
+    .meta { font-size: 0.68rem; color: var(--muted); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.25rem;
+      margin-bottom: 0.35rem;
+    }
+    @media (min-width: 700px) {
+      .kpis { grid-template-columns: repeat(6, 1fr); }
+    }
+    .kpi {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.28rem 0.35rem;
+    }
+    .kpi .n {
+      display: block;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi .l {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .kpi.run .n { color: var(--run); }
+    .kpi.gold .n { color: var(--gold); }
+    .hero {
+      background: linear-gradient(180deg, #f3f8fc, #fff);
+      border: 1px solid rgba(26, 95, 138, 0.35);
+      border-radius: 10px;
+      padding: 0.45rem 0.6rem;
+      margin-bottom: 0.35rem;
+    }
+    .hero .label {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--run);
+      background: #e4eef6;
+      border-radius: 999px;
+      padding: 0.08rem 0.4rem;
+      margin-bottom: 0.2rem;
+    }
+    .hero h2 {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.1rem;
+      color: var(--navy);
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+    }
+    .hero .detail { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.78rem; }
+    .layout {
+      display: grid;
+      gap: 0.35rem;
+    }
+    @media (min-width: 1000px) {
+      .layout { grid-template-columns: 1.4fr 1fr; align-items: start; }
+    }
+    .section {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.4rem 0.5rem;
+      margin-bottom: 0;
+    }
+    .section h2 {
+      margin: 0 0 0.25rem;
+      font-family: "Shippori Mincho", serif;
+      font-size: 0.95rem;
+      color: var(--navy);
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+    .section h2 .c {
+      font-family: "IBM Plex Sans JP", sans-serif;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #eef2f6;
+      border-radius: 999px;
+      padding: 0.08rem 0.4rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.16rem 0.2rem;
+      border-top: 1px solid #eef2f6;
+      vertical-align: top;
+      line-height: 1.25;
+    }
+    th {
+      border-top: 0;
+      color: var(--muted);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      position: sticky;
+      top: 0;
+      background: #fff;
+    }
+    td.when {
+      color: var(--gold);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      width: 3.6rem;
+    }
+    td.num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      width: 2.2rem;
+      font-size: 0.72rem;
+    }
+    td.yen {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      width: 3.8rem;
+      text-align: right;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+    tr.next td { background: rgba(26, 95, 138, 0.08); }
+    .tag {
+      display: inline-block;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--run);
+      background: #e4eef6;
+      border-radius: 3px;
+      padding: 0.02rem 0.25rem;
+      margin-left: 0.2rem;
+    }
+    .empty { color: var(--muted); margin: 0; }
+    .scroll { max-height: min(70vh, 640px); overflow: auto; }
+    footer {
+      margin-top: 0.7rem;
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>トンボ台帳</h1>
+        <p class="lede">予約をぎっしり · 次CIを先に</p>
+      </div>
+      <div class="right">
+        <a class="quiet" href="./">秘書トップ</a>
+        <span class="meta" id="updated"></span>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="hero" aria-label="次のチェックイン">
+      <span class="label">次のチェックイン</span>
+      <h2 id="next-title">読込中…</h2>
+      <p class="detail" id="next-detail"></p>
+    </section>
+
+    <div class="layout">
+      <section class="section">
+        <h2>これから <span class="c" id="up-count">0</span></h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>CI</th><th>CO</th><th>泊</th><th>名</th><th>円</th><th>内容</th></tr>
+            </thead>
+            <tbody id="upcoming-body">
+              <tr><td colspan="6" class="empty">…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="section">
+        <h2>台帳すべて <span class="c" id="all-count">0</span></h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>CI</th><th>CO</th><th>泊</th><th>名</th><th>円</th><th>内容</th></tr>
+            </thead>
+            <tbody id="all-body">
+              <tr><td colspan="6" class="empty">…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer>データ: tonbo-reservations.json · 窓口は LINE</footer>
+  </div>
+  <script>
+    const WD = ["日","月","火","水","木","金","土"];
+    function parseISO(s) {
+      const [y,m,d] = String(s).split("-").map(Number);
+      return new Date(y, m-1, d);
+    }
+    function fmtMD(iso) {
+      if (!iso) return "—";
+      const d = parseISO(iso);
+      return (d.getMonth()+1) + "/" + d.getDate() + "（" + WD[d.getDay()] + "）";
+    }
+    function md(iso) {
+      if (!iso) return "—";
+      const d = parseISO(iso);
+      return (d.getMonth() + 1) + "/" + d.getDate();
+    }
+    function rowHtml(r, nextDay) {
+      const parts = [];
+      if (r.guest) parts.push(r.guest);
+      if (r.note) parts.push(r.note);
+      if (r.room) parts.push(r.room);
+      if (r.status && r.status !== "confirmed") parts.push(r.status);
+      const tag = r.kind === "event" ? '<span class="tag">公演</span>' : "";
+      const cls = (nextDay && r.check_in === nextDay && r.kind !== "event") ? " class=\"next\"" : "";
+      const nights = r.nights != null ? r.nights : "—";
+      const guests = r.guests_count != null ? r.guests_count : "—";
+      const yen = r.amount != null ? Number(r.amount).toLocaleString("ja-JP") : "—";
+      return "<tr" + cls + "><td class=\"when\">" + md(r.check_in) + "</td><td class=\"when\">" + md(r.check_out) +
+        "</td><td class=\"num\">" + nights + "</td><td class=\"num\">" + guests +
+        "</td><td class=\"yen\">" + yen + "</td><td>" + parts.join(" · ") + tag + "</td></tr>";
+    }
+    function fillBody(id, rows, nextDay) {
+      const body = document.getElementById(id);
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="6" class="empty">なし</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map((r) => rowHtml(r, nextDay)).join("");
+    }
+    async function load() {
+      let today = "";
+      try {
+        const b = await fetch("board.json?ts=" + Date.now(), { cache: "no-store" });
+        if (b.ok) {
+          const board = await b.json();
+          today = board.today || "";
+          document.getElementById("updated").textContent = board.updated_at || "";
+          if (board.tonbo && (board.tonbo.next || board.tonbo.upcoming || board.tonbo.all)) {
+            render(board.tonbo, today);
+            return;
+          }
+        }
+      } catch (_) {}
+      const tr = await fetch("tonbo-reservations.json?ts=" + Date.now(), { cache: "no-store" });
+      if (!tr.ok) throw new Error("tonbo");
+      const raw = await tr.json();
+      const items = (raw.reservations || []).slice().sort((a, b) =>
+        String(a.check_in).localeCompare(String(b.check_in))
+      );
+      if (!today) {
+        const n = new Date();
+        today = n.getFullYear() + "-" + String(n.getMonth()+1).padStart(2,"0") + "-" + String(n.getDate()).padStart(2,"0");
+      }
+      const upcoming = items.filter((r) => r.check_in >= today);
+      const stays = upcoming.filter((r) => r.kind !== "event");
+      const next = stays.length ? stays.filter((r) => r.check_in === stays[0].check_in) : [];
+      document.getElementById("updated").textContent = raw.updated_at || "";
+      render({ next, upcoming, all: items }, today);
+    }
+    function render(tonbo, today) {
+      const next = tonbo.next || [];
+      const upcoming = tonbo.upcoming || [];
+      const all = tonbo.all || upcoming;
+      const nextDay = next.length ? String(next[0].check_in || "") : "";
+      const title = document.getElementById("next-title");
+      const detail = document.getElementById("next-detail");
+      if (!next.length) {
+        title.textContent = "これから宿泊の予定なし";
+        detail.textContent = "";
+      } else {
+        const d = next[0].check_in;
+        title.textContent = fmtMD(d) + " · " + next.map((r) => r.guest).filter(Boolean).join("／");
+        detail.textContent = next.map((r) => {
+          const p = [];
+          if (r.nights) p.push(r.nights + "泊");
+          if (r.guests_count) p.push(r.guests_count + "名");
+          if (r.amount != null) p.push(Number(r.amount).toLocaleString("ja-JP") + "円");
+          if (r.note) p.push(r.note);
+          return (r.guest || "") + (p.length ? "（" + p.join(" · ") + "）" : "");
+        }).join(" ／ ");
+      }
+      const stayN = upcoming.filter((r) => r.kind !== "event").length;
+      const eventN = upcoming.length - stayN;
+      const nightsSum = upcoming.reduce((s, r) => s + (Number(r.nights) || 0), 0);
+      const yenSum = upcoming.reduce((s, r) => s + (r.amount != null ? Number(r.amount) : 0), 0);
+      const guestsSum = upcoming.reduce((s, r) => s + (Number(r.guests_count) || 0), 0);
+      const kpi = document.getElementById("kpis");
+      kpi.innerHTML = [
+        { n: upcoming.length, l: "これから", cls: "run" },
+        { n: stayN, l: "宿泊", cls: "" },
+        { n: eventN, l: "公演", cls: "" },
+        { n: nightsSum, l: "泊数合計", cls: "gold" },
+        { n: guestsSum || "—", l: "人数判明分", cls: "" },
+        { n: yenSum ? yenSum.toLocaleString("ja-JP") : "—", l: "金額判明分", cls: "" },
+      ].map((k) => '<div class="kpi ' + k.cls + '"><span class="n">' + k.n + '</span><span class="l">' + k.l + '</span></div>').join("");
+      document.getElementById("up-count").textContent = upcoming.length + "件";
+      document.getElementById("all-count").textContent = all.length + "件";
+      fillBody("upcoming-body", upcoming, nextDay);
+      fillBody("all-body", all, nextDay);
+    }
+    load().catch(() => {
+      document.getElementById("next-title").textContent = "読込失敗";
+    });
+  </script>
+</body>
+</html>

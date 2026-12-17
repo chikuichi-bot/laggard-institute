@@ -1,0 +1,97 @@
+{
+  "updated_at": "2026-12-18",
+  "note": "トンボ予約台帳 · 秘書ページ用。正本のひとつ。",
+  "reservations": [
+    {
+      "id": "2026-12-26-yamane",
+      "check_in": "2026-12-26",
+      "check_out": "2026-12-27",
+      "nights": 1,
+      "guest": "山根",
+      "guests_count": null,
+      "room": null,
+      "amount": null,
+      "kind": "stay",
+      "status": "confirmed",
+      "note": ""
+    },
+    {
+      "id": "2026-12-26-sawa",
+      "check_in": "2026-12-26",
+      "check_out": "2026-12-28",
+      "nights": 2,
+      "guest": "澤さん",
+      "guests_count": 7,
+      "room": null,
+      "amount": null,
+      "kind": "stay",
+      "status": "confirmed",
+      "note": "7人2泊"
+    },
+    {
+      "id": "2027-01-07-isayama",
+      "check_in": "2027-01-07",
+      "check_out": "2027-01-10",
+      "nights": 3,
+      "guest": "諫山さん",
+      "guests_count": null,
+      "room": null,
+      "amount": null,
+      "kind": "stay",
+      "status": "confirmed",
+      "note": ""
+    },
+    {
+      "id": "2027-01-08-yamane",
+      "check_in": "2027-01-08",
+      "check_out": "2027-01-12",
+      "nights": 4,
+      "guest": "山根",
+      "guests_count": null,
+      "room": null,
+      "amount": 15000,
+      "kind": "stay",
+      "status": "confirmed",
+      "note": "15000円"
+    },
+    {
+      "id": "2027-01-23-izumi",
+      "check_in": "2027-01-23",
+      "check_out": "2027-01-25",
+      "nights": 2,
+      "guest": "泉",
+      "guests_count": null,
+      "room": null,
+      "amount": null,
+      "kind": "stay",
+      "status": "confirmed",
+      "note": "1/23、24"
+    },
+    {
+      "id": "2027-02-10-kim",
+      "check_in": "2027-02-10",
+      "check_out": "2027-02-15",
+      "nights": 5,
+      "guest": "キムさん",
+      "guests_count": null,
+      "room": null,
+      "amount": null,
+      "kind": "stay",
+      "status": "confirmed",
+      "note": "2/10-14 宿泊"
+    },
+    {
+      "id": "2027-02-13-theatre",
+      "check_in": "2027-02-13",
+      "check_out": "2027-02-15",
+      "nights": 2,
+      "guest": "演劇公演",
+      "guests_count": null,
+      "room": null,
+      "amount": null,
+      "kind": "event",
+      "status": "confirmed",
+      "note": "トンボで演劇公演 · 2/13、14"
+    }
+  ]
+}
