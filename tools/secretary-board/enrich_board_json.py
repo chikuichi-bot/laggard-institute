@@ -26,11 +26,19 @@ def main() -> int:
     )
     sit = enriched.get("situation") or {}
     live = enriched.get("live") or {}
+    tonbo = enriched.get("tonbo") or {}
+    nxt = tonbo.get("next") or []
+    nxt_label = ""
+    if nxt:
+        d = str(nxt[0].get("check_in") or "")
+        names = "／".join(str(x.get("guest") or "") for x in nxt)
+        nxt_label = f"{d} {names}".strip()
     print(
         f"OK · mode={sit.get('mode')} · headline={sit.get('headline')} · "
         f"running={len(live.get('running') or [])} · "
         f"queued={len(live.get('queued') or [])} · "
-        f"recent={len(live.get('recent') or [])}"
+        f"recent={len(live.get('recent') or [])} · "
+        f"tonbo_next={nxt_label or '—'}"
     )
     return 0
 

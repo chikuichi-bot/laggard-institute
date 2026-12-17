@@ -12,6 +12,8 @@ from typing import Any
 DISPATCH = Path.home() / ".lagado/secretary-dispatch"
 QUEUE = DISPATCH / "queue"
 RUNS = DISPATCH / "runs"
+BOARD_DIR = Path.home() / ".lagado/secretary-board"
+TONBO_JSON = BOARD_DIR / "tonbo-reservations.json"
 
 FINISHED = frozenset(
     {"ok", "failed", "timeout", "error", "auth_required", "bad_cwd"}
@@ -227,10 +229,72 @@ def load_live_safe() -> dict[str, list[dict[str, Any]]]:
         return {"running": [], "queued": [], "recent": []}
 
 
+def _parse_iso(s: str) -> date | None:
+    try:
+        y, m, d = str(s).split("-")
+        return date(int(y), int(m), int(d))
+    except Exception:
+        return None
+
+
+def load_tonbo(
+    *,
+    path: Path | None = None,
+    today: date | None = None,
+) -> dict[str, Any]:
+    """トンボ予約台帳 → next + upcoming（チェックイン日順）。"""
+    today = today or date.today()
+    p = path or TONBO_JSON
+    # tools/ 同梱の相対パスも探す（クラウド検証・初回コピー前）
+    if not p.exists():
+        alt = Path(__file__).resolve().parent / "tonbo-reservations.json"
+        if alt.exists():
+            p = alt
+    raw = _read_json(p) if p.exists() else None
+    items = list((raw or {}).get("reservations") or [])
+    items.sort(key=lambda r: str(r.get("check_in") or ""))
+
+    upcoming: list[dict[str, Any]] = []
+    for r in items:
+        ci = _parse_iso(str(r.get("check_in") or ""))
+        if ci is None:
+            continue
+        if ci < today:
+            continue
+        upcoming.append(r)
+
+    next_items = [r for r in upcoming if r.get("kind") != "event"]
+    # 同じ日の滞在はまとめて「次」
+    next_group: list[dict[str, Any]] = []
+    if next_items:
+        day0 = next_items[0].get("check_in")
+        next_group = [r for r in next_items if r.get("check_in") == day0]
+
+    return {
+        "updated_at": (raw or {}).get("updated_at") or "",
+        "next": next_group,
+        "upcoming": upcoming,
+        "all": items,
+    }
+
+
 def enrich_board(board: dict[str, Any]) -> dict[str, Any]:
     live = load_live_safe()
-    # Prefer recent from runs; if empty keep staff_log-derived nothing
+    tonbo = load_tonbo(today=_parse_iso(str(board.get("today") or "")) or date.today())
     board = dict(board)
     board["live"] = live
+    board["tonbo"] = tonbo
     board["situation"] = situation_from_board(board, live)
+    # 状況 bullets に次のトンボ CI を足す（空きがあれば）
+    sit = board["situation"]
+    bullets = list(sit.get("bullets") or [])
+    if tonbo.get("next") and len(bullets) < 3:
+        n0 = tonbo["next"][0]
+        d = str(n0.get("check_in") or "")
+        md = d[5:].replace("-", "/") if len(d) >= 10 else d
+        names = "／".join(str(x.get("guest") or "") for x in tonbo["next"] if x.get("guest"))
+        line = f"トンボ次CI {md} {names}".strip()
+        if line not in bullets:
+            bullets.append(line)
+            sit["bullets"] = bullets[:3]
     return board

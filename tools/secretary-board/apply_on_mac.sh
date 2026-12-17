@@ -11,8 +11,10 @@ if [[ ! -d "$DEST" ]]; then
 fi
 
 cp -f "$SRC/index.html" "$DEST/index.html"
+cp -f "$SRC/tonbo.html" "$DEST/tonbo.html"
 cp -f "$SRC/situation_live.py" "$DEST/situation_live.py"
 cp -f "$SRC/enrich_board_json.py" "$DEST/enrich_board_json.py"
+cp -f "$SRC/tonbo-reservations.json" "$DEST/tonbo-reservations.json"
 
 # upload-sakura.sh の build 直後に enrich を挟む
 UPLOAD="$DEST/upload-sakura.sh"
@@ -57,8 +59,30 @@ PY
   fi
 fi
 
+# upload-sakura に tonbo ファイルを足す（未追加なら）
+if [[ -f "$UPLOAD" ]] && ! grep -q 'tonbo.html' "$UPLOAD"; then
+  /usr/bin/python3 - <<'PY' "$UPLOAD"
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+t = p.read_text(encoding="utf-8")
+needle = "put ${BOARD_DIR}/board.json -o www/secretary/board.json"
+extra = (
+    needle
+    + "\nput ${BOARD_DIR}/tonbo.html -o www/secretary/tonbo.html"
+    + "\nput ${BOARD_DIR}/tonbo-reservations.json -o www/secretary/tonbo-reservations.json"
+)
+if needle in t and "tonbo.html" not in t:
+    p.write_text(t.replace(needle, extra, 1), encoding="utf-8")
+    print("upload-sakura.sh · tonbo を追加")
+else:
+    print("upload-sakura.sh · tonbo 変更なし/済")
+PY
+fi
+
 /usr/bin/python3 "$DEST/build_board.py"
 /usr/bin/python3 "$DEST/enrich_board_json.py" "$DEST/board.json"
 "$DEST/upload-sakura.sh" all
 open -a Safari "https://lagado.jp/secretary/" || true
+open -a Safari "https://lagado.jp/secretary/tonbo.html" || true
 echo "DONE"

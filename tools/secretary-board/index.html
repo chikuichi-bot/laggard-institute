@@ -213,6 +213,18 @@
       border-color: rgba(138, 106, 50, 0.4);
       box-shadow: 0 12px 30px rgba(20, 48, 79, 0.07);
     }
+    .section.tonbo {
+      border-color: rgba(26, 95, 138, 0.35);
+      background: linear-gradient(180deg, #f3f8fc, #fff);
+    }
+    .tonbo-next {
+      margin: 0 0 0.55rem;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.25rem;
+      color: var(--navy);
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+    }
     .section-head {
       display: flex;
       align-items: baseline;
@@ -374,6 +386,7 @@
       <div class="right">
         <span class="meta" id="updated"></span>
         <button type="button" id="refresh">更新</button>
+        <a class="quiet" href="./tonbo.html">トンボ台帳</a>
         <a class="quiet" href="./role.html">役割</a>
       </div>
     </header>
@@ -394,6 +407,16 @@
       <h2>買い物待ち</h2>
       <ul class="list" id="shop-list"></ul>
       <p class="cta">Mac の Grok Build で <code>買い物処理</code></p>
+    </section>
+
+    <section class="section tonbo" aria-label="トンボ次のチェックイン">
+      <div class="section-head">
+        <h2>トンボ · 次のチェックイン</h2>
+        <a class="quiet" href="./tonbo.html">台帳</a>
+      </div>
+      <p class="sub" id="tonbo-sub">ゲストハウス · これから</p>
+      <p class="tonbo-next" id="tonbo-next">—</p>
+      <ul class="list" id="tonbo-list"></ul>
     </section>
 
     <section class="section today" aria-label="今日すること">
@@ -673,6 +696,42 @@
       });
       sbox.classList.toggle("hidden", !sn);
 
+      // Tonbo next check-in
+      const tonbo = DATA.tonbo || {};
+      const nextGroup = tonbo.next || [];
+      const upcomingStay = (tonbo.upcoming || []).filter((r) => r.kind !== "event").slice(0, 6);
+      const tonboNext = document.getElementById("tonbo-next");
+      const tonboSub = document.getElementById("tonbo-sub");
+      if (nextGroup.length) {
+        const d = String(nextGroup[0].check_in || "");
+        const names = nextGroup.map((r) => r.guest).filter(Boolean).join("／");
+        tonboNext.textContent = fmtMD(d) + " · " + names;
+        const bits = nextGroup.map((r) => {
+          const parts = [];
+          if (r.nights) parts.push(r.nights + "泊");
+          if (r.guests_count) parts.push(r.guests_count + "名");
+          if (r.amount) parts.push(Number(r.amount).toLocaleString("ja-JP") + "円");
+          if (r.note) parts.push(r.note);
+          return parts.join(" · ");
+        }).filter(Boolean);
+        tonboSub.textContent = bits.length ? bits.join(" ／ ") : "次のチェックイン";
+      } else {
+        tonboNext.textContent = "これから宿泊の予定なし";
+        tonboSub.textContent = "台帳に追加するとここに出ます";
+      }
+      const tonboRows = upcomingStay.map((r) => {
+        const parts = [r.guest || ""];
+        if (r.nights) parts.push(r.nights + "泊");
+        if (r.guests_count) parts.push(r.guests_count + "名");
+        if (r.kind === "event") parts.push("公演");
+        return makeRow(
+          itemId("tonbo", r.id || (r.check_in + r.guest)),
+          [el("span", "when", fmtMD(r.check_in)), el("span", "txt", parts.filter(Boolean).join(" · "))],
+          true
+        );
+      });
+      fillList(document.getElementById("tonbo-list"), tonboRows);
+
       const todaySrc = uniqKeepOrder([
         ...((lists.today && lists.today.length) ? lists.today : (agenda.today || [])),
         ...((DATA.events || []).filter((e) => e.date === todayISO).map((e) => e.title)),
@@ -815,6 +874,24 @@
       const res = await fetch("board.json?ts=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("board");
       DATA = await res.json();
+      if (!DATA.tonbo || !(DATA.tonbo.next || DATA.tonbo.upcoming)) {
+        try {
+          const tr = await fetch("tonbo-reservations.json?ts=" + Date.now(), { cache: "no-store" });
+          if (tr.ok) {
+            const raw = await tr.json();
+            const todayISO = DATA.today || "";
+            const items = (raw.reservations || []).slice().sort((a, b) =>
+              String(a.check_in).localeCompare(String(b.check_in))
+            );
+            const upcoming = items.filter((r) => r.check_in >= todayISO);
+            const stays = upcoming.filter((r) => r.kind !== "event");
+            const next = stays.length
+              ? stays.filter((r) => r.check_in === stays[0].check_in)
+              : [];
+            DATA.tonbo = { next, upcoming, all: items, updated_at: raw.updated_at || "" };
+          }
+        } catch (_) { /* ignore */ }
+      }
       render();
     }
 
