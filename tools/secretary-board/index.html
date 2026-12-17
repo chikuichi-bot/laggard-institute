@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="秘書" />
+  <meta name="theme-color" content="#0f1c2e" />
+  <title>秘書</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #152033;
+      --muted: #6a7685;
+      --line: #dce3ec;
+      --paper: #eef2f6;
+      --white: #fff;
+      --navy: #14304f;
+      --gold: #8a6a32;
+      --ok: #1f7a4c;
+      --alert: #a33;
+      --run: #1a5f8a;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: "IBM Plex Sans JP", "Hiragino Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(800px 360px at 8% -8%, #d9e4f2 0%, transparent 55%),
+        radial-gradient(560px 280px at 100% 0%, #ebe4d8 0%, transparent 48%),
+        var(--paper);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .app {
+      width: min(680px, 100%);
+      margin: 0 auto;
+      padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(2.2rem + env(safe-area-inset-bottom));
+    }
+    header.top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+    header h1 {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: clamp(1.85rem, 7vw, 2.35rem);
+      letter-spacing: 0.18em;
+      color: var(--navy);
+    }
+    .lede {
+      margin: 0.3rem 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+    .meta { font-size: 0.7rem; color: var(--muted); }
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--white);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.32rem 0.6rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    a.quiet {
+      color: var(--navy);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(20,48,79,.25);
+    }
+
+    .situation {
+      border-radius: 16px;
+      padding: 1rem 1.05rem 0.95rem;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--line);
+      background: var(--white);
+      box-shadow: 0 14px 34px rgba(20, 48, 79, 0.08);
+    }
+    .situation.attention {
+      border-color: #efd5d5;
+      background: linear-gradient(180deg, #fff7f7, #fff);
+    }
+    .situation.running {
+      border-color: #cfe0ec;
+      background: linear-gradient(180deg, #f3f8fc, #fff);
+    }
+    .situation.scheduled {
+      border-color: rgba(138, 106, 50, 0.35);
+      background: linear-gradient(180deg, #fbf8f1, #fff);
+    }
+    .situation.calm {
+      border-color: #d5e8dc;
+      background: linear-gradient(180deg, #f4faf6, #fff);
+    }
+    .situation .mode {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+      background: #e8eef5;
+      border-radius: 999px;
+      padding: 0.12rem 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .situation.attention .mode { color: var(--alert); background: #f8e8e8; }
+    .situation.running .mode { color: var(--run); background: #e4eef6; }
+    .situation.scheduled .mode { color: var(--gold); background: #f3ecdf; }
+    .situation.calm .mode { color: var(--ok); background: #e5f2ea; }
+    .situation h2 {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: clamp(1.25rem, 4.5vw, 1.55rem);
+      letter-spacing: 0.04em;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+    .situation ul {
+      margin: 0.55rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .situation li {
+      padding: 0.2rem 0;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .situation li::before {
+      content: "·";
+      color: var(--gold);
+      font-weight: 700;
+      margin-right: 0.4rem;
+    }
+    .ops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.7rem;
+      margin: 0.7rem 0 0;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ops .dot { display: inline-flex; align-items: center; gap: 0.28rem; }
+    .ops .dot::before {
+      content: "";
+      width: 0.42rem; height: 0.42rem; border-radius: 50%;
+      background: #c5ccd4;
+    }
+    .ops .dot.on::before { background: var(--ok); }
+    .ops .dot.warn::before { background: #c48a1a; }
+    .ops .dot.off::before { background: var(--alert); }
+
+    .banner {
+      border-radius: var(--radius);
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.7rem;
+      border: 1px solid var(--line);
+      background: var(--white);
+    }
+    .banner.alert { background: #faf0f0; border-color: #efd5d5; }
+    .banner.shop { background: #f3f7fb; border-color: #d5e2ef; }
+    .banner h2 {
+      margin: 0 0 0.2rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+    }
+    .banner.alert h2 { color: var(--alert); }
+    .banner .cta {
+      margin: 0.45rem 0 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .banner code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      background: #e8eef5;
+      padding: 0.08rem 0.28rem;
+      border-radius: 4px;
+    }
+    .hidden { display: none !important; }
+
+    .section {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem 1rem 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+    .section.today {
+      border-color: rgba(138, 106, 50, 0.4);
+      box-shadow: 0 12px 30px rgba(20, 48, 79, 0.07);
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+    .section h2 {
+      margin: 0;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+    }
+    .count {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #eef2f6;
+      border-radius: 999px;
+      padding: 0.12rem 0.5rem;
+    }
+    .sub {
+      margin: -0.15rem 0 0.65rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    ul.list { margin: 0; padding: 0; list-style: none; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.4rem;
+      align-items: start;
+      padding: 0.55rem 0;
+      border-top: 1px solid #eef2f6;
+      font-size: 0.92rem;
+    }
+    .row:first-child { border-top: 0; padding-top: 0; }
+    .row.dated { grid-template-columns: 4.5rem 1fr auto; }
+    .when {
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding-top: 0.12rem;
+    }
+    .txt { min-width: 0; }
+    .txt .tag {
+      display: inline-block;
+      margin-right: 0.35rem;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: #e8eef5;
+      border-radius: 4px;
+      padding: 0.05rem 0.3rem;
+      vertical-align: 0.05em;
+    }
+    .empty { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .row.gone {
+      opacity: 0; max-height: 0; padding: 0; border: 0; overflow: hidden;
+      transition: opacity .18s ease, max-height .18s ease, padding .18s ease;
+    }
+    button.x {
+      width: 1.65rem; height: 1.65rem; padding: 0;
+      border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: #9aa5b2; font-size: 1.05rem;
+    }
+    button.x:hover { background: #f0f3f6; color: var(--ink); border-color: var(--line); }
+
+    .grid2 {
+      display: grid;
+      gap: 0.7rem;
+      margin-bottom: 0.75rem;
+    }
+    @media (min-width: 560px) {
+      .grid2 { grid-template-columns: 1fr 1fr; }
+    }
+    .dept {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.8rem 0.85rem;
+      border-top: 3px solid var(--accent, var(--navy));
+    }
+    .dept h3 {
+      margin: 0 0 0.15rem;
+      font-family: "Shippori Mincho", serif;
+      font-size: 0.98rem;
+    }
+    .dept .blurb { margin: 0 0 0.45rem; font-size: 0.72rem; color: var(--muted); }
+    .dept .row { font-size: 0.84rem; padding: 0.35rem 0; }
+    .dept .hint { margin: 0.45rem 0 0; font-size: 0.7rem; color: var(--gold); font-weight: 600; }
+
+    .cmds { display: grid; gap: 0.35rem; }
+    .cmd {
+      display: grid;
+      grid-template-columns: minmax(7.2rem, auto) 1fr;
+      gap: 0.5rem;
+      align-items: baseline;
+      padding: 0.4rem 0;
+      border-top: 1px solid #eef2f6;
+      font-size: 0.84rem;
+    }
+    .cmd:first-child { border-top: 0; padding-top: 0; }
+    .cmd code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: #eef3f8;
+      padding: 0.12rem 0.35rem;
+      border-radius: 6px;
+    }
+    .cmd .note { color: var(--muted); font-size: 0.78rem; }
+
+    details.more {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.55rem 0.9rem 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    details.more > summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.9rem;
+      padding: 0.35rem 0;
+      list-style: none;
+    }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::after { content: " ▾"; color: var(--muted); font-weight: 500; }
+    details.more[open] > summary::after { content: " ▴"; }
+
+    footer {
+      margin-top: 0.9rem;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: grid;
+      gap: 0.35rem;
+      justify-items: center;
+    }
+    footer .restore {
+      border: 0; background: transparent; color: var(--muted);
+      text-decoration: underline; font-size: 0.7rem; padding: 0; display: none;
+    }
+    footer .restore.show { display: inline; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <h1>秘書</h1>
+        <p class="lede">開いただけで状況が分かる。</p>
+      </div>
+      <div class="right">
+        <span class="meta" id="updated"></span>
+        <button type="button" id="refresh">更新</button>
+        <a class="quiet" href="./role.html">役割</a>
+      </div>
+    </header>
+
+    <section class="situation calm" id="situation" aria-label="いまの状況">
+      <span class="mode" id="sit-mode">状況</span>
+      <h2 id="sit-headline">読込中…</h2>
+      <ul id="sit-bullets"></ul>
+      <div class="ops" id="ops" aria-label="稼働"></div>
+    </section>
+
+    <section class="banner alert hidden" id="decision">
+      <h2>要判断</h2>
+      <ul class="list" id="decision-list"></ul>
+    </section>
+
+    <section class="banner shop hidden" id="shop-queue">
+      <h2>買い物待ち</h2>
+      <ul class="list" id="shop-list"></ul>
+      <p class="cta">Mac の Grok Build で <code>買い物処理</code></p>
+    </section>
+
+    <section class="section today" aria-label="今日すること">
+      <div class="section-head">
+        <h2>今日すること</h2>
+        <span class="count" id="today-count">0</span>
+      </div>
+      <p class="sub">いちばん先に片づけること</p>
+      <ul class="list" id="today-list"></ul>
+    </section>
+
+    <section class="section" aria-label="今週すること">
+      <div class="section-head">
+        <h2>今週すること</h2>
+        <span class="count" id="week-count">0</span>
+      </div>
+      <p class="sub">今週まわりの用事・続きもの</p>
+      <ul class="list" id="week-list"></ul>
+    </section>
+
+    <section class="section" aria-label="近日の予定">
+      <div class="section-head">
+        <h2>近日の予定</h2>
+        <span class="count" id="soon-count">0</span>
+      </div>
+      <p class="sub">日付つき · これからの予定</p>
+      <ul class="list" id="soon-list"></ul>
+    </section>
+
+    <section class="section" aria-label="いま動いている">
+      <div class="section-head">
+        <h2>いま動いている</h2>
+        <span class="count" id="live-count">0</span>
+      </div>
+      <p class="sub">実行中・待ちの部下ジョブ</p>
+      <ul class="list" id="live-list"></ul>
+    </section>
+
+    <section class="section" aria-label="最近">
+      <div class="section-head">
+        <h2>最近</h2>
+        <span class="count" id="recent-count">0</span>
+      </div>
+      <p class="sub">直前に終わった作業</p>
+      <ul class="list" id="recent-list"></ul>
+    </section>
+
+    <details class="more">
+      <summary>部署メモ</summary>
+      <div class="grid2" id="pillars" aria-label="部署"></div>
+    </details>
+
+    <details class="more">
+      <summary>LINE の送り方</summary>
+      <p class="sub">自然文でも OK。型があると速い。</p>
+      <div class="cmds" id="line-cmds"></div>
+    </details>
+
+    <details class="more">
+      <summary>最近の指示ログ</summary>
+      <ul class="list" id="staff-list"></ul>
+    </details>
+
+    <section class="section hidden" id="last-shop">
+      <div class="section-head"><h2>直前の買い物判断</h2></div>
+      <p class="txt" id="last-shop-top" style="font-weight:600;margin:0 0 .25rem"></p>
+      <p class="sub" id="last-shop-ver" style="margin:0"></p>
+      <a class="quiet" id="last-shop-link" href="#" target="_blank" rel="noopener">Amazon で見る</a>
+    </section>
+
+    <footer>
+      <div>窓口は LINE · 頭は Grok · 調査は Gemini</div>
+      <button type="button" class="restore" id="restore">消した項目を戻す</button>
+    </footer>
+  </div>
+
+  <script>
+    let DATA = null;
+    const WD = ["日","月","火","水","木","金","土"];
+    const STORE_KEY = "secretary-dismissed-v2";
+    const MODE_LABEL = {
+      attention: "要対応",
+      running: "作業中",
+      scheduled: "予定あり",
+      calm: "落ち着き",
+    };
+
+    function el(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function parseISO(s) {
+      const [y,m,d] = String(s).split("-").map(Number);
+      return new Date(y, m-1, d);
+    }
+    function fmtMD(iso) {
+      const d = parseISO(iso);
+      return (d.getMonth()+1) + "/" + d.getDate() + "（" + WD[d.getDay()] + "）";
+    }
+    function cleanText(raw) {
+      let t = String(raw || "");
+      t = t.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, "$1");
+      t = t.replace(/\s*→\s*\.\.\/.*$/u, "");
+      t = t.replace(/\s*→\s*[^。\n]{0,12}\/[^。\n]+$/u, "");
+      t = t.replace(/\*\*/g, "");
+      return t.trim();
+    }
+    function itemId(kind, text) {
+      const s = kind + "::" + String(text || "").trim();
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+    function loadDismissed() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) { return new Set(); }
+    }
+    function saveDismissed(set) {
+      localStorage.setItem(STORE_KEY, JSON.stringify([...set]));
+    }
+    function updateRestoreBtn() {
+      const btn = document.getElementById("restore");
+      const n = loadDismissed().size;
+      if (n > 0) {
+        btn.classList.add("show");
+        btn.textContent = "消した項目を戻す（" + n + "）";
+      } else btn.classList.remove("show");
+    }
+    function dismiss(id, row) {
+      const set = loadDismissed();
+      set.add(id);
+      saveDismissed(set);
+      row.classList.add("gone");
+      setTimeout(() => {
+        const ul = row.parentElement;
+        row.remove();
+        if (ul && !ul.querySelector(".row")) ul.appendChild(el("p", "empty", "なし"));
+        updateRestoreBtn();
+      }, 180);
+    }
+    function makeRow(id, nodes, dated) {
+      if (loadDismissed().has(id)) return null;
+      const li = el("li", "row" + (dated ? " dated" : ""));
+      nodes.forEach((n) => li.appendChild(n));
+      const x = el("button", "x", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", "消す");
+      x.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dismiss(id, li);
+      });
+      li.appendChild(x);
+      return li;
+    }
+    function fillList(ul, rows) {
+      ul.innerHTML = "";
+      let n = 0;
+      rows.forEach((r) => {
+        if (r) { ul.appendChild(r); n++; }
+      });
+      if (!n) ul.appendChild(el("p", "empty", "いまは特になし"));
+      return n;
+    }
+    function addDaysISO(iso, days) {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth()+1).padStart(2,"0");
+      const day = String(d.getDate()).padStart(2,"0");
+      return y + "-" + m + "-" + day;
+    }
+    function uniqKeepOrder(arr) {
+      const seen = new Set();
+      const out = [];
+      arr.forEach((x) => {
+        const k = typeof x === "string" ? x : (x.date + "|" + x.title);
+        if (seen.has(k)) return;
+        seen.add(k);
+        out.push(x);
+      });
+      return out;
+    }
+
+    function fallbackSituation() {
+      const p = DATA.president || {};
+      const shop = DATA.shop_queue || [];
+      const req = (DATA.columns && DATA.columns.requested) || [];
+      const lists = DATA.lists || {};
+      const near = p.near_week || DATA.upcoming || [];
+      if (req.length || shop.length) {
+        return {
+          mode: "attention",
+          headline: (req.length ? "要判断 " + req.length : "") +
+            (req.length && shop.length ? " · " : "") +
+            (shop.length ? "買い物待ち " + shop.length : ""),
+          bullets: [],
+        };
+      }
+      if ((lists.today || []).length) {
+        return { mode: "scheduled", headline: "今日 " + lists.today.length + "件", bullets: lists.today.slice(0,1) };
+      }
+      if (near.length) {
+        const d = String(near[0].date || "");
+        return { mode: "scheduled", headline: "次は " + d.slice(5).replace("-", "/"), bullets: [cleanText(near[0].title || "")] };
+      }
+      return { mode: "calm", headline: p.verdict || "いま判断は不要", bullets: [] };
+    }
+
+    function render() {
+      const p = DATA.president || {};
+      const st = DATA.status || {};
+      const lists = DATA.lists || {};
+      const agenda = DATA.agenda || {};
+      const todayISO = DATA.today || "";
+      const sit = DATA.situation || fallbackSituation();
+      const live = DATA.live || { running: [], queued: [], recent: [] };
+
+      document.getElementById("updated").textContent = DATA.updated_at || "";
+
+      const sitBox = document.getElementById("situation");
+      const mode = sit.mode || "calm";
+      sitBox.className = "situation " + mode;
+      document.getElementById("sit-mode").textContent = MODE_LABEL[mode] || mode;
+      document.getElementById("sit-headline").textContent = sit.headline || "—";
+      const bullets = document.getElementById("sit-bullets");
+      bullets.innerHTML = "";
+      (sit.bullets || []).forEach((b) => bullets.appendChild(el("li", null, cleanText(b))));
+
+      const ops = document.getElementById("ops");
+      ops.innerHTML = "";
+      const disk = st.disk_avail_gb;
+      [
+        { label: "LINE", on: !!st.line_bot, warn: false },
+        { label: "keep-awake", on: !!st.keep_awake, warn: false },
+        {
+          label: disk != null ? ("空き " + Number(disk).toFixed(0) + "GB") : "空き —",
+          on: !st.disk_warn, warn: !!st.disk_warn
+        },
+        {
+          label: st.shop_pending ? ("買い物待ち " + st.shop_pending) : "買い物待ち 0",
+          on: !st.shop_pending, warn: !!st.shop_pending
+        },
+      ].forEach((o) => {
+        ops.appendChild(el("span", "dot" + (o.warn ? " warn" : o.on ? " on" : " off"), o.label));
+      });
+
+      const req = (DATA.columns && DATA.columns.requested) || [];
+      const dbox = document.getElementById("decision");
+      const dlist = document.getElementById("decision-list");
+      let dn = 0;
+      dlist.innerHTML = "";
+      req.forEach((it) => {
+        const text = cleanText(it.text || it);
+        const row = makeRow(itemId("decision", text), [el("span", "txt", text)]);
+        if (row) { dlist.appendChild(row); dn++; }
+      });
+      dbox.classList.toggle("hidden", !dn);
+
+      const sbox = document.getElementById("shop-queue");
+      const slist = document.getElementById("shop-list");
+      slist.innerHTML = "";
+      let sn = 0;
+      (DATA.shop_queue || []).forEach((q) => {
+        const kind = q.kind === "page" ? "ページ" : "欲しい";
+        const text = kind + " · " + cleanText(q.want || "");
+        const row = makeRow(itemId("shopq", q.id || text), [el("span", "txt", text)]);
+        if (row) { slist.appendChild(row); sn++; }
+      });
+      sbox.classList.toggle("hidden", !sn);
+
+      const todaySrc = uniqKeepOrder([
+        ...((lists.today && lists.today.length) ? lists.today : (agenda.today || [])),
+        ...((DATA.events || []).filter((e) => e.date === todayISO).map((e) => e.title)),
+      ].map(cleanText).filter(Boolean));
+      const todayRows = todaySrc.map((t) =>
+        makeRow(itemId("today", t), [el("span", "txt", t)])
+      );
+      document.getElementById("today-count").textContent =
+        fillList(document.getElementById("today-list"), todayRows) + "件";
+
+      const weekSrc = uniqKeepOrder([
+        ...((lists.tomorrow || agenda.tomorrow || []).map((t) => ({ kind: "明日", text: cleanText(t) }))),
+        ...((lists.week || agenda.week || []).map((t) => ({ kind: "", text: cleanText(t) }))),
+      ].filter((x) => x.text));
+      const weekRows = weekSrc.map((x) => {
+        const wrap = el("span", "txt");
+        if (x.kind) wrap.appendChild(el("span", "tag", x.kind));
+        wrap.appendChild(document.createTextNode(x.text));
+        return makeRow(itemId("week", x.kind + x.text), [wrap]);
+      });
+      document.getElementById("week-count").textContent =
+        fillList(document.getElementById("week-list"), weekRows) + "件";
+
+      const soonEvents = uniqKeepOrder(
+        (DATA.upcoming || DATA.events || [])
+          .filter((e) => e.date && e.date >= todayISO)
+          .slice(0, 12)
+      );
+      const soonRows = soonEvents.map((e) => {
+        const title = cleanText(e.title || "");
+        return makeRow(
+          itemId("soon", e.date + "|" + title),
+          [el("span", "when", fmtMD(e.date)), el("span", "txt", title)],
+          true
+        );
+      });
+      document.getElementById("soon-count").textContent =
+        fillList(document.getElementById("soon-list"), soonRows) + "件";
+
+      const liveItems = [...(live.running || []), ...(live.queued || [])];
+      const liveRows = liveItems.map((j) => {
+        const tag = j.status === "running" ? "実行中" : "待ち";
+        const wrap = el("span", "txt");
+        wrap.appendChild(el("span", "tag", tag));
+        wrap.appendChild(document.createTextNode(
+          cleanText((j.dept ? j.dept + " · " : "") + (j.prompt || ""))
+        ));
+        return makeRow(itemId("live", j.id || tag + j.prompt), [wrap]);
+      });
+      document.getElementById("live-count").textContent =
+        fillList(document.getElementById("live-list"), liveRows) + "件";
+
+      const recentRows = (live.recent || []).map((j) => {
+        const when = (j.finished_at || "").slice(5, 16) || "";
+        const wrap = el("span", "txt");
+        wrap.appendChild(el("span", "tag", j.status || "ok"));
+        wrap.appendChild(document.createTextNode(
+          cleanText((j.dept ? j.dept + " · " : "") + (j.prompt || ""))
+        ));
+        return makeRow(
+          itemId("recent", (j.id || "") + j.prompt),
+          [el("span", "when", when), wrap],
+          true
+        );
+      });
+      document.getElementById("recent-count").textContent =
+        fillList(document.getElementById("recent-list"), recentRows) + "件";
+
+      const cmds = document.getElementById("line-cmds");
+      cmds.innerHTML = "";
+      const lineCmds = [
+        { cmd: "（自然文でOK）", note: "Grok 秘書が受けて返事" },
+        ...((p.line_cmds && p.line_cmds.length) ? p.line_cmds : []),
+      ];
+      lineCmds.forEach((c) => {
+        const row = el("div", "cmd");
+        const code = document.createElement("code");
+        code.textContent = c.cmd || "";
+        row.appendChild(code);
+        row.appendChild(el("span", "note", c.note || ""));
+        cmds.appendChild(row);
+      });
+
+      const ls = DATA.last_shop;
+      const lsBox = document.getElementById("last-shop");
+      if (ls && ls.top) {
+        lsBox.classList.remove("hidden");
+        document.getElementById("last-shop-top").textContent = ls.top;
+        document.getElementById("last-shop-ver").textContent = ls.verdict || ls.want || "";
+        const a = document.getElementById("last-shop-link");
+        if (ls.amazon_url) { a.href = ls.amazon_url; a.style.display = ""; }
+        else a.style.display = "none";
+      } else lsBox.classList.add("hidden");
+
+      const pillars = document.getElementById("pillars");
+      pillars.innerHTML = "";
+      (DATA.pillars || []).forEach((pil) => {
+        const sec = el("article", "dept");
+        sec.style.setProperty("--accent", pil.accent || "#14304f");
+        sec.appendChild(el("h3", null, pil.title));
+        if (pil.blurb) sec.appendChild(el("p", "blurb", pil.blurb));
+        let items = (pil.items || []).slice(0, 5);
+        const ul = el("ul", "list");
+        let n = 0;
+        items.forEach((t) => {
+          const text = cleanText(t);
+          const row = makeRow(itemId(pil.id, text), [el("span", "txt", text)]);
+          if (row) { ul.appendChild(row); n++; }
+        });
+        if (!n) sec.appendChild(el("p", "empty", "いま特記なし"));
+        else sec.appendChild(ul);
+        if (pil.line_hint) sec.appendChild(el("p", "hint", "LINE: " + pil.line_hint));
+        pillars.appendChild(sec);
+      });
+
+      const staff = document.getElementById("staff-list");
+      staff.innerHTML = "";
+      const logs = DATA.staff_log || [];
+      if (!logs.length) {
+        staff.appendChild(el("p", "empty", "まだなし · LINE で送るとここに残ります"));
+      } else {
+        logs.forEach((row) => {
+          const kind = row.kind || "";
+          const staffName = row.staff || kind;
+          let summary = row.prompt || row.want || row.text || JSON.stringify(row).slice(0, 80);
+          summary = cleanText(summary);
+          const id = itemId("staff", (row.at || "") + "|" + summary);
+          const li = makeRow(id, [
+            el("span", "when", row.at || ""),
+            el("span", "txt", staffName + " ← " + summary),
+          ], true);
+          if (li) staff.appendChild(li);
+        });
+        if (!staff.querySelector(".row")) staff.appendChild(el("p", "empty", "なし"));
+      }
+      updateRestoreBtn();
+    }
+
+    async function load() {
+      const res = await fetch("board.json?ts=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("board");
+      DATA = await res.json();
+      render();
+    }
+
+    document.getElementById("refresh").onclick = () => {
+      document.getElementById("updated").textContent = "…";
+      load().catch(() => { document.getElementById("updated").textContent = "失敗"; });
+    };
+    document.getElementById("restore").onclick = () => {
+      localStorage.removeItem(STORE_KEY);
+      updateRestoreBtn();
+      if (DATA) render();
+    };
+
+    load().catch(() => { document.getElementById("sit-headline").textContent = "読込失敗"; });
+    setInterval(() => load().catch(() => {}), 20000);
+  </script>
+</body>
+</html>
