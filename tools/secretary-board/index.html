@@ -75,22 +75,79 @@
       flex-shrink: 0;
     }
     .meta { font-size: 0.68rem; color: var(--muted); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.25rem;
+      margin-bottom: 0.35rem;
+    }
+    @media (min-width: 700px) {
+      .kpis { grid-template-columns: repeat(8, 1fr); }
+    }
+    .kpi {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.28rem 0.35rem;
+      min-width: 0;
+    }
+    .kpi .n {
+      display: block;
+      font-family: "Shippori Mincho", serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi .l {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi.warn .n { color: var(--alert); }
+    .kpi.run .n { color: var(--run); }
+    .kpi.gold .n { color: var(--gold); }
     .dash {
       display: grid;
-      gap: 0.4rem;
+      gap: 0.3rem;
       grid-template-columns: 1fr;
     }
-    @media (min-width: 900px) {
-      .dash { grid-template-columns: 1.15fr 1fr 1fr; align-items: start; }
+    @media (min-width: 760px) {
+      .dash { grid-template-columns: 1fr 1fr; align-items: start; }
+      .dash > .span2 { grid-column: span 2; }
+    }
+    @media (min-width: 1000px) {
+      .dash { grid-template-columns: 1.2fr 1fr 1fr; }
       .dash > .span2 { grid-column: span 2; }
       .dash > .span3 { grid-column: span 3; }
-      .dash > .tonbo { grid-row: span 2; }
+      .dash > .tonbo { grid-row: span 3; }
     }
-    @media (min-width: 1200px) {
-      .dash { grid-template-columns: 1.2fr 1fr 1fr 1fr; }
+    @media (min-width: 1280px) {
+      .dash { grid-template-columns: 1.15fr 1fr 1fr 1fr; }
       .dash > .span2 { grid-column: span 2; }
       .dash > .span3 { grid-column: span 3; }
       .dash > .span4 { grid-column: span 4; }
+      .dash > .weekstrip { grid-column: 1 / -1; }
+      .dash > .tonbo { grid-row: span 4; }
+    }
+    @media (min-width: 1600px) {
+      .dash { grid-template-columns: 1.1fr 1fr 1fr 1fr 1fr; }
+      .dash > .span2 { grid-column: span 2; }
+      .dash > .span3 { grid-column: span 3; }
+      .dash > .weekstrip { grid-column: 1 / -1; }
+      .dash > .tonbo { grid-row: span 5; }
+    }
+    @media (min-width: 760px) and (max-width: 999px) {
+      .dash > .weekstrip { grid-column: 1 / -1; }
+    }
+    @media (min-width: 1000px) and (max-width: 1279px) {
+      .dash > .weekstrip { grid-column: 1 / -1; }
     }
     button {
       appearance: none;
@@ -242,8 +299,8 @@
     .section.tonbo {
       border-color: rgba(26, 95, 138, 0.35);
       background: linear-gradient(180deg, #f3f8fc, #fff);
-      padding: 0.45rem 0.55rem 0.4rem;
-      max-height: min(70vh, 520px);
+      padding: 0.4rem 0.5rem 0.35rem;
+      max-height: min(85vh, 720px);
       overflow: auto;
     }
     .section.tonbo .section-head { margin-bottom: 0.15rem; }
@@ -259,58 +316,121 @@
     table.tonbo-dense {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
     }
     table.tonbo-dense th {
       text-align: left;
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       font-weight: 700;
       color: var(--muted);
-      padding: 0.08rem 0.2rem 0.15rem 0;
+      padding: 0.06rem 0.15rem 0.12rem 0;
       border-bottom: 1px solid #e4ebf2;
       position: sticky;
       top: 0;
       background: #f7fafc;
+      z-index: 1;
     }
     table.tonbo-dense td {
-      padding: 0.18rem 0.2rem 0.18rem 0;
+      padding: 0.14rem 0.15rem 0.14rem 0;
       border-top: 1px solid #eef2f6;
       vertical-align: top;
-      line-height: 1.25;
+      line-height: 1.2;
     }
     table.tonbo-dense tr:first-child td { border-top: 0; }
     table.tonbo-dense td.when {
-      width: 4.6rem;
+      width: 3.4rem;
       color: var(--gold);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
     }
     table.tonbo-dense td.out {
-      width: 3.2rem;
+      width: 2.8rem;
       color: var(--muted);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+    table.tonbo-dense td.num {
+      width: 2.2rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+      font-size: 0.7rem;
+    }
+    table.tonbo-dense td.yen {
+      width: 3.6rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 0.68rem;
+      text-align: right;
+      padding-right: 0.25rem;
+    }
     table.tonbo-dense .tag {
       display: inline-block;
-      margin-left: 0.25rem;
-      font-size: 0.62rem;
+      margin-left: 0.2rem;
+      font-size: 0.58rem;
       font-weight: 700;
       color: var(--run);
       background: #e4eef6;
       border-radius: 3px;
-      padding: 0.02rem 0.28rem;
+      padding: 0.01rem 0.22rem;
       vertical-align: 0.05em;
     }
     table.tonbo-dense tr.next-row td {
-      background: rgba(26, 95, 138, 0.06);
+      background: rgba(26, 95, 138, 0.08);
     }
     table.tonbo-dense button.x {
-      width: 1.35rem; height: 1.35rem; font-size: 0.95rem;
+      width: 1.2rem; height: 1.2rem; font-size: 0.85rem;
     }
+    .weekstrip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(4.5rem, 1fr));
+      gap: 0.2rem;
+      margin: 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .weekstrip .d {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 0.22rem 0.28rem;
+      min-height: 3.2rem;
+    }
+    .weekstrip .d.today {
+      border-color: rgba(138, 106, 50, 0.55);
+      background: #fbf8f1;
+    }
+    .weekstrip .d .wd {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .weekstrip .d .md {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      margin: 0.05rem 0 0.15rem;
+    }
+    .weekstrip .d ul {
+      margin: 0; padding: 0; list-style: none;
+    }
+    .weekstrip .d li {
+      font-size: 0.62rem;
+      line-height: 1.2;
+      color: var(--ink);
+      margin: 0 0 0.1rem;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .weekstrip .d li.tonbo { color: var(--run); font-weight: 600; }
     .section-head {
       display: flex;
       align-items: baseline;
@@ -480,7 +600,11 @@
       </div>
     </header>
 
+    <div class="kpis" id="kpis" aria-label="数字一眼"></div>
+
     <div class="dash">
+    <div class="weekstrip span4" id="weekstrip" aria-label="7日ストリップ"></div>
+
     <section class="situation calm span2" id="situation" aria-label="いまの状況">
       <span class="mode" id="sit-mode">状況</span>
       <h2 id="sit-headline">読込中…</h2>
@@ -508,7 +632,7 @@
       <p class="sub" id="tonbo-sub">これからの予約</p>
       <table class="tonbo-dense" aria-label="トンボ予約一覧">
         <thead>
-          <tr><th>CI</th><th>CO</th><th>内容</th><th></th></tr>
+          <tr><th>CI</th><th>CO</th><th>泊</th><th>名</th><th>円</th><th>内容</th><th></th></tr>
         </thead>
         <tbody id="tonbo-body"></tbody>
       </table>
@@ -540,7 +664,7 @@
 
     <section class="section" aria-label="いま動いている">
       <div class="section-head">
-        <h2>実行中</h2>
+        <h2>実行中／待ち</h2>
         <span class="count" id="live-count">0</span>
       </div>
       <ul class="list" id="live-list"></ul>
@@ -559,12 +683,12 @@
       <div class="grid2" id="pillars" aria-label="部署"></div>
     </details>
 
-    <details class="more">
+    <details class="more" open>
       <summary>LINE</summary>
       <div class="cmds" id="line-cmds"></div>
     </details>
 
-    <details class="more">
+    <details class="more" open>
       <summary>指示ログ</summary>
       <ul class="list" id="staff-list"></ul>
     </details>
@@ -786,17 +910,20 @@
       });
       sbox.classList.toggle("hidden", !sn);
 
-      // Tonbo ledger (dense)
+      // Tonbo ledger (dense · multi-col)
       const tonbo = DATA.tonbo || {};
       const nextGroup = tonbo.next || [];
       const upcomingAll = tonbo.upcoming || [];
       const nextDay = nextGroup.length ? String(nextGroup[0].check_in || "") : "";
       const tonboNext = document.getElementById("tonbo-next");
       const tonboSub = document.getElementById("tonbo-sub");
+      const stayN = upcomingAll.filter((r) => r.kind !== "event").length;
+      const eventN = upcomingAll.length - stayN;
       if (nextGroup.length) {
         const names = nextGroup.map((r) => r.guest).filter(Boolean).join("／");
         tonboNext.textContent = "次CI " + fmtMD(nextDay) + " · " + names;
-        tonboSub.textContent = "これから " + upcomingAll.length + "件（宿泊・公演）";
+        tonboSub.textContent =
+          "これから " + upcomingAll.length + "件（宿泊 " + stayN + " · 公演 " + eventN + "）";
       } else {
         tonboNext.textContent = "これから宿泊の予定なし";
         tonboSub.textContent = "台帳に追加するとここに出ます";
@@ -821,13 +948,21 @@
           const d = parseISO(r.check_out);
           tdOut.textContent = (d.getMonth() + 1) + "/" + d.getDate();
         } else tdOut.textContent = "—";
+        const tdNights = document.createElement("td");
+        tdNights.className = "num";
+        tdNights.textContent = r.nights != null ? String(r.nights) : "—";
+        const tdGuests = document.createElement("td");
+        tdGuests.className = "num";
+        tdGuests.textContent = r.guests_count != null ? String(r.guests_count) : "—";
+        const tdYen = document.createElement("td");
+        tdYen.className = "yen";
+        tdYen.textContent = r.amount != null ? Number(r.amount).toLocaleString("ja-JP") : "—";
         const tdTxt = document.createElement("td");
         const parts = [];
         if (r.guest) parts.push(r.guest);
-        if (r.nights) parts.push(r.nights + "泊");
-        if (r.guests_count) parts.push(r.guests_count + "名");
-        if (r.amount != null) parts.push(Number(r.amount).toLocaleString("ja-JP") + "円");
-        if (r.note && r.kind === "event") parts.push(r.note);
+        if (r.note) parts.push(r.note);
+        if (r.room) parts.push(r.room);
+        if (r.status && r.status !== "confirmed") parts.push(r.status);
         tdTxt.textContent = parts.filter(Boolean).join(" · ");
         if (r.kind === "event") {
           const tag = document.createElement("span");
@@ -850,6 +985,9 @@
         tdX.appendChild(x);
         tr.appendChild(tdWhen);
         tr.appendChild(tdOut);
+        tr.appendChild(tdNights);
+        tr.appendChild(tdGuests);
+        tr.appendChild(tdYen);
         tr.appendChild(tdTxt);
         tr.appendChild(tdX);
         tbody.appendChild(tr);
@@ -858,7 +996,7 @@
       if (!shown) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 4;
+        td.colSpan = 7;
         td.className = "empty";
         td.textContent = "いまは特になし";
         tr.appendChild(td);
@@ -891,7 +1029,7 @@
       const soonEvents = uniqKeepOrder(
         (DATA.upcoming || DATA.events || [])
           .filter((e) => e.date && e.date >= todayISO)
-          .slice(0, 12)
+          .slice(0, 28)
       );
       const soonRows = soonEvents.map((e) => {
         const title = cleanText(e.title || "");
@@ -921,9 +1059,9 @@
         const when = (j.finished_at || "").slice(5, 16) || "";
         const wrap = el("span", "txt");
         wrap.appendChild(el("span", "tag", j.status || "ok"));
-        wrap.appendChild(document.createTextNode(
-          cleanText((j.dept ? j.dept + " · " : "") + (j.prompt || ""))
-        ));
+        let line = cleanText((j.dept ? j.dept + " · " : "") + (j.prompt || ""));
+        if (j.elapsed_s != null) line += " · " + Math.round(Number(j.elapsed_s)) + "s";
+        wrap.appendChild(document.createTextNode(line));
         return makeRow(
           itemId("recent", (j.id || "") + j.prompt),
           [el("span", "when", when), wrap],
@@ -966,7 +1104,7 @@
         sec.style.setProperty("--accent", pil.accent || "#14304f");
         sec.appendChild(el("h3", null, pil.title));
         if (pil.blurb) sec.appendChild(el("p", "blurb", pil.blurb));
-        let items = (pil.items || []).slice(0, 5);
+        let items = (pil.items || []).slice(0, 12);
         const ul = el("ul", "list");
         let n = 0;
         items.forEach((t) => {
@@ -1000,6 +1138,64 @@
         });
         if (!staff.querySelector(".row")) staff.appendChild(el("p", "empty", "なし"));
       }
+      // KPI strip
+      const kpiBox = document.getElementById("kpis");
+      kpiBox.innerHTML = "";
+      const kpiItems = [
+        { n: todaySrc.length, l: "今日", cls: todaySrc.length ? "gold" : "" },
+        { n: weekSrc.length, l: "今週", cls: "" },
+        { n: soonEvents.length, l: "近日", cls: "" },
+        { n: stayN, l: "トンボ宿泊", cls: stayN ? "run" : "" },
+        { n: eventN, l: "公演", cls: "" },
+        { n: (live.running || []).length, l: "実行中", cls: (live.running || []).length ? "run" : "" },
+        { n: (live.queued || []).length, l: "待ち", cls: (live.queued || []).length ? "warn" : "" },
+        {
+          n: st.shop_pending || sn || 0,
+          l: "買い物",
+          cls: (st.shop_pending || sn) ? "warn" : "",
+        },
+      ];
+      kpiItems.forEach((k) => {
+        const box = el("div", "kpi" + (k.cls ? " " + k.cls : ""));
+        box.appendChild(el("span", "n", String(k.n)));
+        box.appendChild(el("span", "l", k.l));
+        kpiBox.appendChild(box);
+      });
+
+      // 7-day strip (agenda + tonbo CI)
+      const strip = document.getElementById("weekstrip");
+      strip.innerHTML = "";
+      if (todayISO) {
+        const byDay = {};
+        for (let i = 0; i < 7; i++) {
+          byDay[addDaysISO(todayISO, i)] = [];
+        }
+        soonEvents.forEach((e) => {
+          if (byDay[e.date]) byDay[e.date].push({ t: cleanText(e.title || ""), tonbo: false });
+        });
+        upcomingAll.forEach((r) => {
+          if (byDay[r.check_in]) {
+            byDay[r.check_in].push({
+              t: (r.kind === "event" ? "公演·" : "CI·") + (r.guest || ""),
+              tonbo: true,
+            });
+          }
+        });
+        Object.keys(byDay).forEach((iso) => {
+          const d = parseISO(iso);
+          const cell = el("div", "d" + (iso === todayISO ? " today" : ""));
+          cell.appendChild(el("div", "wd", WD[d.getDay()]));
+          cell.appendChild(el("div", "md", (d.getMonth() + 1) + "/" + d.getDate()));
+          const ul = el("ul", null);
+          byDay[iso].slice(0, 4).forEach((it) => {
+            ul.appendChild(el("li", it.tonbo ? "tonbo" : "", it.t));
+          });
+          if (!byDay[iso].length) ul.appendChild(el("li", null, "—"));
+          cell.appendChild(ul);
+          strip.appendChild(cell);
+        });
+      }
+
       updateRestoreBtn();
     }
 

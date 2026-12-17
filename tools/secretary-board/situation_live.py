@@ -39,7 +39,7 @@ def load_live(
     *,
     queue_dir: Path | None = None,
     runs_dir: Path | None = None,
-    recent_limit: int = 5,
+    recent_limit: int = 12,
 ) -> dict[str, list[dict[str, Any]]]:
     qdir = queue_dir or QUEUE
     rdir = runs_dir or RUNS
@@ -296,5 +296,5 @@ def enrich_board(board: dict[str, Any]) -> dict[str, Any]:
         line = f"トンボ次CI {md} {names}".strip()
         if line not in bullets:
             bullets.append(line)
-            sit["bullets"] = bullets[:3]
+            sit["bullets"] = bullets[:5]
     return board
