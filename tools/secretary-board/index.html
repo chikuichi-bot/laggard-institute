@@ -216,14 +216,69 @@
     .section.tonbo {
       border-color: rgba(26, 95, 138, 0.35);
       background: linear-gradient(180deg, #f3f8fc, #fff);
+      padding: 0.75rem 0.85rem 0.65rem;
     }
+    .section.tonbo .section-head { margin-bottom: 0.25rem; }
+    .section.tonbo .sub { margin: 0 0 0.35rem; }
     .tonbo-next {
-      margin: 0 0 0.55rem;
+      margin: 0 0 0.4rem;
       font-family: "Shippori Mincho", serif;
-      font-size: 1.25rem;
+      font-size: 1.05rem;
       color: var(--navy);
-      letter-spacing: 0.04em;
-      line-height: 1.4;
+      letter-spacing: 0.03em;
+      line-height: 1.3;
+    }
+    table.tonbo-dense {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    table.tonbo-dense th {
+      text-align: left;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0.15rem 0.25rem 0.25rem 0;
+      border-bottom: 1px solid #e4ebf2;
+    }
+    table.tonbo-dense td {
+      padding: 0.28rem 0.3rem 0.28rem 0;
+      border-top: 1px solid #eef2f6;
+      vertical-align: top;
+      line-height: 1.35;
+    }
+    table.tonbo-dense tr:first-child td { border-top: 0; }
+    table.tonbo-dense td.when {
+      width: 4.6rem;
+      color: var(--gold);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 0.78rem;
+    }
+    table.tonbo-dense td.out {
+      width: 3.2rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.tonbo-dense .tag {
+      display: inline-block;
+      margin-left: 0.25rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--run);
+      background: #e4eef6;
+      border-radius: 3px;
+      padding: 0.02rem 0.28rem;
+      vertical-align: 0.05em;
+    }
+    table.tonbo-dense tr.next-row td {
+      background: rgba(26, 95, 138, 0.06);
+    }
+    table.tonbo-dense button.x {
+      width: 1.35rem; height: 1.35rem; font-size: 0.95rem;
     }
     .section-head {
       display: flex;
@@ -409,14 +464,19 @@
       <p class="cta">Mac の Grok Build で <code>買い物処理</code></p>
     </section>
 
-    <section class="section tonbo" aria-label="トンボ次のチェックイン">
+    <section class="section tonbo" aria-label="トンボ台帳">
       <div class="section-head">
-        <h2>トンボ · 次のチェックイン</h2>
-        <a class="quiet" href="./tonbo.html">台帳</a>
+        <h2>トンボ台帳</h2>
+        <a class="quiet" href="./tonbo.html">拡大</a>
       </div>
-      <p class="sub" id="tonbo-sub">ゲストハウス · これから</p>
       <p class="tonbo-next" id="tonbo-next">—</p>
-      <ul class="list" id="tonbo-list"></ul>
+      <p class="sub" id="tonbo-sub">これからの予約</p>
+      <table class="tonbo-dense" aria-label="トンボ予約一覧">
+        <thead>
+          <tr><th>CI</th><th>CO</th><th>内容</th><th></th></tr>
+        </thead>
+        <tbody id="tonbo-body"></tbody>
+      </table>
     </section>
 
     <section class="section today" aria-label="今日すること">
@@ -696,41 +756,84 @@
       });
       sbox.classList.toggle("hidden", !sn);
 
-      // Tonbo next check-in
+      // Tonbo ledger (dense)
       const tonbo = DATA.tonbo || {};
       const nextGroup = tonbo.next || [];
-      const upcomingStay = (tonbo.upcoming || []).filter((r) => r.kind !== "event").slice(0, 6);
+      const upcomingAll = tonbo.upcoming || [];
+      const nextDay = nextGroup.length ? String(nextGroup[0].check_in || "") : "";
       const tonboNext = document.getElementById("tonbo-next");
       const tonboSub = document.getElementById("tonbo-sub");
       if (nextGroup.length) {
-        const d = String(nextGroup[0].check_in || "");
         const names = nextGroup.map((r) => r.guest).filter(Boolean).join("／");
-        tonboNext.textContent = fmtMD(d) + " · " + names;
-        const bits = nextGroup.map((r) => {
-          const parts = [];
-          if (r.nights) parts.push(r.nights + "泊");
-          if (r.guests_count) parts.push(r.guests_count + "名");
-          if (r.amount) parts.push(Number(r.amount).toLocaleString("ja-JP") + "円");
-          if (r.note) parts.push(r.note);
-          return parts.join(" · ");
-        }).filter(Boolean);
-        tonboSub.textContent = bits.length ? bits.join(" ／ ") : "次のチェックイン";
+        tonboNext.textContent = "次CI " + fmtMD(nextDay) + " · " + names;
+        tonboSub.textContent = "これから " + upcomingAll.length + "件（宿泊・公演）";
       } else {
         tonboNext.textContent = "これから宿泊の予定なし";
         tonboSub.textContent = "台帳に追加するとここに出ます";
       }
-      const tonboRows = upcomingStay.map((r) => {
-        const parts = [r.guest || ""];
+      const tbody = document.getElementById("tonbo-body");
+      tbody.innerHTML = "";
+      let shown = 0;
+      upcomingAll.forEach((r) => {
+        const id = itemId("tonbo", r.id || (r.check_in + r.guest));
+        if (loadDismissed().has(id)) return;
+        const tr = document.createElement("tr");
+        if (nextDay && r.check_in === nextDay && r.kind !== "event") tr.className = "next-row";
+        const tdWhen = document.createElement("td");
+        tdWhen.className = "when";
+        if (r.check_in) {
+          const d = parseISO(r.check_in);
+          tdWhen.textContent = (d.getMonth() + 1) + "/" + d.getDate();
+        } else tdWhen.textContent = "—";
+        const tdOut = document.createElement("td");
+        tdOut.className = "out";
+        if (r.check_out) {
+          const d = parseISO(r.check_out);
+          tdOut.textContent = (d.getMonth() + 1) + "/" + d.getDate();
+        } else tdOut.textContent = "—";
+        const tdTxt = document.createElement("td");
+        const parts = [];
+        if (r.guest) parts.push(r.guest);
         if (r.nights) parts.push(r.nights + "泊");
         if (r.guests_count) parts.push(r.guests_count + "名");
-        if (r.kind === "event") parts.push("公演");
-        return makeRow(
-          itemId("tonbo", r.id || (r.check_in + r.guest)),
-          [el("span", "when", fmtMD(r.check_in)), el("span", "txt", parts.filter(Boolean).join(" · "))],
-          true
-        );
+        if (r.amount != null) parts.push(Number(r.amount).toLocaleString("ja-JP") + "円");
+        if (r.note && r.kind === "event") parts.push(r.note);
+        tdTxt.textContent = parts.filter(Boolean).join(" · ");
+        if (r.kind === "event") {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = "公演";
+          tdTxt.appendChild(tag);
+        }
+        const tdX = document.createElement("td");
+        const x = el("button", "x", "×");
+        x.type = "button";
+        x.setAttribute("aria-label", "消す");
+        x.addEventListener("click", (e) => {
+          e.preventDefault();
+          const set = loadDismissed();
+          set.add(id);
+          saveDismissed(set);
+          tr.remove();
+          updateRestoreBtn();
+        });
+        tdX.appendChild(x);
+        tr.appendChild(tdWhen);
+        tr.appendChild(tdOut);
+        tr.appendChild(tdTxt);
+        tr.appendChild(tdX);
+        tbody.appendChild(tr);
+        shown++;
       });
-      fillList(document.getElementById("tonbo-list"), tonboRows);
+      if (!shown) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.className = "empty";
+        td.textContent = "いまは特になし";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
 
       const todaySrc = uniqKeepOrder([
         ...((lists.today && lists.today.length) ? lists.today : (agenda.today || [])),

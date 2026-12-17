@@ -83,6 +83,28 @@ fi
 /usr/bin/python3 "$DEST/build_board.py"
 /usr/bin/python3 "$DEST/enrich_board_json.py" "$DEST/board.json"
 "$DEST/upload-sakura.sh" all
+
+# tonbo は必ず追加アップロード（upload-sakura のパッチ漏れ対策）
+LAGADO="${LAGADO_INSTITUTE:-$HOME/Projects/laggard-institute}"
+ENV_FILE="${SAKURA_FTP_ENV:-$LAGADO/.lolipop-private-auth/sakura-ftp.env}"
+if [[ -f "$ENV_FILE" ]] && command -v lftp >/dev/null; then
+  set -a
+  # shellcheck disable=SC1090
+  source "$ENV_FILE"
+  set +a
+  lftp -c "
+set ftp:ssl-allow yes
+set ssl:verify-certificate no
+open -u ${SAKURA_FTP_USER},${SAKURA_FTP_PASS} -p ${SAKURA_FTP_PORT:-21} ${SAKURA_FTP_HOST}
+put ${DEST}/tonbo.html -o www/secretary/tonbo.html
+put ${DEST}/tonbo-reservations.json -o www/secretary/tonbo-reservations.json
+put ${DEST}/index.html -o www/secretary/index.html
+put ${DEST}/board.json -o www/secretary/board.json
+bye
+"
+  echo "tonbo + index を追加アップロード済"
+fi
+
 open -a Safari "https://lagado.jp/secretary/" || true
 open -a Safari "https://lagado.jp/secretary/tonbo.html" || true
 echo "DONE"

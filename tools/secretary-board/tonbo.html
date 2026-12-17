@@ -66,10 +66,10 @@
     .hero {
       background: linear-gradient(180deg, #f3f8fc, #fff);
       border: 1px solid rgba(26, 95, 138, 0.35);
-      border-radius: 16px;
-      padding: 1.1rem 1.05rem;
-      margin-bottom: 0.85rem;
-      box-shadow: 0 14px 34px rgba(20, 48, 79, 0.08);
+      border-radius: 14px;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.65rem;
+      box-shadow: 0 10px 24px rgba(20, 48, 79, 0.07);
     }
     .hero .label {
       display: inline-block;
@@ -94,26 +94,27 @@
       background: var(--white);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 1rem;
-      margin-bottom: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 0.55rem;
     }
     .section h2 {
-      margin: 0 0 0.55rem;
+      margin: 0 0 0.35rem;
       font-family: "Shippori Mincho", serif;
-      font-size: 1.1rem;
+      font-size: 1rem;
       color: var(--navy);
       letter-spacing: 0.06em;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
     }
     th, td {
       text-align: left;
-      padding: 0.55rem 0.35rem;
+      padding: 0.28rem 0.25rem;
       border-top: 1px solid #eef2f6;
       vertical-align: top;
+      line-height: 1.35;
     }
     th {
       border-top: 0;
@@ -169,25 +170,13 @@
     </section>
 
     <section class="section">
-      <h2>これからの予約</h2>
+      <h2>予約一覧</h2>
       <table>
         <thead>
-          <tr><th>日</th><th>内容</th></tr>
+          <tr><th>CI</th><th>CO</th><th>内容</th></tr>
         </thead>
         <tbody id="upcoming-body">
-          <tr><td colspan="2" class="empty">…</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="section">
-      <h2>台帳すべて</h2>
-      <table>
-        <thead>
-          <tr><th>日</th><th>内容</th></tr>
-        </thead>
-        <tbody id="all-body">
-          <tr><td colspan="2" class="empty">…</td></tr>
+          <tr><td colspan="3" class="empty">…</td></tr>
         </tbody>
       </table>
     </section>
@@ -205,6 +194,11 @@
       const d = parseISO(iso);
       return (d.getMonth()+1) + "/" + d.getDate() + "（" + WD[d.getDay()] + "）";
     }
+    function md(iso) {
+      if (!iso) return "—";
+      const d = parseISO(iso);
+      return (d.getMonth() + 1) + "/" + d.getDate();
+    }
     function rowHtml(r) {
       const parts = [];
       if (r.guest) parts.push(r.guest);
@@ -215,13 +209,13 @@
       const tag = r.kind === "event"
         ? '<span class="tag event">公演</span>'
         : "";
-      return "<tr><td class=\"when\">" + fmtMD(r.check_in) + "</td><td>" +
+      return "<tr><td class=\"when\">" + md(r.check_in) + "</td><td class=\"when\">" + md(r.check_out) + "</td><td>" +
         parts.join(" · ") + tag + "</td></tr>";
     }
     function fillBody(id, rows) {
       const body = document.getElementById(id);
       if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="2" class="empty">なし</td></tr>';
+        body.innerHTML = '<tr><td colspan="3" class="empty">なし</td></tr>';
         return;
       }
       body.innerHTML = rows.map(rowHtml).join("");
@@ -275,8 +269,8 @@
           return (r.guest || "") + (p.length ? "（" + p.join(" · ") + "）" : "");
         }).join(" ／ ");
       }
-      fillBody("upcoming-body", tonbo.upcoming || []);
-      fillBody("all-body", tonbo.all || tonbo.upcoming || []);
+      // ぎっしり: これからの予定を全部（過去は出さない）
+      fillBody("upcoming-body", tonbo.upcoming || tonbo.all || []);
     }
     load().catch(() => {
       document.getElementById("next-title").textContent = "読込失敗";
