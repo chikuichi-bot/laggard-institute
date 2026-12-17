@@ -38,9 +38,10 @@
       line-height: 1.5;
     }
     .app {
-      width: min(680px, 100%);
-      margin: 0 auto;
-      padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(2.2rem + env(safe-area-inset-bottom));
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: calc(0.55rem + env(safe-area-inset-top)) max(0.45rem, env(safe-area-inset-right)) calc(1.2rem + env(safe-area-inset-bottom)) max(0.45rem, env(safe-area-inset-left));
     }
     header.top {
       display: flex;
