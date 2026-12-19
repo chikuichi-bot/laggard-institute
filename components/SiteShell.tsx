@@ -23,6 +23,8 @@ function activeId(pathname: string): SectionId {
 export default function SiteShell({ tagline, children }: SiteShellProps) {
   const pathname = usePathname();
   const current = activeId(pathname);
+  const resolvedTagline =
+    tagline ?? (isLolipopMinimal ? "営業日・地図・連絡。" : "古道具と、拾ったものと、");
 
   return (
     <div className="site">
@@ -36,9 +38,7 @@ export default function SiteShell({ tagline, children }: SiteShellProps) {
             <h1>{INSTITUTE_NAME}</h1>
           </Link>
         )}
-        <p className="tagline">
-          {tagline ?? (isLolipopMinimal ? "営業日・地図・連絡。" : "古道具と、拾ったものと、")}
-        </p>
+        {resolvedTagline ? <p className="tagline">{resolvedTagline}</p> : null}
       </header>
 
       <main className="site-main">
