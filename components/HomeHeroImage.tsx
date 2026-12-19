@@ -1,12 +1,14 @@
 import { assetUrl } from "@/lib/asset-path";
 import {
+  HOME_HERO_ALT,
   HOME_HERO_DATE,
   HOME_HERO_PLACE,
   HOME_HERO_SRC,
 } from "@/lib/home-hero";
 
 export default function HomeHeroImage() {
-  const label = `${HOME_HERO_DATE} ${HOME_HERO_PLACE}`;
+  const caption = [HOME_HERO_DATE, HOME_HERO_PLACE].filter(Boolean).join(" ");
+  const label = caption || HOME_HERO_ALT;
 
   return (
     <figure className="home-hero-figure" aria-label={label}>
@@ -15,16 +17,22 @@ export default function HomeHeroImage() {
         <img
           className="home-hero-photo"
           src={assetUrl(HOME_HERO_SRC)}
-          alt={label}
-          width={1024}
-          height={768}
+          alt={HOME_HERO_ALT}
+          width={1600}
+          height={900}
           decoding="async"
         />
       </div>
-      <figcaption className="home-hero-caption">
-        <p className="home-hero-caption-date">{HOME_HERO_DATE}</p>
-        <p className="home-hero-caption-place">{HOME_HERO_PLACE}</p>
-      </figcaption>
+      {caption ? (
+        <figcaption className="home-hero-caption">
+          {HOME_HERO_DATE ? (
+            <p className="home-hero-caption-date">{HOME_HERO_DATE}</p>
+          ) : null}
+          {HOME_HERO_PLACE ? (
+            <p className="home-hero-caption-place">{HOME_HERO_PLACE}</p>
+          ) : null}
+        </figcaption>
+      ) : null}
     </figure>
   );
 }

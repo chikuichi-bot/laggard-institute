@@ -8,7 +8,7 @@ import { readOpenDays } from "@/lib/open-days";
 import { isLolipopMinimal } from "@/lib/site-mode";
 
 export default async function HomePage() {
-  // 公開ミニマル: 前回の海岸ヒーロー（日付・場所キャプション）+ 営業日カレンダー
+  // 公開ミニマル: 質の木戸ヒーロー + 営業日カレンダー
   if (isLolipopMinimal) {
     const data = await readOpenDays();
     return (
