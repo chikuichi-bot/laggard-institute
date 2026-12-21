@@ -12,6 +12,58 @@ import {
 /** Live おみくじ文庫 on the same origin. Do not copy or rewrite the roulette. */
 const OMIKUJI_LIVE_SRC = "/omikuji_bunko/";
 
+const FRAME_STYLE_ID = "home-hero-omikuji-frame-style";
+
+/** Show only the live roulette sentence area inside the homepage hero frame. */
+const FRAME_CSS = `
+html, body {
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  background: #f4efe6 !important;
+}
+#splash-screen,
+.header,
+.bottom-bar,
+.mobile-guide-vertical,
+#guide-tap,
+#guide-swipe,
+#guide-scroll-left,
+.subtle-cue-top,
+#modal-daily-message,
+#modal-context,
+#modal-premium,
+.overlay-screen,
+#screen-settings,
+#screen-folder,
+#screen-help,
+#screen-monthly-analysis {
+  display: none !important;
+}
+.container {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+}
+.card {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 0 !important;
+}
+#swipe-area,
+#text-wrapper {
+  height: 100% !important;
+}
+#sentence-display {
+  max-height: 100% !important;
+}
+`;
+
 type OmikujiWindow = Window & {
   startRoulette?: () => unknown;
 };
@@ -20,19 +72,36 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function applyRouletteFrame(doc: Document) {
+  if (!doc.getElementById(FRAME_STYLE_ID)) {
+    const style = doc.createElement("style");
+    style.id = FRAME_STYLE_ID;
+    style.textContent = FRAME_CSS;
+    (doc.head || doc.documentElement).appendChild(style);
+  }
+  doc.body?.classList.add("is-hide-header");
+  const daily = doc.getElementById("modal-daily-message");
+  if (daily) daily.style.display = "none";
+  const splash = doc.getElementById("splash-screen");
+  if (splash) splash.style.display = "none";
+}
+
 async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
     try {
       const win = iframe.contentWindow as OmikujiWindow | null;
       const doc = iframe.contentDocument;
-      if (win && doc && typeof win.startRoulette === "function") {
-        const splash = doc.getElementById("splash-screen");
-        const splashDone =
-          !splash ||
-          splash.style.display === "none" ||
-          getComputedStyle(splash).display === "none";
-        if (splashDone) return { win, doc };
+      if (win && doc) {
+        applyRouletteFrame(doc);
+        if (typeof win.startRoulette === "function") {
+          const splash = doc.getElementById("splash-screen");
+          const splashDone =
+            !splash ||
+            splash.style.display === "none" ||
+            getComputedStyle(splash).display === "none";
+          if (splashDone) return { win, doc };
+        }
       }
     } catch {
       // iframe not yet same-origin readable
@@ -44,11 +113,22 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
 
 async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   const { win, doc } = await waitForLiveOmikuji(iframe);
-  const daily = doc.getElementById("modal-daily-message");
-  if (daily && daily.style.display !== "none") {
-    daily.style.display = "none";
-  }
+  applyRouletteFrame(doc);
   win.startRoulette?.();
+}
+
+function bindFrameTapToSpin(iframe: HTMLIFrameElement) {
+  const doc = iframe.contentDocument;
+  const win = iframe.contentWindow as OmikujiWindow | null;
+  if (!doc || !win || doc.documentElement.dataset.homeHeroSpinBound === "1") {
+    return;
+  }
+  doc.documentElement.dataset.homeHeroSpinBound = "1";
+  doc.addEventListener("click", () => {
+    if (typeof win.startRoulette === "function") {
+      win.startRoulette();
+    }
+  });
 }
 
 export default function HomeHeroImage() {
@@ -56,7 +136,7 @@ export default function HomeHeroImage() {
   const label = caption || HOME_HERO_ALT;
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const pendingSpinRef = useRef(false);
-  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [frameSrc, setFrameSrc] = useState<string | null>(null);
 
@@ -68,16 +148,17 @@ export default function HomeHeroImage() {
     }
     try {
       await spinLiveOmikujiOnce(iframe);
+      bindFrameTapToSpin(iframe);
     } catch {
       pendingSpinRef.current = true;
     }
   }, []);
 
   const onHeroTap = useCallback(() => {
-    setOpen(true);
+    setActive(true);
     pendingSpinRef.current = true;
-    // Safari fails the homepage if the live app is loaded in a hidden iframe.
-    // Mount and navigate the iframe only after the overlay is visible.
+    // Safari fails the homepage if /omikuji_bunko/ is preloaded in a hidden iframe.
+    // Mount the live app only after the tap, and only inside this hero frame.
     setFrameSrc((current) => current ?? OMIKUJI_LIVE_SRC);
     if (iframeReady) {
       pendingSpinRef.current = false;
@@ -85,37 +166,25 @@ export default function HomeHeroImage() {
     }
   }, [iframeReady, requestSpin]);
 
-  const closeOverlay = useCallback(() => {
-    setOpen(false);
-    setIframeReady(false);
-    setFrameSrc(null);
-    pendingSpinRef.current = false;
-  }, []);
-
   useEffect(() => {
-    if (!open || !iframeReady || !pendingSpinRef.current) return;
+    if (!active || !iframeReady || !pendingSpinRef.current) return;
     pendingSpinRef.current = false;
     void requestSpin();
-  }, [open, iframeReady, requestSpin]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeOverlay();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, closeOverlay]);
+  }, [active, iframeReady, requestSpin]);
 
   return (
-    <>
-      <figure className="home-hero-figure" aria-label={label}>
-        <div className="home-hero-stage home-hero-stage--wide">
+    <figure className="home-hero-figure" aria-label={label}>
+      <div
+        className={`home-hero-stage home-hero-stage--wide${active ? " is-omikuji" : ""}`}
+      >
+        <div className="home-hero-frame-box">
           <button
             type="button"
-            className="home-hero-tap"
+            className={`home-hero-tap${active ? " is-under" : ""}`}
             onClick={onHeroTap}
             aria-label="おみくじ文庫を一度引く"
+            aria-hidden={active}
+            tabIndex={active ? -1 : 0}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -127,46 +196,27 @@ export default function HomeHeroImage() {
               decoding="async"
             />
           </button>
-        </div>
-        {caption ? (
-          <figcaption className="home-hero-caption">
-            {HOME_HERO_DATE ? (
-              <p className="home-hero-caption-date">{HOME_HERO_DATE}</p>
-            ) : null}
-            {HOME_HERO_PLACE ? (
-              <p className="home-hero-caption-place">{HOME_HERO_PLACE}</p>
-            ) : null}
-          </figcaption>
-        ) : null}
-      </figure>
-
-      {open ? (
-        <div
-          className="home-omikuji-overlay is-open"
-          role="dialog"
-          aria-modal="true"
-          aria-label="おみくじ文庫"
-        >
-          <div className="home-omikuji-toolbar">
-            <button
-              type="button"
-              className="home-omikuji-close"
-              onClick={closeOverlay}
-            >
-              閉じる
-            </button>
-          </div>
           {frameSrc ? (
             <iframe
               ref={iframeRef}
-              className="home-omikuji-frame"
-              title="おみくじ文庫"
+              className="home-hero-in-frame"
+              title="おみくじ文庫の一節"
               src={frameSrc}
               onLoad={() => setIframeReady(true)}
             />
           ) : null}
         </div>
+      </div>
+      {caption ? (
+        <figcaption className="home-hero-caption">
+          {HOME_HERO_DATE ? (
+            <p className="home-hero-caption-date">{HOME_HERO_DATE}</p>
+          ) : null}
+          {HOME_HERO_PLACE ? (
+            <p className="home-hero-caption-place">{HOME_HERO_PLACE}</p>
+          ) : null}
+        </figcaption>
       ) : null}
-    </>
+    </figure>
   );
 }
