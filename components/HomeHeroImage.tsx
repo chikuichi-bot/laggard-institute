@@ -86,17 +86,6 @@ function applyRouletteFrame(doc: Document) {
   if (splash) splash.style.display = "none";
 }
 
-function spinCacheReady(win: Window) {
-  try {
-    const raw = win.localStorage.getItem("omikuji_spin_cache");
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) && parsed.length > 0;
-  } catch {
-    return false;
-  }
-}
-
 function sentenceText(doc: Document) {
   return (doc.getElementById("sentence-display")?.textContent || "").trim();
 }
@@ -115,7 +104,7 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
           if (!readyAt) readyAt = Date.now();
           // The live app copies spin texts into memory asynchronously.
           // localStorage can already be filled before that copy finishes.
-          if (Date.now() - readyAt > 1600 && (spinCacheReady(win) || Date.now() - readyAt > 2400)) {
+          if (Date.now() - readyAt > 2800) {
             return { win, doc };
           }
         }
@@ -162,12 +151,13 @@ async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   applyRouletteFrame(doc);
   const beforeText = sentenceText(doc);
   win.startRoulette?.();
-  await sleep(200);
+  await sleep(400);
   if (sentenceText(doc) === "undefined") {
-    // The first call can start before in-memory spin texts exist.
-    // Live startRoulette ignores a second call while it is still spinning.
-    await sleep(2600);
-    win.startRoulette?.();
+    // Retry only when the first spin never produced a live passage.
+    await sleep(2800);
+    if (sentenceText(doc) === "undefined") {
+      win.startRoulette?.();
+    }
   }
   await waitForSettledPassage(doc, beforeText);
 }
