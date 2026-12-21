@@ -1513,10 +1513,12 @@ body:has(.content-card--home-with-dates) {
   background: transparent;
   cursor: pointer;
   line-height: 0;
+  opacity: 1;
+  transition: opacity 480ms ease;
 }
 
-.home-hero-tap.is-under {
-  visibility: hidden;
+.home-hero-tap.is-faded {
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -1532,6 +1534,12 @@ body:has(.content-card--home-with-dates) {
   height: 100%;
   border: 0;
   background: #f4efe6;
+  opacity: 0;
+  transition: opacity 480ms ease;
+}
+
+.home-hero-in-frame.is-visible {
+  opacity: 1;
 }
 
 .home-hero-in-frame-hit {

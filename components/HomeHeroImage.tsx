@@ -13,6 +13,7 @@ import {
 const OMIKUJI_LIVE_SRC = "/omikuji_bunko/";
 
 const FRAME_STYLE_ID = "home-hero-omikuji-frame-style";
+const FADE_MS = 480;
 
 /** Show only the live roulette sentence area inside the homepage hero frame. */
 const FRAME_CSS = `
@@ -180,15 +181,37 @@ export default function HomeHeroImage() {
   const [settled, setSettled] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [frameSrc, setFrameSrc] = useState<string | null>(null);
+  const [doorFaded, setDoorFaded] = useState(false);
+  const [omikujiVisible, setOmikujiVisible] = useState(false);
+  const fadeTimerRef = useRef<number | null>(null);
+  const fadingRef = useRef(false);
+
+  const clearFadeTimer = useCallback(() => {
+    if (fadeTimerRef.current != null) {
+      window.clearTimeout(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
+  }, []);
 
   const returnToDoor = useCallback(() => {
-    setActive(false);
+    if (fadingRef.current) return;
+    fadingRef.current = true;
     setSettled(false);
-    setIframeReady(false);
-    setFrameSrc(null);
-    pendingSpinRef.current = false;
-    drawLockRef.current = false;
-  }, []);
+    setOmikujiVisible(false);
+    clearFadeTimer();
+    fadeTimerRef.current = window.setTimeout(() => {
+      setDoorFaded(false);
+      fadeTimerRef.current = window.setTimeout(() => {
+        setActive(false);
+        setIframeReady(false);
+        setFrameSrc(null);
+        pendingSpinRef.current = false;
+        drawLockRef.current = false;
+        fadingRef.current = false;
+        fadeTimerRef.current = null;
+      }, FADE_MS);
+    }, FADE_MS);
+  }, [clearFadeTimer]);
 
   const requestSpin = useCallback(async () => {
     const iframe = iframeRef.current;
@@ -213,14 +236,23 @@ export default function HomeHeroImage() {
   }, []);
 
   const onHeroTap = useCallback(() => {
-    if (active) return;
+    if (active || fadingRef.current) return;
+    fadingRef.current = true;
     setActive(true);
     setSettled(false);
+    setOmikujiVisible(false);
     pendingSpinRef.current = true;
     // Safari fails the homepage if /omikuji_bunko/ is preloaded in a hidden iframe.
     // Mount the live app only after the tap, and only inside this hero frame.
     setFrameSrc(OMIKUJI_LIVE_SRC);
-  }, [active]);
+    window.requestAnimationFrame(() => setDoorFaded(true));
+    clearFadeTimer();
+    fadeTimerRef.current = window.setTimeout(() => {
+      setOmikujiVisible(true);
+      fadingRef.current = false;
+      fadeTimerRef.current = null;
+    }, FADE_MS);
+  }, [active, clearFadeTimer]);
 
   const onPassageTap = useCallback(() => {
     if (!settled) return;
@@ -233,6 +265,8 @@ export default function HomeHeroImage() {
     void requestSpin();
   }, [active, iframeReady, requestSpin]);
 
+  useEffect(() => () => clearFadeTimer(), [clearFadeTimer]);
+
   return (
     <figure className="home-hero-figure" aria-label={label}>
       <div
@@ -241,11 +275,11 @@ export default function HomeHeroImage() {
         <div className="home-hero-frame-box">
           <button
             type="button"
-            className={`home-hero-tap${active ? " is-under" : ""}`}
+            className={`home-hero-tap${doorFaded ? " is-faded" : ""}`}
             onClick={onHeroTap}
             aria-label="おみくじ文庫を一度引く"
-            aria-hidden={active}
-            tabIndex={active ? -1 : 0}
+            aria-hidden={doorFaded}
+            tabIndex={doorFaded ? -1 : 0}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -260,7 +294,7 @@ export default function HomeHeroImage() {
           {frameSrc ? (
             <iframe
               ref={iframeRef}
-              className="home-hero-in-frame"
+              className={`home-hero-in-frame${omikujiVisible ? " is-visible" : ""}`}
               title="おみくじ文庫の一節"
               src={frameSrc}
               onLoad={() => setIframeReady(true)}
