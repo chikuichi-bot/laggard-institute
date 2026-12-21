@@ -23,6 +23,7 @@ html, body {
   overflow: hidden !important;
   background: #f4efe6 !important;
 }
+#splash-screen,
 .header,
 .bottom-bar,
 .mobile-guide-vertical,
@@ -81,20 +82,8 @@ function applyRouletteFrame(doc: Document) {
   doc.body?.classList.add("is-hide-header");
   const daily = doc.getElementById("modal-daily-message");
   if (daily) daily.style.display = "none";
-}
-
-function hideLiveSplash(doc: Document) {
   const splash = doc.getElementById("splash-screen");
   if (splash) splash.style.display = "none";
-}
-
-function splashFinished(doc: Document) {
-  const splash = doc.getElementById("splash-screen");
-  return (
-    !splash ||
-    splash.style.display === "none" ||
-    getComputedStyle(splash).display === "none"
-  );
 }
 
 function spinCacheReady(win: Window) {
@@ -108,6 +97,16 @@ function spinCacheReady(win: Window) {
   }
 }
 
+function sentenceText(doc: Document) {
+  return (doc.getElementById("sentence-display")?.textContent || "").trim();
+}
+
+function metaVisible(doc: Document) {
+  const meta = doc.getElementById("meta-display");
+  if (!meta) return false;
+  return Number.parseFloat(getComputedStyle(meta).opacity || "0") >= 0.9;
+}
+
 async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) {
   const started = Date.now();
   let readyAt = 0;
@@ -116,14 +115,11 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
       const win = iframe.contentWindow as OmikujiWindow | null;
       const doc = iframe.contentDocument;
       if (win && doc) {
-        const splashDone = splashFinished(doc);
-        // Hide live chrome as soon as the iframe document is readable.
-        // Leave the splash alone until the live app finishes it.
+        // Skip the live logo splash. Start from the roulette as soon as it can spin.
         applyRouletteFrame(doc);
-        if (typeof win.startRoulette === "function" && splashDone) {
+        if (typeof win.startRoulette === "function") {
           if (!readyAt) readyAt = Date.now();
           // startRoulette can exist before the live spin texts are loaded.
-          // Spinning too early writes the string "undefined" into the sentence.
           if (spinCacheReady(win) || Date.now() - readyAt > 1800) {
             return { win, doc };
           }
@@ -132,39 +128,40 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
     } catch {
       // iframe not yet same-origin readable
     }
-    await sleep(120);
+    await sleep(80);
   }
   throw new Error("live omikuji bunko did not become ready");
+}
+
+async function waitForSettledPassage(doc: Document, timeoutMs = 12000) {
+  const started = Date.now();
+  let sawSpin = false;
+  while (Date.now() - started < timeoutMs) {
+    const text = sentenceText(doc);
+    if (text && text !== "undefined" && !metaVisible(doc)) {
+      sawSpin = true;
+    }
+    if (sawSpin && text && text !== "undefined" && metaVisible(doc)) {
+      return text;
+    }
+    await sleep(80);
+  }
+  throw new Error("live omikuji passage did not settle");
 }
 
 async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   const { win, doc } = await waitForLiveOmikuji(iframe);
   applyRouletteFrame(doc);
-  hideLiveSplash(doc);
   win.startRoulette?.();
   await sleep(80);
-  const display = doc.getElementById("sentence-display");
-  if (display && display.textContent?.trim() === "undefined") {
+  if (sentenceText(doc) === "undefined") {
     const started = Date.now();
     while (Date.now() - started < 4000 && !spinCacheReady(win)) {
       await sleep(120);
     }
     win.startRoulette?.();
   }
-}
-
-function bindFrameTapToSpin(iframe: HTMLIFrameElement) {
-  const doc = iframe.contentDocument;
-  const win = iframe.contentWindow as OmikujiWindow | null;
-  if (!doc || !win || doc.documentElement.dataset.homeHeroSpinBound === "1") {
-    return;
-  }
-  doc.documentElement.dataset.homeHeroSpinBound = "1";
-  doc.addEventListener("click", () => {
-    if (typeof win.startRoulette === "function") {
-      win.startRoulette();
-    }
-  });
+  await waitForSettledPassage(doc);
 }
 
 export default function HomeHeroImage() {
@@ -172,35 +169,51 @@ export default function HomeHeroImage() {
   const label = caption || HOME_HERO_ALT;
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const pendingSpinRef = useRef(false);
+  const drawLockRef = useRef(false);
   const [active, setActive] = useState(false);
+  const [settled, setSettled] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [frameSrc, setFrameSrc] = useState<string | null>(null);
 
+  const returnToDoor = useCallback(() => {
+    setActive(false);
+    setSettled(false);
+    setIframeReady(false);
+    setFrameSrc(null);
+    pendingSpinRef.current = false;
+    drawLockRef.current = false;
+  }, []);
+
   const requestSpin = useCallback(async () => {
     const iframe = iframeRef.current;
-    if (!iframe) {
-      pendingSpinRef.current = true;
+    if (!iframe || drawLockRef.current) {
+      if (!iframe) pendingSpinRef.current = true;
       return;
     }
+    drawLockRef.current = true;
     try {
       await spinLiveOmikujiOnce(iframe);
-      bindFrameTapToSpin(iframe);
+      setSettled(true);
     } catch {
       pendingSpinRef.current = true;
+      drawLockRef.current = false;
     }
   }, []);
 
   const onHeroTap = useCallback(() => {
+    if (active) return;
     setActive(true);
+    setSettled(false);
     pendingSpinRef.current = true;
     // Safari fails the homepage if /omikuji_bunko/ is preloaded in a hidden iframe.
     // Mount the live app only after the tap, and only inside this hero frame.
-    setFrameSrc((current) => current ?? OMIKUJI_LIVE_SRC);
-    if (iframeReady) {
-      pendingSpinRef.current = false;
-      void requestSpin();
-    }
-  }, [iframeReady, requestSpin]);
+    setFrameSrc(OMIKUJI_LIVE_SRC);
+  }, [active]);
+
+  const onPassageTap = useCallback(() => {
+    if (!settled) return;
+    returnToDoor();
+  }, [settled, returnToDoor]);
 
   useEffect(() => {
     if (!active || !iframeReady || !pendingSpinRef.current) return;
@@ -239,6 +252,14 @@ export default function HomeHeroImage() {
               title="おみくじ文庫の一節"
               src={frameSrc}
               onLoad={() => setIframeReady(true)}
+            />
+          ) : null}
+          {active && frameSrc ? (
+            <button
+              type="button"
+              className="home-hero-in-frame-hit"
+              onClick={onPassageTap}
+              aria-label={settled ? "木戸のトップページに戻る" : "おみくじを抽選中"}
             />
           ) : null}
         </div>

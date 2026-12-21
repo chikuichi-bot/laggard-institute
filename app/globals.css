@@ -1534,6 +1534,17 @@ body:has(.content-card--home-with-dates) {
   background: #f4efe6;
 }
 
+.home-hero-in-frame-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .home-hero-caption {
   flex-shrink: 0;
   display: flex;
