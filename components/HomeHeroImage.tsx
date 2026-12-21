@@ -58,6 +58,7 @@ export default function HomeHeroImage() {
   const pendingSpinRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
+  const [frameSrc, setFrameSrc] = useState<string | null>(null);
 
   const requestSpin = useCallback(async () => {
     const iframe = iframeRef.current;
@@ -74,13 +75,22 @@ export default function HomeHeroImage() {
 
   const onHeroTap = useCallback(() => {
     setOpen(true);
+    pendingSpinRef.current = true;
+    // Safari fails the homepage if the live app is loaded in a hidden iframe.
+    // Mount and navigate the iframe only after the overlay is visible.
+    setFrameSrc((current) => current ?? OMIKUJI_LIVE_SRC);
     if (iframeReady) {
       pendingSpinRef.current = false;
       void requestSpin();
-      return;
     }
-    pendingSpinRef.current = true;
   }, [iframeReady, requestSpin]);
+
+  const closeOverlay = useCallback(() => {
+    setOpen(false);
+    setIframeReady(false);
+    setFrameSrc(null);
+    pendingSpinRef.current = false;
+  }, []);
 
   useEffect(() => {
     if (!open || !iframeReady || !pendingSpinRef.current) return;
@@ -91,11 +101,11 @@ export default function HomeHeroImage() {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") closeOverlay();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, closeOverlay]);
 
   return (
     <>
@@ -130,30 +140,33 @@ export default function HomeHeroImage() {
         ) : null}
       </figure>
 
-      <div
-        className={`home-omikuji-overlay${open ? " is-open" : ""}`}
-        hidden={!open}
-        role="dialog"
-        aria-modal="true"
-        aria-label="おみくじ文庫"
-      >
-        <div className="home-omikuji-toolbar">
-          <button
-            type="button"
-            className="home-omikuji-close"
-            onClick={() => setOpen(false)}
-          >
-            閉じる
-          </button>
+      {open ? (
+        <div
+          className="home-omikuji-overlay is-open"
+          role="dialog"
+          aria-modal="true"
+          aria-label="おみくじ文庫"
+        >
+          <div className="home-omikuji-toolbar">
+            <button
+              type="button"
+              className="home-omikuji-close"
+              onClick={closeOverlay}
+            >
+              閉じる
+            </button>
+          </div>
+          {frameSrc ? (
+            <iframe
+              ref={iframeRef}
+              className="home-omikuji-frame"
+              title="おみくじ文庫"
+              src={frameSrc}
+              onLoad={() => setIframeReady(true)}
+            />
+          ) : null}
         </div>
-        <iframe
-          ref={iframeRef}
-          className="home-omikuji-frame"
-          title="おみくじ文庫"
-          src={OMIKUJI_LIVE_SRC}
-          onLoad={() => setIframeReady(true)}
-        />
-      </div>
+      ) : null}
     </>
   );
 }
