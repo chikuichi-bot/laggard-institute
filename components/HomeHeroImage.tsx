@@ -23,7 +23,6 @@ html, body {
   overflow: hidden !important;
   background: #f4efe6 !important;
 }
-#splash-screen,
 .header,
 .bottom-bar,
 .mobile-guide-vertical,
@@ -82,6 +81,9 @@ function applyRouletteFrame(doc: Document) {
   doc.body?.classList.add("is-hide-header");
   const daily = doc.getElementById("modal-daily-message");
   if (daily) daily.style.display = "none";
+}
+
+function hideLiveSplash(doc: Document) {
   const splash = doc.getElementById("splash-screen");
   if (splash) splash.style.display = "none";
 }
@@ -113,12 +115,18 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
     try {
       const win = iframe.contentWindow as OmikujiWindow | null;
       const doc = iframe.contentDocument;
-      if (win && doc && typeof win.startRoulette === "function" && splashFinished(doc)) {
-        if (!readyAt) readyAt = Date.now();
-        // startRoulette can exist before the live spin texts are loaded.
-        // Spinning too early writes the string "undefined" into the sentence.
-        if (spinCacheReady(win) || Date.now() - readyAt > 1800) {
-          return { win, doc };
+      if (win && doc) {
+        const splashDone = splashFinished(doc);
+        // Hide live chrome as soon as the iframe document is readable.
+        // Leave the splash alone until the live app finishes it.
+        applyRouletteFrame(doc);
+        if (typeof win.startRoulette === "function" && splashDone) {
+          if (!readyAt) readyAt = Date.now();
+          // startRoulette can exist before the live spin texts are loaded.
+          // Spinning too early writes the string "undefined" into the sentence.
+          if (spinCacheReady(win) || Date.now() - readyAt > 1800) {
+            return { win, doc };
+          }
         }
       }
     } catch {
@@ -132,6 +140,7 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
 async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   const { win, doc } = await waitForLiveOmikuji(iframe);
   applyRouletteFrame(doc);
+  hideLiveSplash(doc);
   win.startRoulette?.();
   await sleep(80);
   const display = doc.getElementById("sentence-display");
