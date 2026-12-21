@@ -59,8 +59,16 @@ html, body {
 #text-wrapper {
   height: 100% !important;
 }
-#sentence-display {
+#sentence-display,
+.text-content {
   max-height: 100% !important;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif !important;
+  font-size: 17px !important;
+}
+#meta-display,
+.meta-info {
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif !important;
+  font-size: 12px !important;
 }
 `;
 
