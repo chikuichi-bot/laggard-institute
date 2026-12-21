@@ -94,14 +94,14 @@ npm run land:gemini -- --pack L   # 指定パック
 | T3 | 能勢電鉄日生線 · 日生中央 | **取込済1** | `prompts/PROMPT-T3.md` | `nose.md` |
 | T4 | 神戸電鉄有馬線 · 湊川〜鈴蘭台 | **取込済5** | `prompts/PROMPT-T4.md` | `shintetsu-arima.md` |
 | T5 | 神戸電鉄有馬線 · 北鈴蘭台〜有馬温泉 | **取込済10** | `prompts/PROMPT-T5.md` | `shintetsu-arima.md` |
-| T6 | JR草津線 · 草津〜柘植 | 8 | `prompts/PROMPT-T6.md` | `jr-kusatsu.md` |
+| T6 | JR草津線 · 草津〜柘植 | **取込済8** | `prompts/PROMPT-T6.md` | `jr-kusatsu.md` |
 | T7 | 神戸電鉄粟生線 · 鈴蘭台西口〜志染 | **取込済7** | `prompts/PROMPT-T7.md` | `shintetsu-ao.md` |
-| T8 | JR湖西線 · 大津京〜堅田 | 5 | `prompts/PROMPT-T8.md` | `jr-kosei.md` |
-| T9 | JR湖西線 · 小野〜比良 | 5 | `prompts/PROMPT-T9.md` | `jr-kosei.md` |
-| T10 | JR湖西線 · 近江舞子〜近江塩津 | 9 | `prompts/PROMPT-T10.md` | `jr-kosei.md` |
-| T11 | 山陽電鉄本線 · 人丸前〜飾磨 | 8 | `prompts/PROMPT-T11.md` | `sanyo-west.md` |
-| T12 | 山陽電鉄本線 · 西飾磨〜山陽網干 | 6 | `prompts/PROMPT-T12.md` | `sanyo-west.md` |
-| T13 | 和歌山電鐵貴志川線 · 和歌山〜貴志 | 13 | `prompts/PROMPT-T13.md` | `wakayama-kishigawa.md` |
+| T8 | JR湖西線 · 大津京〜堅田 | **取込済5** | `prompts/PROMPT-T8.md` | `jr-kosei.md` |
+| T9 | JR湖西線 · 小野〜比良 | **取込済5** | `prompts/PROMPT-T9.md` | `jr-kosei.md` |
+| T10 | JR湖西線 · 近江舞子〜近江塩津 | **取込済9** | `prompts/PROMPT-T10.md` | `jr-kosei.md` |
+| T11 | 山陽電鉄本線 · 人丸前〜飾磨 | **取込済5** | `prompts/PROMPT-T11.md` | `sanyo-west.md` |
+| T12 | 山陽電鉄本線 · 西飾磨〜山陽網干 | **取込済6** | `prompts/PROMPT-T12.md` | `sanyo-west.md` |
+| T13 | 和歌山電鐵貴志川線 · 和歌山〜貴志 | **取込済14** | `prompts/PROMPT-T13.md` | `wakayama-kishigawa.md` |
 
 ## まだ足せる（次々回）
 

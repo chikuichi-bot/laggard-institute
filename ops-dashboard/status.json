@@ -1,0 +1,165 @@
+{
+  "updatedAt": "2026-12-21T14:21:49.460735+09:00",
+  "updatedAtJst": "2026-12-21 14:21:49 JST",
+  "overall": {
+    "percent": 42.2
+  },
+  "tasks": [
+    {
+      "id": "omikuji-v2-build",
+      "title": "おみくじ文庫 · v2 フルビルド",
+      "worker": "裏: omikuji_v2_build.py (青空文庫全件)",
+      "done": 18530,
+      "total": 18530,
+      "unit": "作品",
+      "percent": 100.0,
+      "status": "done",
+      "note": "完了 (3384MB)",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "omikuji-ruby",
+      "title": "おみくじ文庫 · 作品別ルビ精査",
+      "worker": "裏: Gemini Neon + Codex",
+      "done": 35156,
+      "total": 48028,
+      "unit": "断片",
+      "percent": 73.2,
+      "status": "stopped",
+      "note": "完了作品 574 / 4,292 作品 · Neon:停止 / Codex:停止",
+      "reason": "Gemini（Neon）の個人クォータ上限で停止中。週間枠の回復見込み 12/27 08:59 頃。Codex（ChatGPT Plus）は別枠で稼働継続",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "omikuji-explanations",
+      "title": "おみくじ文庫 · AI解説文章",
+      "worker": "裏: Codex / ChatGPT Plus (explanations_claude_auto.py --backend codex)",
+      "done": 138,
+      "total": 48028,
+      "unit": "断片",
+      "percent": 0.3,
+      "status": "stopped",
+      "note": "日 138 / 英 138 · 枠回復待ち",
+      "reason": "ルビ検品（全作品）の完了後に、Codex（ChatGPT Plus）で自動開始。それまで待機中",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "mishiranu-stations",
+      "title": "見知らぬ駅 · 駅紹介文",
+      "worker": "裏: Gemini Neon (land-stock)",
+      "done": 885,
+      "total": 9000,
+      "unit": "駅",
+      "percent": 9.8,
+      "status": "stopped",
+      "note": "残り 8,115 駅 · 待機中",
+      "reason": "ワーカー未起動。最後の実行は 12/20 14:05 で終了（ログに停止理由の記録なし）。クォータ状態は未取得",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "mishiranu-readings",
+      "title": "見知らぬ駅 · 音読み辞書",
+      "worker": "裏: Gemini Neon (land_neon_agy.py)",
+      "done": 5044,
+      "total": 8214,
+      "unit": "語",
+      "percent": 61.4,
+      "status": "stopped",
+      "note": "ワーカー停止中",
+      "reason": "ワーカー未起動。最後の実行は 12/20 14:05 で終了（ログに停止理由の記録なし）。クォータ状態は未取得",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "mishiranu-wave2",
+      "title": "見知らぬ駅 · Wave2 土地文",
+      "worker": "裏: Gemini Neon (wave2)",
+      "done": 27,
+      "total": 83,
+      "unit": "パック",
+      "percent": 32.5,
+      "status": "stopped",
+      "note": "未完パックあり・停止中",
+      "reason": "ワーカー未起動。最後の実行は 12/20 14:05 で終了（ログに停止理由の記録なし）。クォータ状態は未取得",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "personal-radio",
+      "title": "ランデヴーラジオ · 宇宙チャンネル曲紹介",
+      "worker": "裏: 優先②（見知らぬ駅より先に 300 曲完成予定）",
+      "done": 179,
+      "total": 1000,
+      "unit": "曲",
+      "percent": 17.9,
+      "status": "stopped",
+      "note": "登録済 179 曲 · おみくじ文庫の次に最優先で完成予定",
+      "reason": "待機中（優先②：おみくじ文庫の次・見知らぬ駅より先に、目標1,000曲へ拡充予定）",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    }
+  ],
+  "quotas": [
+    {
+      "label": "Gemini · 週間枠",
+      "remaining": 0,
+      "reset": "2026-12-26T23:59:29Z"
+    },
+    {
+      "label": "Claude/GPT · 週間枠",
+      "remaining": 0,
+      "reset": "2026-12-27T04:42:56Z"
+    }
+  ],
+  "watchers": [
+    {
+      "name": "Codex CLI（ChatGPT Plus）",
+      "active": false,
+      "state": "待機中",
+      "detail": "ChatGPT Plus · 自動再開対象"
+    },
+    {
+      "name": "見知らぬ駅 · 音読み辞書",
+      "active": true,
+      "state": "再開監視中（launchd）",
+      "detail": "jp.lagado.mishiranu-readings-auto"
+    },
+    {
+      "name": "見知らぬ駅 · Wave2 土地文",
+      "active": true,
+      "state": "再開監視中（launchd）",
+      "detail": "jp.lagado.mishiranu-land-resume"
+    },
+    {
+      "name": "おみくじ文庫 · ルビ＆解説",
+      "active": true,
+      "state": "再開監視中（launchd）",
+      "detail": "com.awaashima.ai-quota-orchestrator"
+    },
+    {
+      "name": "進捗更新 ＆ iPhone 停止通知",
+      "active": true,
+      "state": "監視中（2分間隔）",
+      "detail": "jp.lagado.ops-dashboard"
+    }
+  ],
+  "foreground": [
+    {
+      "name": "見知らぬ駅 / lagado.jp (laggard-institute)",
+      "branch": "cursor/mishiranu-native-ios-64a3",
+      "dirtyCount": 162,
+      "lastCommit": "7907eba3 見知らぬ駅: Wave2土地文・歩いた軌跡・隣駅の現在地誤確定を直す。 (4 weeks ago)"
+    },
+    {
+      "name": "おみくじ文庫 (omikuji-bunko-work)",
+      "branch": "main",
+      "dirtyCount": 41,
+      "lastCommit": "bc0ae1d fix(search): treat kanji variants (沢⇄澤 etc.) equally in author/title/body search (4 hours ago)"
+    }
+  ]
+}

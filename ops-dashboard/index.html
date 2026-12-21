@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lagado Ops</title>
+  <meta name="theme-color" content="#0d0f14" />
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #151923;
+      --surface-2: #1c2230;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f2f4f8;
+      --muted: #8e98ad;
+      --ok: #30d158;
+      --warn: #ffb340;
+      --danger: #ff453a;
+      --accent: #4da3ff;
+      --track: rgba(255, 255, 255, 0.1);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fa;
+        --surface: #ffffff;
+        --surface-2: #eef1f7;
+        --border: rgba(15, 23, 42, 0.08);
+        --text: #111827;
+        --muted: #64748b;
+        --ok: #16a34a;
+        --warn: #d97706;
+        --danger: #dc2626;
+        --accent: #2563eb;
+        --track: rgba(15, 23, 42, 0.09);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    /* Compact 1-row header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+    }
+    .stamp {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn.active {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    /* Hero: Overall donut + KPI + Quotas */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .panel-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .overall-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .kpi-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .kpi-num {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-num.ok { color: var(--ok); }
+    .kpi-num.danger { color: var(--danger); }
+    .kpi-num.accent { color: var(--accent); }
+    .kpi-cap {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* Compact 2-column AI Quota gauges */
+    .quota-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .q-card {
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .q-name {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .q-pct {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .q-reset {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section title */
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 2px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Task Cards: Graph-first */
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .task-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.is-running {
+      border-color: rgba(48, 209, 88, 0.55);
+      box-shadow: 0 0 0 1px rgba(48, 209, 88, 0.14);
+    }
+    .card.is-running::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, transparent 0%, var(--ok) 45%, #7ef59b 55%, transparent 100%);
+      background-size: 200% 100%;
+      animation: ops-flow 1.8s linear infinite;
+    }
+    .card.is-stopped {
+      border-color: rgba(255, 69, 58, 0.35);
+    }
+    .card.is-done {
+      border-color: rgba(77, 163, 255, 0.35);
+    }
+
+    @keyframes ops-flow {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes ops-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.7); }
+      50% { transform: scale(1.18); opacity: 0.85; box-shadow: 0 0 0 6px rgba(48, 209, 88, 0); }
+    }
+    @keyframes ops-glow {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(48, 209, 88, 0)); }
+      50% { filter: drop-shadow(0 0 8px rgba(48, 209, 88, 0.45)); }
+    }
+    .card.is-running .donut-wrap {
+      animation: ops-glow 2.4s ease-in-out infinite;
+    }
+
+    .card-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .donut-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+    .donut-wrap.large {
+      width: 92px;
+      height: 92px;
+    }
+    .donut-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-pct {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .donut-wrap.large .donut-pct { font-size: 22px; }
+    .donut-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge.running {
+      background: rgba(48, 209, 88, 0.16);
+      color: var(--ok);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge.running::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      animation: ops-pulse 1.4s ease-in-out infinite;
+    }
+    .badge.stopped { background: rgba(255, 69, 58, 0.14); color: var(--danger); }
+    .badge.done { background: rgba(77, 163, 255, 0.16); color: var(--accent); }
+
+    .count-line {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .count-line span { color: var(--muted); font-size: 11px; }
+    .eta-pill {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+    }
+    .eta-pill strong { color: var(--text); font-weight: 700; }
+
+    /* Collapsible details inside card */
+    details.card-more {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    details.card-more > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+    details.card-more > summary::-webkit-details-marker { display: none; }
+    .more-body {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      line-height: 1.5;
+    }
+    .reason-box {
+      background: rgba(255, 69, 58, 0.08);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: var(--text);
+      font-size: 11.5px;
+    }
+    .resume-btn {
+      appearance: none;
+      border: 1px solid rgba(48, 209, 88, 0.45);
+      background: rgba(48, 209, 88, 0.14);
+      color: var(--ok);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .resume-btn:disabled { opacity: 0.5; }
+
+    /* Bottom collapsible: Watchers & Repos */
+    details.extra-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    details.extra-box > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    details.extra-box > summary::-webkit-details-marker { display: none; }
+    .watch-list {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .watch-chip {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .watch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .watch-dot.on { color: var(--ok); animation: ops-glow 2.6s ease-in-out infinite; }
+    .watch-dot.off { color: var(--muted); }
+    .watch-sub { font-size: 11px; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Lagado Ops</h1>
+        <span id="updatedAt" class="stamp">読込中…</span>
+      </div>
+      <div class="head-actions">
+        <button id="notifyBtn" class="icon-btn" type="button">🔔</button>
+        <button id="refreshBtn" class="icon-btn" type="button">↻ 更新</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="panel">
+        <div class="panel-label">全体の進捗</div>
+        <div class="overall-row">
+          <div id="overallDonut" class="donut-wrap large"></div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div id="kpiRunning" class="kpi-num ok">-</div>
+              <div class="kpi-cap">稼働中</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiStopped" class="kpi-num danger">-</div>
+              <div class="kpi-cap">停止/待機</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiDone" class="kpi-num accent">-</div>
+              <div class="kpi-cap">完了</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">AI 使用率（100%で上限）</div>
+        <div id="quotaGrid" class="quota-grid"></div>
+      </div>
+    </section>
+
+    <div class="sec-title">
+      <span>プロジェクト進捗（稼働中を優先表示）</span>
+      <span id="taskSummary"></span>
+    </div>
+    <section id="taskGrid" class="task-grid"></section>
+
+    <details class="extra-box">
+      <summary>
+        <span>監視ジョブ ＆ リポジトリ状態</span>
+        <span id="watchCount">▾</span>
+      </summary>
+      <div id="watchGrid" class="watch-list"></div>
+      <div id="frontMini" class="watch-list"></div>
+    </details>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PREV_KEY = "lagado_ops_prev_state_v1";
+    let notifyEnabled = false;
+
+    function statusLabel(st) {
+      if (st === "running") return "稼働中";
+      if (st === "stopped") return "停止";
+      if (st === "done") return "完了";
+      return "待機";
+    }
+
+    function ringColor(pct, status) {
+      if (status === "done" || pct >= 100) return "var(--accent)";
+      if (status === "running") return "var(--ok)";
+      if (status === "stopped") return "var(--danger)";
+      return "var(--warn)";
+    }
+
+    function quotaColor(usedPct) {
+      if (usedPct >= 95) return "var(--danger)";
+      if (usedPct >= 75) return "var(--warn)";
+      return "var(--ok)";
+    }
+
+    function renderDonut(el, pct, status, subText) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      const r = 38;
+      const c = 2 * Math.PI * r;
+      const offset = c * (1 - clamped / 100);
+      const color = ringColor(clamped, status);
+      el.innerHTML = `
+        <svg viewBox="0 0 92 92" aria-hidden="true">
+          <circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--track)" stroke-width="9" />
+          <circle cx="46" cy="46" r="${r}" fill="none" stroke="${color}" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" />
+        </svg>
+        <div class="donut-center">
+          <div class="donut-pct">${Math.round(clamped)}%</div>
+          ${subText ? `<div class="donut-sub">${subText}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function formatResetShort(reset) {
+      if (!reset) return "";
+      if (reset.includes("T")) {
+        const d = new Date(reset);
+        if (!isNaN(d)) {
+          const m = d.getMonth() + 1;
+          const day = d.getDate();
+          const hh = String(d.getHours()).padStart(2, "0");
+          const mm = String(d.getMinutes()).padStart(2, "0");
+          return `回復 ${m}/${day} ${hh}:${mm}`;
+        }
+      }
+      return `回復 ${reset}`;
+    }
+
+    function checkNotifications(data) {
+      if (!notifyEnabled || !("Notification" in window) || Notification.permission !== "granted") return;
+      let prev = {};
+      try { prev = JSON.parse(localStorage.getItem(PREV_KEY) || "{}"); } catch {}
+      const next = {};
+      for (const t of data.tasks || []) {
+        next[t.id] = t.status;
+        const old = prev[t.id];
+        if (old && old !== t.status) {
+          if (t.status === "done") {
+            new Notification("Lagado Ops: 完了", { body: `${t.title} が完了しました` });
+          } else if (t.status === "stopped") {
+            new Notification("Lagado Ops: 停止", { body: `${t.title} が停止しました` });
+          }
+        }
+      }
+      try { localStorage.setItem(PREV_KEY, JSON.stringify(next)); } catch {}
+    }
+
+    function shortTitle(title) {
+      return (title || "").replace("おみくじ文庫 · ", "おみくじ · ").replace("見知らぬ駅 · ", "見知らぬ駅 · ");
+    }
+
+    function render(data) {
+      const ts = (data.updatedAtJst || "").replace(/^\d{4}-/, "").replace(/:\d{2}\s*JST$/, "");
+      document.getElementById("updatedAt").textContent = ts || "更新済";
+
+      const tasks = data.tasks || [];
+      const runningN = tasks.filter(t => t.status === "running").length;
+      const stoppedN = tasks.filter(t => t.status === "stopped").length;
+      const doneN = tasks.filter(t => t.status === "done").length;
+
+      document.getElementById("kpiRunning").textContent = runningN;
+      document.getElementById("kpiStopped").textContent = stoppedN;
+      document.getElementById("kpiDone").textContent = doneN;
+      document.getElementById("taskSummary").textContent = `全 ${tasks.length} 件`;
+
+      const overallPct = data.overall?.percent ?? 0;
+      renderDonut(
+        document.getElementById("overallDonut"),
+        overallPct,
+        runningN > 0 ? "running" : (doneN === tasks.length ? "done" : "warn"),
+        `${overallPct.toFixed(1)}%`
+      );
+
+      // AI Quotas (used = 100 - remaining)
+      const qGrid = document.getElementById("quotaGrid");
+      const quotas = data.quotas || [];
+      qGrid.innerHTML = quotas.length
+        ? quotas.map(q => {
+            const used = Math.max(0, Math.min(100, 100 - (Number(q.remaining) || 0)));
+            const col = quotaColor(used);
+            return `
+              <div class="q-card">
+                <div class="q-top">
+                  <span class="q-name">${q.label}</span>
+                  <span class="q-pct" style="color:${col}">${used}%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${used}%;background:${col}"></div>
+                </div>
+                <div class="q-reset">${formatResetShort(q.reset)}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="q-reset">クォータ未取得</div>`;
+
+      // Sort tasks: running first, then stopped, then done
+      const order = { running: 0, stopped: 1, done: 2 };
+      const sorted = [...tasks].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+
+      const grid = document.getElementById("taskGrid");
+      grid.innerHTML = "";
+      for (const t of sorted) {
+        const card = document.createElement("article");
+        const stClass = t.status === "running" ? "is-running" : (t.status === "stopped" ? "is-stopped" : "is-done");
+        card.className = `card ${stClass}`;
+        const hasMore = t.status === "stopped" || t.note || t.rate;
+        card.innerHTML = `
+          <div class="card-main">
+            <div class="donut-wrap" data-donut></div>
+            <div class="card-info">
+              <div class="card-top">
+                <h3 class="card-title">${shortTitle(t.title)}</h3>
+                <span class="badge ${t.status}">${statusLabel(t.status)}</span>
+              </div>
+              <div class="count-line">
+                <strong>${t.done.toLocaleString()}</strong> <span>/ ${t.total.toLocaleString()} ${t.unit || ""}</span>
+              </div>
+              ${t.eta ? `<div class="eta-pill">⏱ <strong>${t.eta}</strong></div>` : ""}
+            </div>
+          </div>
+          ${hasMore ? `
+            <details class="card-more">
+              <summary>
+                <span>${t.status === "stopped" ? "停止理由・再開" : "詳細・ペース"}</span>
+                <span>▾</span>
+              </summary>
+              <div class="more-body">
+                ${t.rate ? `<div>ペース: ${t.rate}</div>` : ""}
+                ${t.note ? `<div>${t.note}</div>` : ""}
+                ${t.status === "stopped" && t.reason ? `<div class="reason-box">${t.reason}</div>` : ""}
+                ${t.status === "stopped" ? `<button class="resume-btn" data-job="${t.id}">▶ 再開をお願いする</button>` : ""}
+              </div>
+            </details>
+          ` : ""}
+        `;
+        renderDonut(card.querySelector("[data-donut]"), t.percent, t.status, `${t.percent.toFixed(1)}%`);
+        grid.appendChild(card);
+      }
+
+      // Watchers & Foreground repos (collapsed by default)
+      const watchers = data.watchers || [];
+      const activeW = watchers.filter(w => w.active).length;
+      document.getElementById("watchCount").textContent = `稼働 ${activeW}/${watchers.length} ▾`;
+      document.getElementById("watchGrid").innerHTML = watchers.map(w => `
+        <div class="watch-chip">
+          <div class="watch-top">
+            <span>${w.name}</span>
+            <span class="watch-dot ${w.active ? "on" : "off"}">${w.active ? "●" : "○"} ${w.state}</span>
+          </div>
+          <div class="watch-sub">${w.detail}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("frontMini").innerHTML = (data.foreground || []).map(f => `
+        <div class="watch-chip">
+          <div class="watch-top"><span>${f.name.split(" (")[0]}</span></div>
+          <div class="watch-sub">${f.branch} · 未コミット ${f.dirtyCount} 件</div>
+        </div>
+      `).join("");
+
+      checkNotifications(data);
+    }
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 5000);
+    }
+
+    async function requestResume(job, btn) {
+      let pass = localStorage.getItem("opsPass") || "";
+      if (!pass) {
+        pass = prompt("合言葉を入力してください（初回のみ・このブラウザに保存されます）") || "";
+        if (!pass) return;
+      }
+      btn.disabled = true;
+      btn.textContent = "送信中…";
+      try {
+        const body = new URLSearchParams({ job, pass });
+        const res = await fetch("./trigger.php", { method: "POST", body, cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 403) {
+          localStorage.removeItem("opsPass");
+          showToast("合言葉が違います");
+        } else if (data.ok) {
+          localStorage.setItem("opsPass", pass);
+          showToast(data.note ? data.note : "再開をお願いしました（2分以内に反映）");
+        } else {
+          showToast("送信できませんでした: " + (data.error || res.status));
+        }
+      } catch {
+        showToast("送信できませんでした（通信エラー）");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ 再開をお願いする";
+      }
+    }
+
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".resume-btn");
+      if (btn) requestResume(btn.dataset.job, btn);
+    });
+
+    async function load() {
+      try {
+        const res = await fetch(`./status.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        render(await res.json());
+      } catch (err) {
+        document.getElementById("updatedAt").textContent = `エラー`;
+      }
+    }
+
+    const notifyBtn = document.getElementById("notifyBtn");
+    function syncNotifyBtn() {
+      if (!("Notification" in window)) {
+        notifyBtn.style.display = "none";
+        return;
+      }
+      if (Notification.permission === "granted" && notifyEnabled) {
+        notifyBtn.textContent = "🔔 ON";
+        notifyBtn.classList.add("active");
+      } else {
+        notifyBtn.textContent = "🔔";
+        notifyBtn.classList.remove("active");
+      }
+    }
+    notifyBtn.addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      if (Notification.permission !== "granted") {
+        notifyEnabled = (await Notification.requestPermission()) === "granted";
+      } else {
+        notifyEnabled = !notifyEnabled;
+      }
+      syncNotifyBtn();
+    });
+    document.getElementById("refreshBtn").addEventListener("click", load);
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      notifyEnabled = true;
+    }
+    syncNotifyBtn();
+    load();
+    setInterval(load, 30000);
+  </script>
+</body>
+</html>

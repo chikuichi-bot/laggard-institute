@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>見知らぬ駅 — 9,000駅ゴール</title>
+<style>
+  :root {
+    --bg: #f7f4ec;
+    --paper: #fffdf8;
+    --ink: #221f1a;
+    --fog: #5c564c;
+    --mist: #8a8275;
+    --line: #e2dacb;
+    --track: #ebe4d5;
+    --warm: #b5663a;
+    --warm-soft: #f3e4d8;
+    --ok: #3a6b4c;
+    --ok-soft: #e3f0e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--warm);
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+  h1 {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 28px;
+    margin: 0;
+    font-weight: 600;
+  }
+  .pace-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pace-btn {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--fog);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pace-btn.active {
+    background: var(--warm);
+    border-color: var(--warm);
+    color: #fff;
+  }
+
+  /* メイン円グラフカード */
+  .hero {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 32px 28px;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 32px;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 700px) {
+    .hero {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+  }
+  .donut-wrap {
+    position: relative;
+    width: 240px;
+    height: 240px;
+  }
+  .donut-wrap svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .donut-pct {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--warm);
+  }
+  .donut-sub {
+    font-size: 13px;
+    color: var(--fog);
+    margin-top: 4px;
+  }
+  .hero-info .lead {
+    font-size: 14px;
+    color: var(--mist);
+    margin: 0 0 6px;
+  }
+  .hero-info .big-eta {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    line-height: 1.25;
+  }
+  .hero-info .big-eta span {
+    color: var(--warm);
+  }
+  .hero-info .eta-sub {
+    font-size: 15px;
+    color: var(--fog);
+    margin: 0 0 20px;
+  }
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  @media (max-width: 700px) {
+    .legend { justify-content: center; }
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* 4つの小円グラフ */
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 760px) {
+    .mini-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .mini-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .mini-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .mini-donut {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin-bottom: 10px;
+  }
+  .mini-donut svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .mini-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .mini-meta {
+    font-size: 12px;
+    color: var(--fog);
+  }
+  .mini-days {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--warm);
+    margin-top: 2px;
+  }
+  .mini-days.done { color: var(--ok); }
+
+  /* 折りたたみ詳細 */
+  details {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-top: 14px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--fog);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  th { color: var(--mist); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .line-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .line-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    background: #fcfaf4;
+  }
+  .line-item .cnt { font-weight: 700; color: var(--warm); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">MISHIRANU EKI · GOAL 9,000</p>
+      <h1>9,000駅ゴールまでの現在地</h1>
+    </div>
+    <div class="pace-btns" id="paceBtns">
+      <button class="pace-btn" data-slots="2">ゆったり（1日2枠）</button>
+      <button class="pace-btn active" data-slots="3">標準（1日3枠）</button>
+      <button class="pace-btn" data-slots="4">しっかり（1日4枠）</button>
+      <button class="pace-btn" data-slots="5">フル（1日5枠）</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="donut-wrap">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="48" fill="none" stroke="var(--track)" stroke-width="14" />
+        <circle id="heroArc" cx="60" cy="60" r="48" fill="none" stroke="var(--warm)" stroke-width="14"
+                stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="272" />
+      </svg>
+      <div class="donut-center">
+        <div class="donut-pct" id="heroPct">9.8%</div>
+        <div class="donut-sub">885 / 9,000 駅</div>
+      </div>
+    </div>
+    <div class="hero-info">
+      <p class="lead">全国 9,000 駅ゴールまで</p>
+      <p class="big-eta">あと <span id="heroDays">約 72 日</span></p>
+      <p class="eta-sub" id="heroEta">完了予定: 2027年3月2日ごろ（必要 214 枠 · 1枠あたり約38駅）</p>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:var(--warm)"></span><strong>完了: 885 駅</strong>（62路線）</div>
+        <div class="legend-item"><span class="dot" style="background:var(--track)"></span>残り: 8,115 駅</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mini-grid" id="miniGrid"></section>
+
+  <details>
+    <summary>詳しい数字の表を見る（1,000〜9,000駅）</summary>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ステップ</th>
+            <th class="num">目標</th>
+            <th class="num">進捗</th>
+            <th class="num">残り駅数</th>
+            <th class="num">必要枠</th>
+            <th class="num">目安日数</th>
+            <th>完了予定</th>
+          </tr>
+        </thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>収録済み 62 路線の内訳を見る（合計 885 駅）</summary>
+    <div class="line-grid" id="lineGrid"></div>
+  </details>
+</div>
+
+<script>
+const DATA = {"total": 885, "lexicon": 5044, "lines": [{"slug": "nankai-main", "file": "mishiranu-nankai-main-land-depth.ts", "count": 32}, {"slug": "hanshin", "file": "mishiranu-hanshin-land-depth.ts", "count": 30}, {"slug": "jr-hanwa", "file": "mishiranu-jr-hanwa-land-depth.ts", "count": 29}, {"slug": "kintetsu-minami-osaka", "file": "mishiranu-kintetsu-minami-osaka-land-depth.ts", "count": 27}, {"slug": "nankai-koya", "file": "mishiranu-nankai-koya-land-depth.ts", "count": 27}, {"slug": "kintetsu-kyoto", "file": "mishiranu-kintetsu-kyoto-land-depth.ts", "count": 25}, {"slug": "keihan-osaka", "file": "mishiranu-keihan-osaka-land-depth.ts", "count": 24}, {"slug": "tanimachi", "file": "mishiranu-tanimachi-land-depth.ts", "count": 24}, {"slug": "jr-gakken", "file": "mishiranu-jr-gakken-land-depth.ts", "count": 21}, {"slug": "jr-kakogawa", "file": "mishiranu-jr-kakogawa-land-depth.ts", "count": 21}, {"slug": "keihan", "file": "mishiranu-keihan-land-depth.ts", "count": 21}, {"slug": "kintetsu-osaka", "file": "mishiranu-kintetsu-osaka-land-depth.ts", "count": 21}, {"slug": "jr-nara", "file": "mishiranu-jr-nara-land-depth.ts", "count": 20}, {"slug": "jr-kosei", "file": "mishiranu-jr-kosei-land-depth.ts", "count": 19}, {"slug": "shintetsu-ao", "file": "mishiranu-shintetsu-ao-land-depth.ts", "count": 19}, {"slug": "jr-loop", "file": "mishiranu-jr-loop-land-depth.ts", "count": 18}, {"slug": "nagahori", "file": "mishiranu-nagahori-land-depth.ts", "count": 17}, {"slug": "hankyu-takarazuka", "file": "mishiranu-hankyu-takarazuka-land-depth.ts", "count": 16}, {"slug": "kintetsu-kashihara", "file": "mishiranu-kintetsu-kashihara-land-depth.ts", "count": 16}, {"slug": "kintetsu-nara-osaka", "file": "mishiranu-kintetsu-nara-osaka-land-depth.ts", "count": 16}, {"slug": "midosuji", "file": "mishiranu-midosuji-land-depth.ts", "count": 16}, {"slug": "sanyo", "file": "mishiranu-sanyo-land-depth.ts", "count": 16}, {"slug": "chuo", "file": "mishiranu-chuo-land-depth.ts", "count": 15}, {"slug": "hankyu-kyoto-osaka", "file": "mishiranu-hankyu-kyoto-osaka-land-depth.ts", "count": 15}, {"slug": "kobe-subway", "file": "mishiranu-kobe-subway-land-depth.ts", "count": 15}, {"slug": "randen", "file": "mishiranu-randen-land-depth.ts", "count": 15}, {"slug": "shintetsu-arima", "file": "mishiranu-shintetsu-arima-land-depth.ts", "count": 15}, {"slug": "eizan", "file": "mishiranu-eizan-land-depth.ts", "count": 14}, {"slug": "hankyu-kobe", "file": "mishiranu-hankyu-kobe-land-depth.ts", "count": 14}, {"slug": "jr-kobe", "file": "mishiranu-jr-kobe-land-depth.ts", "count": 14}, {"slug": "jr-kyoto", "file": "mishiranu-jr-kyoto-land-depth.ts", "count": 14}, {"slug": "jr-yamato", "file": "mishiranu-jr-yamato-land-depth.ts", "count": 14}, {"slug": "nose", "file": "mishiranu-nose-land-depth.ts", "count": 14}, {"slug": "osaka-monorail", "file": "mishiranu-osaka-monorail-land-depth.ts", "count": 14}, {"slug": "wakayama-kishigawa", "file": "mishiranu-wakayama-kishigawa-land-depth.ts", "count": 14}, {"slug": "jr-takarazuka", "file": "mishiranu-jr-takarazuka-land-depth.ts", "count": 13}, {"slug": "sennichimae", "file": "mishiranu-sennichimae-land-depth.ts", "count": 13}, {"slug": "tozai", "file": "mishiranu-tozai-land-depth.ts", "count": 13}, {"slug": "hankyu", "file": "mishiranu-hankyu-land-depth.ts", "count": 12}, {"slug": "hankyu-senri", "file": "mishiranu-hankyu-senri-land-depth.ts", "count": 11}, {"slug": "sanyo-west", "file": "mishiranu-sanyo-west-land-depth.ts", "count": 11}, {"slug": "yotsubashi", "file": "mishiranu-yotsubashi-land-depth.ts", "count": 11}, {"slug": "hankyu-imazu", "file": "mishiranu-hankyu-imazu-land-depth.ts", "count": 10}, {"slug": "sakaisuji", "file": "mishiranu-sakaisuji-land-depth.ts", "count": 10}, {"slug": "jr-fukuchiyama", "file": "mishiranu-jr-fukuchiyama-land-depth.ts", "count": 9}, {"slug": "jr-tozai", "file": "mishiranu-jr-tozai-land-depth.ts", "count": 9}, {"slug": "shintetsu-sanda", "file": "mishiranu-shintetsu-sanda-land-depth.ts", "count": 9}, {"slug": "hanshin-namba", "file": "mishiranu-hanshin-namba-land-depth.ts", "count": 8}, {"slug": "jr-kusatsu", "file": "mishiranu-jr-kusatsu-land-depth.ts", "count": 8}, {"slug": "kintetsu-osaka-east", "file": "mishiranu-kintetsu-osaka-east-land-depth.ts", "count": 8}, {"slug": "hojo", "file": "mishiranu-hojo-land-depth.ts", "count": 7}, {"slug": "karasuma", "file": "mishiranu-karasuma-land-depth.ts", "count": 7}, {"slug": "karasuma-extends", "file": "mishiranu-karasuma-extends-land-depth.ts", "count": 7}, {"slug": "keihan-katano", "file": "mishiranu-keihan-katano-land-depth.ts", "count": 7}, {"slug": "keihanna", "file": "mishiranu-keihanna-land-depth.ts", "count": 7}, {"slug": "kintetsu-nara", "file": "mishiranu-kintetsu-nara-land-depth.ts", "count": 7}, {"slug": "kitakyu", "file": "mishiranu-kitakyu-land-depth.ts", "count": 5}, {"slug": "sagano", "file": "mishiranu-sagano-land-depth.ts", "count": 5}, {"slug": "senboku", "file": "mishiranu-senboku-land-depth.ts", "count": 5}, {"slug": "hanshin-mukogawa", "file": "mishiranu-hanshin-mukogawa-land-depth.ts", "count": 4}, {"slug": "keihan-nakanoshima", "file": "mishiranu-keihan-nakanoshima-land-depth.ts", "count": 4}, {"slug": "shintetsu-koen-toshi", "file": "mishiranu-shintetsu-koen-toshi-land-depth.ts", "count": 3}]};
+const BASE = new Date("2026-12-20T00:00:00+09:00");
+const PER_SLOT = 38;
+let slotsPerDay = 3;
+
+const MINIS = [
+  { title: "まず 1,000駅", target: 1000, done: DATA.total, unit: "駅", color: "var(--warm)" },
+  { title: "関西＋主要 1,500駅", target: 1500, done: DATA.total, unit: "駅", color: "var(--warm)" },
+  { title: "半分超 5,000駅", target: 5000, done: DATA.total, unit: "駅", color: "var(--warm)" },
+  { title: "今のルビ辞書", target: DATA.lexicon, done: DATA.lexicon, unit: "語", color: "var(--ok)", isLexicon: true },
+];
+
+const STEPS = [
+  { name: "当面目標", target: 1000 },
+  { name: "関西＋主要観光地", target: 1500 },
+  { name: "西日本・主要都市圏", target: 3000 },
+  { name: "全国の半分超", target: 5000 },
+  { name: "主要ローカル線網羅", target: 7000 },
+  { name: "ゴール（全国）", target: 9000 },
+];
+
+function fmtDate(days) {
+  const d = new Date(BASE.getTime() + Math.ceil(days) * 86400000);
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日ごろ`;
+}
+
+function render() {
+  const heroPct = (DATA.total / 9000) * 100;
+  const heroCirc = 2 * Math.PI * 48;
+  document.getElementById("heroArc").setAttribute("stroke-dasharray", heroCirc.toFixed(2));
+  document.getElementById("heroArc").setAttribute("stroke-dashoffset", (heroCirc * (1 - heroPct / 100)).toFixed(2));
+  document.getElementById("heroPct").textContent = heroPct.toFixed(1) + "%";
+
+  const rem9000 = 9000 - DATA.total;
+  const slots9000 = Math.ceil(rem9000 / PER_SLOT);
+  const days9000 = Math.ceil(slots9000 / slotsPerDay);
+  document.getElementById("heroDays").textContent = `約 ${days9000} 日`;
+  document.getElementById("heroEta").textContent = `完了予定: ${fmtDate(days9000)}（必要 ${slots9000} 枠 · 1日${slotsPerDay}枠）`;
+
+  // 小円グラフ
+  const mg = document.getElementById("miniGrid");
+  mg.innerHTML = "";
+  const miniCirc = 2 * Math.PI * 44;
+  for (const m of MINIS) {
+    const pct = Math.min(100, (m.done / m.target) * 100);
+    const rem = Math.max(0, m.target - m.done);
+    const slots = Math.ceil(rem / PER_SLOT);
+    const days = Math.ceil(slots / slotsPerDay);
+    const offset = miniCirc * (1 - pct / 100);
+    const card = document.createElement("div");
+    card.className = "mini-card";
+    card.innerHTML = `
+      <div class="mini-title">${m.title}</div>
+      <div class="mini-donut">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="10" />
+          <circle cx="50" cy="50" r="44" fill="none" stroke="${m.color}" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="${miniCirc.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" />
+        </svg>
+        <div class="mini-center" style="color:${m.color}">${pct === 100 ? "100%" : pct.toFixed(1) + "%"}</div>
+      </div>
+      <div class="mini-meta">${m.isLexicon ? `${m.done.toLocaleString()} 語 同期済` : `あと ${rem.toLocaleString()} 駅`}</div>
+      <div class="mini-days ${m.isLexicon ? "done" : ""}">${m.isLexicon ? "完了" : `約 ${days} 日`}</div>
+    `;
+    mg.appendChild(card);
+  }
+
+  // 詳細表
+  const tb = document.getElementById("detailBody");
+  tb.innerHTML = "";
+  for (const s of STEPS) {
+    const rem = Math.max(0, s.target - DATA.total);
+    const pct = ((DATA.total / s.target) * 100).toFixed(1);
+    const slots = Math.ceil(rem / PER_SLOT);
+    const days = Math.ceil(slots / slotsPerDay);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${s.name}</td>
+      <td class="num">${s.target.toLocaleString()} 駅</td>
+      <td class="num">${pct}%</td>
+      <td class="num">${rem.toLocaleString()} 駅</td>
+      <td class="num">${slots} 枠</td>
+      <td class="num">約 ${days} 日</td>
+      <td>${fmtDate(days)}</td>
+    `;
+    tb.appendChild(tr);
+  }
+}
+
+document.querySelectorAll(".pace-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".pace-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    slotsPerDay = Number(btn.dataset.slots);
+    render();
+  });
+});
+
+const grid = document.getElementById("lineGrid");
+for (const l of DATA.lines) {
+  const div = document.createElement("div");
+  div.className = "line-item";
+  div.innerHTML = `<span>${l.slug}</span><span class="cnt">${l.count} 駅</span>`;
+  grid.appendChild(div);
+}
+
+render();
+</script>
+</body>
+</html>

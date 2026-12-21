@@ -39,18 +39,18 @@ npm run build   # spots しない
 | T5 | 神戸電鉄有馬線 · 北鈴蘭台〜有馬温泉 | **取込済10** | `shintetsu-arima.md` |
 | T5B | 神戸電鉄三田線 · 五社〜三田 | **取込済9** | `shintetsu-sanda.md` |
 | T5C | 神戸電鉄公園都市線 · フラワータウン〜ウッディタウン中央 | **取込済3** | `shintetsu-koen-toshi.md` |
-| T6 | JR草津線 · 草津〜柘植 | 8 | `jr-kusatsu.md` |
+| T6 | JR草津線 · 草津〜柘植 | **取込済8** | `jr-kusatsu.md` |
 | T6A | JR加古川線 · 加古川〜西脇市 | **取込済13** | `jr-kakogawa.md` |
 | T6B | JR加古川線 · 新西脇〜谷川 | **取込済8** | `jr-kakogawa.md` |
 | T7 | 神戸電鉄粟生線 · 鈴蘭台西口〜志染 | **取込済10/10** | `shintetsu-ao.md` |
 | T7B | 神戸電鉄粟生線 · 緑が丘〜志染 | **取込済3** | `shintetsu-ao.md` |
 | T7C | 神戸電鉄粟生線 · 恵比須〜粟生 | **取込済9** | `shintetsu-ao.md` |
 | T7D | 北条鉄道北条線 · 網引〜北条町 | **取込済7** | `hojo.md` |
-| T8 | JR湖西線 · 大津京〜堅田 | 5 | `jr-kosei.md` |
-| T9 | JR湖西線 · 小野〜比良 | 5 | `jr-kosei.md` |
-| T10 | JR湖西線 · 近江舞子〜近江塩津 | 9 | `jr-kosei.md` |
-| T11 | 山陽電鉄本線 · 人丸前〜飾磨 | 8 | `sanyo-west.md` |
-| T12 | 山陽電鉄本線 · 西飾磨〜山陽網干 | 6 | `sanyo-west.md` |
-| T13 | 和歌山電鐵貴志川線 · 和歌山〜貴志 | 13 | `wakayama-kishigawa.md` |
+| T8 | JR湖西線 · 大津京〜堅田 | **取込済5** | `jr-kosei.md` |
+| T9 | JR湖西線 · 小野〜比良 | **取込済5** | `jr-kosei.md` |
+| T10 | JR湖西線 · 近江舞子〜近江塩津 | **取込済9** | `jr-kosei.md` |
+| T11 | 山陽電鉄本線 · 人丸前〜飾磨 | **取込済5** | `sanyo-west.md` |
+| T12 | 山陽電鉄本線 · 西飾磨〜山陽網干 | **取込済6** | `sanyo-west.md` |
+| T13 | 和歌山電鐵貴志川線 · 和歌山〜貴志 | **取込済14** | `wakayama-kishigawa.md` |
 
 **Wave2 合計:** 97駅

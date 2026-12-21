@@ -68,6 +68,18 @@ npm run land:readings:merge       # TS / Swift 辞書へ合流
 
 詳細: `readings/README.md`
 
+### 表と裏の所有分離（Grok Build / Antigravity Gemini Neon）
+
+リアルタイム作成（表）とバックグラウンド品質向上（裏）が同じファイルを上書きしないよう、書き込み先を分ける。
+
+| 層 | 担当 | 書き込んでよい場所 |
+|----|------|--------------------|
+| **裏（磨き側）** | Antigravity Gemini Neon (`scripts/land_neon_agy.py`) | `docs/land-stock/.gemini-web/raw/*-neon.txt`、`docs/land-stock/readings/raw/*-agy.tsv` のみ（デフォルトは raw-only） |
+| **表（作成側）** | Grok Build（リアルタイム実装・取込） | `lib/mishiranu-*-land-depth.ts`、`lib/mishiranu-area-depth.ts`、`lib/mishiranu-speech-speakable.ts`、`mishiranu-ios/**`、`app/**` |
+
+- 裏バッチは `--apply` を付けずに回す（本番コードや Swift 辞書に直接触らない）
+- 表側で取り込むときだけ `--apply`（または個別の ingest / merge）を実行する
+
 ## ファイル
 
 | ファイル | 内容 |
@@ -246,3 +258,10 @@ npm run batch:land-spots -- --force   # 既存キャッシュも作り直し
 - **2026-11-22 T7D Neon取込:** 7駅。運用B · spots未実行
 - **2026-11-22 T6A Neon取込:** 13駅。運用B · spots未実行
 - **2026-11-22 T6B Neon取込:** 8駅。運用B · spots未実行
+- **2026-11-22 T6 Neon取込:** 8駅。運用B · spots未実行
+- **2026-11-22 T8 Neon取込:** 5駅。運用B · spots未実行
+- **2026-11-22 T9 Neon取込:** 5駅。運用B · spots未実行
+- **2026-11-22 T10 Neon取込:** 9駅。運用B · spots未実行
+- **2026-11-22 T11 Neon取込:** 5駅。運用B · spots未実行
+- **2026-11-22 T12 Neon取込:** 6駅。運用B · spots未実行
+- **2026-11-22 T13 Neon取込:** 14駅。運用B · spots未実行

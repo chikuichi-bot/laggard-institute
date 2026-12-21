@@ -119,6 +119,22 @@ import {
   HANSHIN_MUKOGAWA_LAND_DEPTH_BY_NAME,
 } from "@/lib/mishiranu-hanshin-mukogawa-land-depth";
 import {
+  WAKAYAMA_KISHIGAWA_LAND_DEPTH,
+  WAKAYAMA_KISHIGAWA_LAND_DEPTH_BY_NAME,
+} from "@/lib/mishiranu-wakayama-kishigawa-land-depth";
+import {
+  SANYO_WEST_LAND_DEPTH,
+  SANYO_WEST_LAND_DEPTH_BY_NAME,
+} from "@/lib/mishiranu-sanyo-west-land-depth";
+import {
+  JR_KOSEI_LAND_DEPTH,
+  JR_KOSEI_LAND_DEPTH_BY_NAME,
+} from "@/lib/mishiranu-jr-kosei-land-depth";
+import {
+  JR_KUSATSU_LAND_DEPTH,
+  JR_KUSATSU_LAND_DEPTH_BY_NAME,
+} from "@/lib/mishiranu-jr-kusatsu-land-depth";
+import {
   JR_KAKOGAWA_LAND_DEPTH,
   JR_KAKOGAWA_LAND_DEPTH_BY_NAME,
 } from "@/lib/mishiranu-jr-kakogawa-land-depth";
@@ -802,6 +818,10 @@ export const AREA_DEPTH: Record<string, AreaDepth> = {
   ...KINTETSU_MINAMI_OSAKA_LAND_DEPTH,
   ...HANSHIN_LAND_DEPTH,
   ...HANSHIN_MUKOGAWA_LAND_DEPTH,
+  ...WAKAYAMA_KISHIGAWA_LAND_DEPTH,
+  ...SANYO_WEST_LAND_DEPTH,
+  ...JR_KOSEI_LAND_DEPTH,
+  ...JR_KUSATSU_LAND_DEPTH,
   ...JR_KAKOGAWA_LAND_DEPTH,
   ...HOJO_LAND_DEPTH,
   ...SHINTETSU_AO_LAND_DEPTH,
@@ -867,6 +887,10 @@ const AREA_DEPTH_BY_NAME: Record<string, string> = {
   ...KINTETSU_MINAMI_OSAKA_LAND_DEPTH_BY_NAME,
   ...HANSHIN_LAND_DEPTH_BY_NAME,
   ...HANSHIN_MUKOGAWA_LAND_DEPTH_BY_NAME,
+  ...WAKAYAMA_KISHIGAWA_LAND_DEPTH_BY_NAME,
+  ...SANYO_WEST_LAND_DEPTH_BY_NAME,
+  ...JR_KOSEI_LAND_DEPTH_BY_NAME,
+  ...JR_KUSATSU_LAND_DEPTH_BY_NAME,
   ...JR_KAKOGAWA_LAND_DEPTH_BY_NAME,
   ...HOJO_LAND_DEPTH_BY_NAME,
   ...SHINTETSU_AO_LAND_DEPTH_BY_NAME,
@@ -1484,6 +1508,10 @@ export const LAND_STOCK_SPOT_BATCH: ReadonlyArray<{
     | "kintetsu-osaka"
     | "hanshin"
     | "hanshin-mukogawa"
+    | "wakayama-kishigawa"
+    | "sanyo-west"
+    | "jr-kosei"
+    | "jr-kusatsu"
     | "jr-kakogawa"
     | "hojo"
     | "shintetsu-ao"
@@ -2381,6 +2409,41 @@ export const LAND_STOCK_SPOT_BATCH: ReadonlyArray<{
   { line: "jr-kakogawa", name: "滝野" },
   { line: "jr-kakogawa", name: "滝" },
   { line: "jr-kakogawa", name: "西脇市" },
+  { line: "jr-kusatsu", name: "草津" },
+  { line: "jr-kusatsu", name: "手原" },
+  { line: "jr-kusatsu", name: "石部" },
+  { line: "jr-kusatsu", name: "甲西" },
+  { line: "jr-kusatsu", name: "三雲" },
+  { line: "jr-kusatsu", name: "甲賀" },
+  { line: "jr-kusatsu", name: "貴生川" },
+  { line: "jr-kusatsu", name: "柘植" },
+  { line: "jr-kosei", name: "大津京" },
+  { line: "jr-kosei", name: "唐崎" },
+  { line: "jr-kosei", name: "比叡山坂本" },
+  { line: "jr-kosei", name: "おごと温泉" },
+  { line: "jr-kosei", name: "堅田" },
+  { line: "sanyo-west", name: "人丸前" },
+  { line: "sanyo-west", name: "中八木" },
+  { line: "sanyo-west", name: "富士見町" },
+  { line: "sanyo-west", name: "西新町" },
+  { line: "sanyo-west", name: "山陽姫路" },
+  { line: "sanyo-west", name: "亀山" },
+  { line: "sanyo-west", name: "亀の井" },
+  { line: "sanyo-west", name: "飾磨" },
+  { line: "wakayama-kishigawa", name: "和歌山" },
+  { line: "wakayama-kishigawa", name: "田中口" },
+  { line: "wakayama-kishigawa", name: "日前宮" },
+  { line: "wakayama-kishigawa", name: "神前" },
+  { line: "wakayama-kishigawa", name: "竈山" },
+  { line: "wakayama-kishigawa", name: "交通センター前" },
+  { line: "wakayama-kishigawa", name: "岡崎前" },
+  { line: "wakayama-kishigawa", name: "吉礼" },
+  { line: "wakayama-kishigawa", name: "伊太祈曽" },
+  { line: "wakayama-kishigawa", name: "山東" },
+  { line: "wakayama-kishigawa", name: "大池遊園" },
+  { line: "wakayama-kishigawa", name: "西山口" },
+  { line: "wakayama-kishigawa", name: "甘露寺前" },
+  { line: "wakayama-kishigawa", name: "貴志" },
 ];
 
 export function listLandStockSpotBatchTargets(opts?: {
