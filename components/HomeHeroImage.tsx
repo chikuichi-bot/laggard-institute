@@ -101,12 +101,6 @@ function sentenceText(doc: Document) {
   return (doc.getElementById("sentence-display")?.textContent || "").trim();
 }
 
-function metaVisible(doc: Document) {
-  const meta = doc.getElementById("meta-display");
-  if (!meta) return false;
-  return Number.parseFloat(getComputedStyle(meta).opacity || "0") >= 0.9;
-}
-
 async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) {
   const started = Date.now();
   let readyAt = 0;
@@ -134,25 +128,39 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
   throw new Error("live omikuji bunko did not become ready");
 }
 
-async function waitForSettledPassage(doc: Document, timeoutMs = 12000) {
+async function waitForSettledPassage(
+  doc: Document,
+  beforeText: string,
+  timeoutMs = 12000,
+) {
   const started = Date.now();
   let sawSpin = false;
+  let lastText = "";
+  let stableSince = 0;
   while (Date.now() - started < timeoutMs) {
     const text = sentenceText(doc);
-    if (text && text !== "undefined" && !metaVisible(doc)) {
+    if (text && text !== "undefined" && text !== beforeText) {
       sawSpin = true;
     }
-    if (sawSpin && text && text !== "undefined" && metaVisible(doc)) {
-      return text;
+    if (sawSpin && text && text !== "undefined") {
+      if (text !== lastText) {
+        lastText = text;
+        stableSince = Date.now();
+      } else if (Date.now() - stableSince >= 900) {
+        return text;
+      }
     }
     await sleep(80);
   }
+  const fallback = sentenceText(doc);
+  if (fallback && fallback !== "undefined") return fallback;
   throw new Error("live omikuji passage did not settle");
 }
 
 async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   const { win, doc } = await waitForLiveOmikuji(iframe);
   applyRouletteFrame(doc);
+  const beforeText = sentenceText(doc);
   win.startRoulette?.();
   await sleep(200);
   if (sentenceText(doc) === "undefined") {
@@ -161,7 +169,7 @@ async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
     await sleep(2600);
     win.startRoulette?.();
   }
-  await waitForSettledPassage(doc);
+  await waitForSettledPassage(doc, beforeText);
 }
 
 export default function HomeHeroImage() {
@@ -195,6 +203,12 @@ export default function HomeHeroImage() {
       await spinLiveOmikujiOnce(iframe);
       setSettled(true);
     } catch {
+      const doc = iframe.contentDocument;
+      const text = doc ? sentenceText(doc) : "";
+      if (text && text !== "undefined") {
+        setSettled(true);
+        return;
+      }
       pendingSpinRef.current = true;
       drawLockRef.current = false;
     }
