@@ -119,8 +119,9 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
         applyRouletteFrame(doc);
         if (typeof win.startRoulette === "function") {
           if (!readyAt) readyAt = Date.now();
-          // startRoulette can exist before the live spin texts are loaded.
-          if (spinCacheReady(win) || Date.now() - readyAt > 1800) {
+          // The live app copies spin texts into memory asynchronously.
+          // localStorage can already be filled before that copy finishes.
+          if (Date.now() - readyAt > 1600 && (spinCacheReady(win) || Date.now() - readyAt > 2400)) {
             return { win, doc };
           }
         }
@@ -153,12 +154,11 @@ async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   const { win, doc } = await waitForLiveOmikuji(iframe);
   applyRouletteFrame(doc);
   win.startRoulette?.();
-  await sleep(80);
+  await sleep(200);
   if (sentenceText(doc) === "undefined") {
-    const started = Date.now();
-    while (Date.now() - started < 4000 && !spinCacheReady(win)) {
-      await sleep(120);
-    }
+    // The first call can start before in-memory spin texts exist.
+    // Live startRoulette ignores a second call while it is still spinning.
+    await sleep(2600);
     win.startRoulette?.();
   }
   await waitForSettledPassage(doc);
