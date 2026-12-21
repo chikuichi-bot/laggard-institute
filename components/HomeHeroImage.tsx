@@ -86,21 +86,39 @@ function applyRouletteFrame(doc: Document) {
   if (splash) splash.style.display = "none";
 }
 
+function splashFinished(doc: Document) {
+  const splash = doc.getElementById("splash-screen");
+  return (
+    !splash ||
+    splash.style.display === "none" ||
+    getComputedStyle(splash).display === "none"
+  );
+}
+
+function spinCacheReady(win: Window) {
+  try {
+    const raw = win.localStorage.getItem("omikuji_spin_cache");
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) && parsed.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) {
   const started = Date.now();
+  let readyAt = 0;
   while (Date.now() - started < timeoutMs) {
     try {
       const win = iframe.contentWindow as OmikujiWindow | null;
       const doc = iframe.contentDocument;
-      if (win && doc) {
-        applyRouletteFrame(doc);
-        if (typeof win.startRoulette === "function") {
-          const splash = doc.getElementById("splash-screen");
-          const splashDone =
-            !splash ||
-            splash.style.display === "none" ||
-            getComputedStyle(splash).display === "none";
-          if (splashDone) return { win, doc };
+      if (win && doc && typeof win.startRoulette === "function" && splashFinished(doc)) {
+        if (!readyAt) readyAt = Date.now();
+        // startRoulette can exist before the live spin texts are loaded.
+        // Spinning too early writes the string "undefined" into the sentence.
+        if (spinCacheReady(win) || Date.now() - readyAt > 1800) {
+          return { win, doc };
         }
       }
     } catch {
@@ -115,6 +133,15 @@ async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   const { win, doc } = await waitForLiveOmikuji(iframe);
   applyRouletteFrame(doc);
   win.startRoulette?.();
+  await sleep(80);
+  const display = doc.getElementById("sentence-display");
+  if (display && display.textContent?.trim() === "undefined") {
+    const started = Date.now();
+    while (Date.now() - started < 4000 && !spinCacheReady(win)) {
+      await sleep(120);
+    }
+    win.startRoulette?.();
+  }
 }
 
 function bindFrameTapToSpin(iframe: HTMLIFrameElement) {
