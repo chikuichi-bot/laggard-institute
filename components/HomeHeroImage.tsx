@@ -16,6 +16,10 @@ const FRAME_STYLE_ID = "home-hero-omikuji-frame-style";
 const FADE_MS = 480;
 const DRAW_LABEL = "くじを引く";
 const INTRO_MARK = "小さな図書館です";
+/** Homepage-only. Live /omikuji_bunko/ stays at AppConfig.ROULETTE_TIME_MS = 2000. */
+const HOMEPAGE_ROULETTE_TIME_MS = 4000;
+/** Was 2800ms after startRoulette became available. */
+const HOMEPAGE_READY_WAIT_MS = 1400;
 
 /** Show only the live roulette sentence area inside the homepage hero frame. */
 const FRAME_CSS = `
@@ -134,7 +138,15 @@ html, body {
 
 type OmikujiWindow = Window & {
   startRoulette?: () => unknown;
+  AppConfig?: { ROULETTE_TIME_MS?: number };
 };
+
+function setHomepageRouletteDuration(doc: Document) {
+  const script = doc.createElement("script");
+  script.textContent = `if (typeof AppConfig !== "undefined") AppConfig.ROULETTE_TIME_MS = ${HOMEPAGE_ROULETTE_TIME_MS};`;
+  (doc.head || doc.documentElement).appendChild(script);
+  script.remove();
+}
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -185,11 +197,12 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
       if (win && doc) {
         // Skip the live logo splash. Start from the roulette as soon as it can spin.
         applyRouletteFrame(doc, false);
+        setHomepageRouletteDuration(doc);
         if (typeof win.startRoulette === "function") {
           if (!readyAt) readyAt = Date.now();
           // The live app copies spin texts into memory asynchronously.
           // localStorage can already be filled before that copy finishes.
-          if (Date.now() - readyAt > 2800) {
+          if (Date.now() - readyAt > HOMEPAGE_READY_WAIT_MS) {
             return { win, doc };
           }
         }
@@ -205,7 +218,7 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
 async function waitForSettledPassage(
   doc: Document,
   beforeText: string,
-  timeoutMs = 12000,
+  timeoutMs = 16000,
 ) {
   const started = Date.now();
   let sawSpin = false;
@@ -236,6 +249,7 @@ async function waitForSettledPassage(
 async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   const { win, doc } = await waitForLiveOmikuji(iframe);
   applyRouletteFrame(doc, false);
+  setHomepageRouletteDuration(doc);
   const beforeText = sentenceText(doc);
   win.startRoulette?.();
   await sleep(400);
