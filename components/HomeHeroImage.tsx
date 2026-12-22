@@ -138,7 +138,7 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function applyRouletteFrame(doc: Document) {
+function applyRouletteFrame(doc: Document, hideIntro = false) {
   if (!doc.getElementById(FRAME_STYLE_ID)) {
     const style = doc.createElement("style");
     style.id = FRAME_STYLE_ID;
@@ -146,7 +146,11 @@ function applyRouletteFrame(doc: Document) {
     (doc.head || doc.documentElement).appendChild(style);
   }
   doc.body?.classList.add("is-hide-header");
-  doc.getElementById("sentence-display")?.classList.add("show-ruby");
+  const display = doc.getElementById("sentence-display");
+  display?.classList.add("show-ruby");
+  if (display) display.style.visibility = hideIntro ? "hidden" : "";
+  const meta = doc.getElementById("meta-display");
+  if (meta) meta.style.visibility = hideIntro ? "hidden" : "";
   const daily = doc.getElementById("modal-daily-message");
   if (daily) daily.style.display = "none";
   const splash = doc.getElementById("splash-screen");
@@ -219,7 +223,7 @@ async function waitForSettledPassage(
 
 async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
   const { win, doc } = await waitForLiveOmikuji(iframe);
-  applyRouletteFrame(doc);
+  applyRouletteFrame(doc, false);
   const beforeText = sentenceText(doc);
   win.startRoulette?.();
   await sleep(400);
@@ -315,7 +319,7 @@ export default function HomeHeroImage() {
     pendingSpinRef.current = false;
     // Safari fails the homepage if /omikuji_bunko/ is preloaded in a hidden iframe.
     // Mount the live app only after the tap, and only inside this hero frame.
-    // Do not start the roulette until the visitor taps 「タップ」.
+    // Do not start the roulette until the visitor taps 「くじを引く」.
     setFrameSrc(OMIKUJI_LIVE_SRC);
     window.requestAnimationFrame(() => setDoorFaded(true));
     clearFadeTimer();
@@ -352,6 +356,13 @@ export default function HomeHeroImage() {
     void requestSpin();
   }, [active, iframeReady, requestSpin]);
 
+  useEffect(() => {
+    if (!iframeReady) return;
+    const doc = iframeRef.current?.contentDocument;
+    if (!doc) return;
+    applyRouletteFrame(doc, awaitingDraw);
+  }, [iframeReady, awaitingDraw]);
+
   useEffect(() => () => clearFadeTimer(), [clearFadeTimer]);
 
   return (
@@ -381,7 +392,7 @@ export default function HomeHeroImage() {
           {frameSrc ? (
             <iframe
               ref={iframeRef}
-              className={`home-hero-in-frame${omikujiVisible && !awaitingDraw ? " is-visible" : ""}`}
+              className={`home-hero-in-frame${omikujiVisible && !awaitingDraw ? " is-visible" : ""}${awaitingDraw ? " is-waiting" : ""}`}
               title="おみくじ文庫の一節"
               src={frameSrc}
               onLoad={() => setIframeReady(true)}
@@ -392,9 +403,9 @@ export default function HomeHeroImage() {
               type="button"
               className="home-hero-tap-wait"
               onClick={onDrawTap}
-              aria-label="タップしておみくじを引く"
+              aria-label="くじを引く"
             >
-              タップ
+              くじを引く
             </button>
           ) : null}
           {active && frameSrc && !awaitingDraw ? (

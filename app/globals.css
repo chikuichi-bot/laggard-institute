@@ -1632,6 +1632,11 @@ body:has(.content-card--home-with-dates) {
   opacity: 1;
 }
 
+.home-hero-in-frame.is-waiting {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
 .home-hero-in-frame-hit {
   position: absolute;
   inset: 0;
@@ -1657,9 +1662,9 @@ body:has(.content-card--home-with-dates) {
   cursor: pointer;
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
     "Noto Serif JP", serif;
-  font-size: clamp(28px, 6vw, 40px);
-  letter-spacing: 0.48em;
-  color: #2b2722;
+  font-size: clamp(22px, 5vw, 32px);
+  letter-spacing: 0.28em;
+  color: #b5493a;
 }
 
 .home-hero-tap-hint {
