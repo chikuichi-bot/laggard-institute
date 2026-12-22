@@ -46,7 +46,7 @@ html, body {
   width: 100% !important;
   height: 100% !important;
   max-width: none !important;
-  padding: 8px !important;
+  padding: 18px 12px !important;
   box-sizing: border-box !important;
 }
 .card {
@@ -55,6 +55,7 @@ html, body {
   min-height: 0 !important;
   box-sizing: border-box !important;
   border-radius: 0 !important;
+  padding: 28px 20px 36px !important;
 }
 #swipe-area,
 #text-wrapper {
@@ -62,7 +63,7 @@ html, body {
 }
 #sentence-display,
 .text-content {
-  max-height: 100% !important;
+  max-height: calc(100% - 12px) !important;
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif !important;
   font-size: 17px !important;
 }
