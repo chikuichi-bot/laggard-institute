@@ -1683,8 +1683,14 @@ body:has(.content-card--home-with-dates) {
 }
 
 @media (max-width: 899px) {
+  .site:has(.content-card--home) .site-header {
+    padding-right: 48px;
+  }
+
   .site:has(.content-card--home) .home-nav-reveal {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: fixed;
     top: max(8px, env(safe-area-inset-top));
     right: 8px;
@@ -1696,20 +1702,43 @@ body:has(.content-card--home-with-dates) {
     border: 0;
     background: transparent;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .site:has(.content-card--home) .home-nav-reveal::after {
+  .home-nav-reveal__lines,
+  .home-nav-reveal__lines::before,
+  .home-nav-reveal__lines::after {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--text-main);
+  }
+
+  .home-nav-reveal__lines {
+    position: relative;
+  }
+
+  .home-nav-reveal__lines::before,
+  .home-nav-reveal__lines::after {
     content: "";
     position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: rgba(181, 73, 58, 0.28);
+    left: 0;
+  }
+
+  .home-nav-reveal__lines::before {
+    top: -6px;
+  }
+
+  .home-nav-reveal__lines::after {
+    top: 6px;
   }
 
   .site:has(.content-card--home) .site-nav--home:not(.is-revealed) {
+    display: none;
+  }
+
+  .site:has(.site-nav--home.is-revealed) .home-nav-reveal {
     display: none;
   }
 

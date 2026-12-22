@@ -51,7 +51,10 @@ export default function SiteShell({ tagline, children }: SiteShellProps) {
             className="home-nav-reveal"
             onClick={() => setNavRevealed(true)}
             aria-label="項目を表示"
-          />
+            aria-expanded={navRevealed}
+          >
+            <span className="home-nav-reveal__lines" aria-hidden="true" />
+          </button>
         ) : null}
         <nav
           className={`site-nav action-bar${isHome ? " site-nav--home" : ""}${navRevealed ? " is-revealed" : ""}`}
