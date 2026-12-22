@@ -134,16 +134,16 @@ html, body {
     bottom: 36px !important;
   }
 }
-@media (max-width: 899px) {
-  #sentence-display,
-  .text-content {
-    font-size: 20px !important;
-    line-height: 2.7 !important;
-    letter-spacing: 0.1em !important;
-  }
-  #sentence-display rt {
-    font-size: 0.5em !important;
-  }
+/* Phone type follows the homepage width, not the iframe width.
+   A narrowed desktop frame is often under 899px wide and must stay desktop type. */
+html.home-hero-phone #sentence-display,
+html.home-hero-phone .text-content {
+  font-size: 20px !important;
+  line-height: 2.7 !important;
+  letter-spacing: 0.1em !important;
+}
+html.home-hero-phone #sentence-display rt {
+  font-size: 0.5em !important;
 }
 /* Short frames: keep the intro above the overlaid くじを引く button. */
 @media (max-height: 560px) {
@@ -152,10 +152,17 @@ html, body {
   }
   #sentence-display,
   .text-content {
-    max-height: calc(100% - 8px) !important;
+    max-height: 100% !important;
   }
 }
 `;
+
+const PHONE_MAX_WIDTH = 899;
+const FIT_STYLE_ID = "home-hero-omikuji-fit-style";
+const DESKTOP_BASE_PX = 18;
+const PHONE_BASE_PX = 20;
+const DESKTOP_MIN_PX = 11;
+const PHONE_MIN_PX = 15;
 
 type OmikujiWindow = Window & {
   startRoulette?: () => unknown;
@@ -173,6 +180,86 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function markFrameViewport(doc: Document) {
+  const phone = window.innerWidth <= PHONE_MAX_WIDTH;
+  doc.documentElement.classList.toggle("home-hero-phone", phone);
+  doc.documentElement.classList.toggle("home-hero-desktop", !phone);
+}
+
+function passageFitsFrame(doc: Document) {
+  const display = doc.getElementById("sentence-display");
+  const wrap = doc.getElementById("text-wrapper");
+  if (!display || !wrap) return true;
+  const bounds = wrap.getBoundingClientRect();
+  if (bounds.width < 8 || bounds.height < 8) return true;
+  const range = doc.createRange();
+  range.selectNodeContents(display);
+  const rects = Array.from(range.getClientRects());
+  if (rects.length === 0) return false;
+  return rects.every((rect) => {
+    if (rect.width < 0.5 && rect.height < 0.5) return true;
+    return (
+      rect.top >= bounds.top - 1 &&
+      rect.bottom <= bounds.bottom + 1 &&
+      rect.left >= bounds.left - 1 &&
+      rect.right <= bounds.right + 1
+    );
+  });
+}
+
+function setFittedType(doc: Document, sizePx: number, lineHeight: number) {
+  let style = doc.getElementById(FIT_STYLE_ID) as HTMLStyleElement | null;
+  if (!style) {
+    style = doc.createElement("style");
+    style.id = FIT_STYLE_ID;
+    (doc.head || doc.documentElement).appendChild(style);
+  }
+  style.textContent = `
+#sentence-display,
+.text-content {
+  font-size: ${sizePx}px !important;
+  line-height: ${lineHeight} !important;
+}
+#sentence-display rt {
+  font-size: 0.5em !important;
+}
+`;
+}
+
+function fitPassageToFrame(doc: Document) {
+  markFrameViewport(doc);
+  const phone = doc.documentElement.classList.contains("home-hero-phone");
+  const base = phone ? PHONE_BASE_PX : DESKTOP_BASE_PX;
+  const min = phone ? PHONE_MIN_PX : DESKTOP_MIN_PX;
+  const baseLeading = 2.7;
+  setFittedType(doc, base, baseLeading);
+  if (passageFitsFrame(doc)) return;
+
+  // Safari clips vertical columns instead of wrapping them. Shrink until every glyph is inside the frame.
+  let leading = baseLeading;
+  let size = base;
+  while (size > min && !passageFitsFrame(doc)) {
+    if (leading > 2.15) {
+      leading = Math.max(2.15, leading - 0.15);
+    } else {
+      size = Math.max(min, size - 0.5);
+    }
+    setFittedType(doc, size, leading);
+  }
+}
+
+function watchPassageFit(doc: Document) {
+  const flagged = doc as Document & { __homeHeroFitWatch?: boolean };
+  if (flagged.__homeHeroFitWatch) return;
+  const display = doc.getElementById("sentence-display");
+  if (!display) return;
+  flagged.__homeHeroFitWatch = true;
+  const observer = new MutationObserver(() => {
+    fitPassageToFrame(doc);
+  });
+  observer.observe(display, { childList: true, subtree: true, characterData: true });
+}
+
 function applyRouletteFrame(doc: Document, waiting = false) {
   if (!doc.getElementById(FRAME_STYLE_ID)) {
     const style = doc.createElement("style");
@@ -180,6 +267,7 @@ function applyRouletteFrame(doc: Document, waiting = false) {
     style.textContent = FRAME_CSS;
     (doc.head || doc.documentElement).appendChild(style);
   }
+  markFrameViewport(doc);
   doc.body?.classList.add("is-hide-header");
   const display = doc.getElementById("sentence-display");
   display?.classList.add("show-ruby");
@@ -194,6 +282,8 @@ function applyRouletteFrame(doc: Document, waiting = false) {
   if (daily) daily.style.display = "none";
   const splash = doc.getElementById("splash-screen");
   if (splash) splash.style.display = "none";
+  watchPassageFit(doc);
+  fitPassageToFrame(doc);
 }
 
 function isIntroPassage(text: string) {
@@ -415,9 +505,20 @@ export default function HomeHeroImage() {
 
   useEffect(() => {
     if (!iframeReady) return;
-    const doc = iframeRef.current?.contentDocument;
+    const iframe = iframeRef.current;
+    const doc = iframe?.contentDocument;
     if (!doc) return;
     applyRouletteFrame(doc, awaitingDraw);
+    const refit = () => {
+      const live = iframeRef.current?.contentDocument;
+      if (live) applyRouletteFrame(live, awaitingDraw);
+    };
+    window.addEventListener("resize", refit);
+    iframe.contentWindow?.addEventListener("resize", refit);
+    return () => {
+      window.removeEventListener("resize", refit);
+      iframe.contentWindow?.removeEventListener("resize", refit);
+    };
   }, [iframeReady, awaitingDraw]);
 
   useEffect(() => () => clearFadeTimer(), [clearFadeTimer]);
