@@ -1650,7 +1650,7 @@ body:has(.content-card--home-with-dates) {
 .home-hero-tap-wait {
   position: absolute;
   left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom));
+  bottom: max(44px, calc(env(safe-area-inset-bottom) + 28px));
   z-index: 4;
   display: flex;
   align-items: center;
