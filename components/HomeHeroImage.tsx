@@ -66,8 +66,17 @@ html, body {
   max-height: 100% !important;
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif !important;
   font-size: clamp(15px, 4.4vw, 18px) !important;
-  line-height: 2.05 !important;
+  line-height: 2.55 !important;
   letter-spacing: 0.08em !important;
+}
+#sentence-display ruby {
+  ruby-align: center;
+}
+#sentence-display rt {
+  opacity: 1 !important;
+  font-size: 0.5em !important;
+  color: #5c564e !important;
+  letter-spacing: 0.04em !important;
 }
 #meta-display,
 .meta-info {
@@ -85,8 +94,11 @@ html, body {
   #sentence-display,
   .text-content {
     font-size: 15px !important;
-    line-height: 1.95 !important;
+    line-height: 2.4 !important;
     letter-spacing: 0.06em !important;
+  }
+  #sentence-display rt {
+    font-size: 0.48em !important;
   }
   #meta-display,
   .meta-info {
@@ -104,8 +116,11 @@ html, body {
   #sentence-display,
   .text-content {
     font-size: 18px !important;
-    line-height: 2.15 !important;
+    line-height: 2.7 !important;
     letter-spacing: 0.1em !important;
+  }
+  #sentence-display rt {
+    font-size: 0.5em !important;
   }
   #meta-display,
   .meta-info {
@@ -131,6 +146,7 @@ function applyRouletteFrame(doc: Document) {
     (doc.head || doc.documentElement).appendChild(style);
   }
   doc.body?.classList.add("is-hide-header");
+  doc.getElementById("sentence-display")?.classList.add("show-ruby");
   const daily = doc.getElementById("modal-daily-message");
   if (daily) daily.style.display = "none";
   const splash = doc.getElementById("splash-screen");
@@ -138,7 +154,11 @@ function applyRouletteFrame(doc: Document) {
 }
 
 function sentenceText(doc: Document) {
-  return (doc.getElementById("sentence-display")?.textContent || "").trim();
+  const display = doc.getElementById("sentence-display");
+  if (!display) return "";
+  const clone = display.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll("rt").forEach((node) => node.remove());
+  return (clone.textContent || "").trim();
 }
 
 async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) {
