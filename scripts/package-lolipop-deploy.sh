@@ -15,6 +15,13 @@ rm "$DEPLOY_DIR/$ASSET_DIR/index.html"
 cat > "$DEPLOY_DIR/.htaccess" <<'EOF'
 DirectoryIndex index.html
 Options -Indexes
+
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+  </Files>
+</IfModule>
 EOF
 
 echo "→ 配置: $DEPLOY_DIR/index.html + $DEPLOY_DIR/$ASSET_DIR/"

@@ -14,6 +14,8 @@ const OMIKUJI_LIVE_SRC = "/omikuji_bunko/";
 
 const FRAME_STYLE_ID = "home-hero-omikuji-frame-style";
 const FADE_MS = 480;
+const DRAW_LABEL = "くじを引く";
+const INTRO_MARK = "小さな図書館です";
 
 /** Show only the live roulette sentence area inside the homepage hero frame. */
 const FRAME_CSS = `
@@ -138,7 +140,7 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function applyRouletteFrame(doc: Document, hideIntro = false) {
+function applyRouletteFrame(doc: Document, waiting = false) {
   if (!doc.getElementById(FRAME_STYLE_ID)) {
     const style = doc.createElement("style");
     style.id = FRAME_STYLE_ID;
@@ -148,13 +150,27 @@ function applyRouletteFrame(doc: Document, hideIntro = false) {
   doc.body?.classList.add("is-hide-header");
   const display = doc.getElementById("sentence-display");
   display?.classList.add("show-ruby");
-  if (display) display.style.visibility = hideIntro ? "hidden" : "";
   const meta = doc.getElementById("meta-display");
-  if (meta) meta.style.visibility = hideIntro ? "hidden" : "";
+  if (waiting && display) {
+    display.classList.remove("show-ruby");
+    display.textContent = DRAW_LABEL;
+    display.style.visibility = "";
+    display.style.color = "#b5493a";
+    display.style.letterSpacing = "0.28em";
+  } else if (display) {
+    display.style.color = "";
+    display.style.letterSpacing = "";
+    display.style.visibility = "";
+  }
+  if (meta) meta.style.visibility = waiting ? "hidden" : "";
   const daily = doc.getElementById("modal-daily-message");
   if (daily) daily.style.display = "none";
   const splash = doc.getElementById("splash-screen");
   if (splash) splash.style.display = "none";
+}
+
+function isIntroPassage(text: string) {
+  return text.includes(INTRO_MARK);
 }
 
 function sentenceText(doc: Document) {
@@ -174,7 +190,7 @@ async function waitForLiveOmikuji(iframe: HTMLIFrameElement, timeoutMs = 20000) 
       const doc = iframe.contentDocument;
       if (win && doc) {
         // Skip the live logo splash. Start from the roulette as soon as it can spin.
-        applyRouletteFrame(doc);
+        applyRouletteFrame(doc, false);
         if (typeof win.startRoulette === "function") {
           if (!readyAt) readyAt = Date.now();
           // The live app copies spin texts into memory asynchronously.
@@ -203,10 +219,10 @@ async function waitForSettledPassage(
   let stableSince = 0;
   while (Date.now() - started < timeoutMs) {
     const text = sentenceText(doc);
-    if (text && text !== "undefined" && text !== beforeText) {
+    if (text && text !== "undefined" && text !== beforeText && !isIntroPassage(text) && text !== DRAW_LABEL) {
       sawSpin = true;
     }
-    if (sawSpin && text && text !== "undefined") {
+    if (sawSpin && text && text !== "undefined" && !isIntroPassage(text) && text !== DRAW_LABEL) {
       if (text !== lastText) {
         lastText = text;
         stableSince = Date.now();
@@ -217,7 +233,9 @@ async function waitForSettledPassage(
     await sleep(80);
   }
   const fallback = sentenceText(doc);
-  if (fallback && fallback !== "undefined") return fallback;
+  if (fallback && fallback !== "undefined" && !isIntroPassage(fallback) && fallback !== DRAW_LABEL) {
+    return fallback;
+  }
   throw new Error("live omikuji passage did not settle");
 }
 
@@ -297,7 +315,7 @@ export default function HomeHeroImage() {
     } catch {
       const doc = iframe.contentDocument;
       const text = doc ? sentenceText(doc) : "";
-      if (text && text !== "undefined") {
+      if (text && text !== "undefined" && !isIntroPassage(text) && text !== DRAW_LABEL) {
         setSettled(true);
         return;
       }
@@ -361,6 +379,12 @@ export default function HomeHeroImage() {
     const doc = iframeRef.current?.contentDocument;
     if (!doc) return;
     applyRouletteFrame(doc, awaitingDraw);
+    if (!awaitingDraw) return;
+    const timer = window.setInterval(() => {
+      const live = iframeRef.current?.contentDocument;
+      if (live) applyRouletteFrame(live, true);
+    }, 200);
+    return () => window.clearInterval(timer);
   }, [iframeReady, awaitingDraw]);
 
   useEffect(() => () => clearFadeTimer(), [clearFadeTimer]);
@@ -392,7 +416,7 @@ export default function HomeHeroImage() {
           {frameSrc ? (
             <iframe
               ref={iframeRef}
-              className={`home-hero-in-frame${omikujiVisible && !awaitingDraw ? " is-visible" : ""}${awaitingDraw ? " is-waiting" : ""}`}
+              className={`home-hero-in-frame${omikujiVisible ? " is-visible" : ""}${awaitingDraw ? " is-waiting" : ""}`}
               title="おみくじ文庫の一節"
               src={frameSrc}
               onLoad={() => setIframeReady(true)}
@@ -401,11 +425,11 @@ export default function HomeHeroImage() {
           {awaitingDraw ? (
             <button
               type="button"
-              className="home-hero-tap-wait"
+              className={`home-hero-tap-wait${iframeReady ? " is-over-frame" : ""}`}
               onClick={onDrawTap}
               aria-label="くじを引く"
             >
-              くじを引く
+              {iframeReady ? "" : "くじを引く"}
             </button>
           ) : null}
           {active && frameSrc && !awaitingDraw ? (
@@ -415,11 +439,6 @@ export default function HomeHeroImage() {
               onClick={onPassageTap}
               aria-label={settled ? "木戸のトップページに戻る" : "おみくじを抽選中"}
             />
-          ) : null}
-          {settled ? (
-            <p className="home-hero-tap-hint" aria-hidden="true">
-              タップ
-            </p>
           ) : null}
         </div>
       </div>
