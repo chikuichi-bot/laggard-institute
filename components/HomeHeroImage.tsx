@@ -134,6 +134,17 @@ html, body {
     bottom: 36px !important;
   }
 }
+@media (max-width: 899px) {
+  #sentence-display,
+  .text-content {
+    font-size: 20px !important;
+    line-height: 2.7 !important;
+    letter-spacing: 0.1em !important;
+  }
+  #sentence-display rt {
+    font-size: 0.5em !important;
+  }
+}
 `;
 
 type OmikujiWindow = Window & {
