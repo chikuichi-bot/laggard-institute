@@ -151,13 +151,7 @@ function applyRouletteFrame(doc: Document, waiting = false) {
   const display = doc.getElementById("sentence-display");
   display?.classList.add("show-ruby");
   const meta = doc.getElementById("meta-display");
-  if (waiting && display) {
-    display.classList.remove("show-ruby");
-    display.textContent = DRAW_LABEL;
-    display.style.visibility = "";
-    display.style.color = "#b5493a";
-    display.style.letterSpacing = "0.28em";
-  } else if (display) {
+  if (display) {
     display.style.color = "";
     display.style.letterSpacing = "";
     display.style.visibility = "";
@@ -379,12 +373,6 @@ export default function HomeHeroImage() {
     const doc = iframeRef.current?.contentDocument;
     if (!doc) return;
     applyRouletteFrame(doc, awaitingDraw);
-    if (!awaitingDraw) return;
-    const timer = window.setInterval(() => {
-      const live = iframeRef.current?.contentDocument;
-      if (live) applyRouletteFrame(live, true);
-    }, 200);
-    return () => window.clearInterval(timer);
   }, [iframeReady, awaitingDraw]);
 
   useEffect(() => () => clearFadeTimer(), [clearFadeTimer]);
@@ -425,11 +413,11 @@ export default function HomeHeroImage() {
           {awaitingDraw ? (
             <button
               type="button"
-              className={`home-hero-tap-wait${iframeReady ? " is-over-frame" : ""}`}
+              className="home-hero-tap-wait"
               onClick={onDrawTap}
               aria-label="くじを引く"
             >
-              {iframeReady ? "" : "くじを引く"}
+              くじを引く
             </button>
           ) : null}
           {active && frameSrc && !awaitingDraw ? (
