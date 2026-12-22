@@ -5,6 +5,7 @@ import { HOME_HREF } from "@/lib/asset-path";
 import { isLolipopMinimal } from "@/lib/site-mode";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { getNavItems, type SectionId } from "@/lib/sections";
 
 type SiteShellProps = {
@@ -23,6 +24,8 @@ function activeId(pathname: string): SectionId {
 export default function SiteShell({ tagline, children }: SiteShellProps) {
   const pathname = usePathname();
   const current = activeId(pathname);
+  const isHome = current === "home";
+  const [navRevealed, setNavRevealed] = useState(false);
   const resolvedTagline =
     tagline ?? (isLolipopMinimal ? "営業日・地図・連絡。" : "古道具と、拾ったものと、");
 
@@ -42,7 +45,21 @@ export default function SiteShell({ tagline, children }: SiteShellProps) {
       </header>
 
       <main className="site-main">
-        <nav className="site-nav action-bar" aria-label="サイト内ナビゲーション">
+        {isHome ? (
+          <button
+            type="button"
+            className="home-nav-reveal"
+            onClick={() => setNavRevealed(true)}
+            aria-label="項目を表示"
+            aria-expanded={navRevealed}
+          >
+            <span className="home-nav-reveal__lines" aria-hidden="true" />
+          </button>
+        ) : null}
+        <nav
+          className={`site-nav action-bar${isHome ? " site-nav--home" : ""}${navRevealed ? " is-revealed" : ""}`}
+          aria-label="サイト内ナビゲーション"
+        >
           {getNavItems().map((item) =>
             item.external ? (
               <a
