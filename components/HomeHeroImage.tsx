@@ -145,6 +145,16 @@ html, body {
     font-size: 0.5em !important;
   }
 }
+/* Short frames: keep the intro above the overlaid くじを引く button. */
+@media (max-height: 560px) {
+  .card {
+    padding-bottom: 112px !important;
+  }
+  #sentence-display,
+  .text-content {
+    max-height: calc(100% - 8px) !important;
+  }
+}
 `;
 
 type OmikujiWindow = Window & {
