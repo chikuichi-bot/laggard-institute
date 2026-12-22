@@ -161,6 +161,7 @@ body:has(.content-card--home-with-dates) {
 .site:has(.home-hero-stage--wide) .site-content {
   flex: 0 0 auto;
   min-height: 0;
+  align-items: center;
 }
 
 .action-bar {
@@ -1473,9 +1474,13 @@ body:has(.content-card--home-with-dates) {
   gap: 0;
 }
 
+.site-content > .content-card--home:has(.home-hero-stage--wide),
 .content-card--home:has(.home-hero-stage--wide) {
   flex: 0 0 auto;
+  width: fit-content;
+  max-width: 100%;
   min-height: 0;
+  margin-inline: auto;
   padding: 12px;
   overflow: hidden;
 }
@@ -1531,9 +1536,17 @@ body:has(.content-card--home-with-dates) {
   width: 100%;
 }
 
+.home-hero-figure:has(.home-hero-stage--wide) {
+  width: auto;
+}
+
 .home-hero-stage--wide .home-hero-frame-box {
   --home-hero-max-h: calc(100dvh - 16.5rem);
-  width: min(100%, calc(var(--home-hero-max-h) * 16 / 9));
+  width: min(
+    calc(100vw - 3.5rem),
+    calc(min(100vw, 1200px) - 3.5rem),
+    calc(var(--home-hero-max-h) * 16 / 9)
+  );
   max-width: 100%;
   margin-inline: auto;
   aspect-ratio: 16 / 9;
@@ -1552,6 +1565,11 @@ body:has(.content-card--home-with-dates) {
 
   .home-hero-stage--wide .home-hero-frame-box {
     --home-hero-max-h: calc(100dvh - 12.5rem);
+    width: min(
+      calc(100vw - 5rem),
+      calc(min(100vw, 1200px) - 5rem),
+      calc(var(--home-hero-max-h) * 16 / 9)
+    );
   }
 }
 
