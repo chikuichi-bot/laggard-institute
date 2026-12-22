@@ -247,6 +247,13 @@ async function spinLiveOmikujiOnce(iframe: HTMLIFrameElement) {
     }
   }
   await waitForSettledPassage(doc, beforeText);
+  const rubyStarted = Date.now();
+  while (Date.now() - rubyStarted < 2500) {
+    applyRouletteFrame(doc, false);
+    if (doc.getElementById("sentence-display")?.querySelector("rt")) break;
+    await sleep(80);
+  }
+  applyRouletteFrame(doc, false);
 }
 
 export default function HomeHeroImage() {
@@ -305,11 +312,14 @@ export default function HomeHeroImage() {
     setSpinning(true);
     try {
       await spinLiveOmikujiOnce(iframe);
+      const doc = iframe.contentDocument;
+      if (doc) applyRouletteFrame(doc, false);
       setSettled(true);
     } catch {
       const doc = iframe.contentDocument;
       const text = doc ? sentenceText(doc) : "";
       if (text && text !== "undefined" && !isIntroPassage(text) && text !== DRAW_LABEL) {
+        if (doc) applyRouletteFrame(doc, false);
         setSettled(true);
         return;
       }
