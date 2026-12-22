@@ -1641,6 +1641,22 @@ body:has(.content-card--home-with-dates) {
   cursor: pointer;
 }
 
+.home-hero-tap-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 3;
+  margin: 0;
+  pointer-events: none;
+  text-align: center;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
+    "Noto Serif JP", serif;
+  font-size: 13px;
+  letter-spacing: 0.42em;
+  color: #6d665c;
+}
+
 .home-hero-caption {
   flex-shrink: 0;
   display: flex;

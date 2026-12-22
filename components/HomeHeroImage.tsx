@@ -78,12 +78,12 @@ html, body {
   color: #5c564e !important;
   letter-spacing: 0.04em !important;
 }
-#meta-display,
-.meta-info {
-  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif !important;
-  font-size: 12px !important;
-  bottom: 8px !important;
-}
+  #meta-display,
+  .meta-info {
+    font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif !important;
+    font-size: 12px !important;
+    bottom: 28px !important;
+  }
 @media (max-height: 240px) {
   .container {
     padding: 6px !important;
@@ -103,7 +103,7 @@ html, body {
   #meta-display,
   .meta-info {
     font-size: 11px !important;
-    bottom: 6px !important;
+    bottom: 26px !important;
   }
 }
 @media (min-height: 400px) {
@@ -125,7 +125,7 @@ html, body {
   #meta-display,
   .meta-info {
     font-size: 13px !important;
-    bottom: 16px !important;
+    bottom: 36px !important;
   }
 }
 `;
@@ -369,6 +369,11 @@ export default function HomeHeroImage() {
               onClick={onPassageTap}
               aria-label={settled ? "木戸のトップページに戻る" : "おみくじを抽選中"}
             />
+          ) : null}
+          {settled ? (
+            <p className="home-hero-tap-hint" aria-hidden="true">
+              タップ
+            </p>
           ) : null}
         </div>
       </div>
