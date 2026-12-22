@@ -1678,11 +1678,45 @@ body:has(.content-card--home-with-dates) {
   box-shadow: 0 1px 3px rgba(90, 50, 30, 0.12);
 }
 
+.home-nav-reveal {
+  display: none;
+}
+
 .home-hero-draw-reveal {
   display: none;
 }
 
 @media (max-width: 899px) {
+  .site:has(.content-card--home) .home-nav-reveal {
+    display: block;
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    right: 8px;
+    z-index: 30;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .site:has(.content-card--home) .home-nav-reveal::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(181, 73, 58, 0.28);
+  }
+
+  .site:has(.content-card--home) .site-nav--home:not(.is-revealed) {
+    display: none;
+  }
+
   .home-hero-draw-reveal {
     display: block;
     position: absolute;
