@@ -283,6 +283,7 @@ export default function HomeHeroImage() {
   const [doorFaded, setDoorFaded] = useState(false);
   const [omikujiVisible, setOmikujiVisible] = useState(false);
   const [awaitingDraw, setAwaitingDraw] = useState(false);
+  const [drawRevealed, setDrawRevealed] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const fadeTimerRef = useRef<number | null>(null);
   const fadingRef = useRef(false);
@@ -299,6 +300,7 @@ export default function HomeHeroImage() {
     fadingRef.current = true;
     setSettled(false);
     setAwaitingDraw(false);
+    setDrawRevealed(false);
     setSpinning(false);
     setOmikujiVisible(false);
     clearFadeTimer();
@@ -350,6 +352,7 @@ export default function HomeHeroImage() {
     setActive(true);
     setSettled(false);
     setAwaitingDraw(false);
+    setDrawRevealed(false);
     setSpinning(false);
     setOmikujiVisible(false);
     pendingSpinRef.current = false;
@@ -435,14 +438,22 @@ export default function HomeHeroImage() {
             />
           ) : null}
           {awaitingDraw ? (
-            <button
-              type="button"
-              className="home-hero-tap-wait"
-              onClick={onDrawTap}
-              aria-label="くじを引く"
-            >
-              くじを引く
-            </button>
+            <>
+              <button
+                type="button"
+                className="home-hero-draw-reveal"
+                onClick={() => setDrawRevealed(true)}
+                aria-label="くじを引くを表示"
+              />
+              <button
+                type="button"
+                className={`home-hero-tap-wait${drawRevealed ? " is-revealed" : ""}`}
+                onClick={onDrawTap}
+                aria-label="くじを引く"
+              >
+                くじを引く
+              </button>
+            </>
           ) : null}
           {active && frameSrc && !awaitingDraw ? (
             <button
