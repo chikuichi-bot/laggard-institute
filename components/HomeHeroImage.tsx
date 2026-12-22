@@ -245,6 +245,8 @@ export default function HomeHeroImage() {
   const [frameSrc, setFrameSrc] = useState<string | null>(null);
   const [doorFaded, setDoorFaded] = useState(false);
   const [omikujiVisible, setOmikujiVisible] = useState(false);
+  const [awaitingDraw, setAwaitingDraw] = useState(false);
+  const [spinning, setSpinning] = useState(false);
   const fadeTimerRef = useRef<number | null>(null);
   const fadingRef = useRef(false);
 
@@ -259,6 +261,8 @@ export default function HomeHeroImage() {
     if (fadingRef.current) return;
     fadingRef.current = true;
     setSettled(false);
+    setAwaitingDraw(false);
+    setSpinning(false);
     setOmikujiVisible(false);
     clearFadeTimer();
     fadeTimerRef.current = window.setTimeout(() => {
@@ -282,6 +286,7 @@ export default function HomeHeroImage() {
       return;
     }
     drawLockRef.current = true;
+    setSpinning(true);
     try {
       await spinLiveOmikujiOnce(iframe);
       setSettled(true);
@@ -294,6 +299,8 @@ export default function HomeHeroImage() {
       }
       pendingSpinRef.current = true;
       drawLockRef.current = false;
+    } finally {
+      setSpinning(false);
     }
   }, []);
 
@@ -302,24 +309,42 @@ export default function HomeHeroImage() {
     fadingRef.current = true;
     setActive(true);
     setSettled(false);
+    setAwaitingDraw(false);
+    setSpinning(false);
     setOmikujiVisible(false);
-    pendingSpinRef.current = true;
+    pendingSpinRef.current = false;
     // Safari fails the homepage if /omikuji_bunko/ is preloaded in a hidden iframe.
     // Mount the live app only after the tap, and only inside this hero frame.
+    // Do not start the roulette until the visitor taps 「タップ」.
     setFrameSrc(OMIKUJI_LIVE_SRC);
     window.requestAnimationFrame(() => setDoorFaded(true));
     clearFadeTimer();
     fadeTimerRef.current = window.setTimeout(() => {
       setOmikujiVisible(true);
+      setAwaitingDraw(true);
       fadingRef.current = false;
       fadeTimerRef.current = null;
     }, FADE_MS);
   }, [active, clearFadeTimer]);
 
+  const onDrawTap = useCallback(() => {
+    if (!awaitingDraw || spinning || settled || fadingRef.current) return;
+    setAwaitingDraw(false);
+    pendingSpinRef.current = true;
+    if (iframeReady) {
+      pendingSpinRef.current = false;
+      void requestSpin();
+    }
+  }, [awaitingDraw, spinning, settled, iframeReady, requestSpin]);
+
   const onPassageTap = useCallback(() => {
+    if (awaitingDraw) {
+      onDrawTap();
+      return;
+    }
     if (!settled) return;
     returnToDoor();
-  }, [settled, returnToDoor]);
+  }, [awaitingDraw, onDrawTap, settled, returnToDoor]);
 
   useEffect(() => {
     if (!active || !iframeReady || !pendingSpinRef.current) return;
@@ -356,13 +381,23 @@ export default function HomeHeroImage() {
           {frameSrc ? (
             <iframe
               ref={iframeRef}
-              className={`home-hero-in-frame${omikujiVisible ? " is-visible" : ""}`}
+              className={`home-hero-in-frame${omikujiVisible && !awaitingDraw ? " is-visible" : ""}`}
               title="おみくじ文庫の一節"
               src={frameSrc}
               onLoad={() => setIframeReady(true)}
             />
           ) : null}
-          {active && frameSrc ? (
+          {awaitingDraw ? (
+            <button
+              type="button"
+              className="home-hero-tap-wait"
+              onClick={onDrawTap}
+              aria-label="タップしておみくじを引く"
+            >
+              タップ
+            </button>
+          ) : null}
+          {active && frameSrc && !awaitingDraw ? (
             <button
               type="button"
               className="home-hero-in-frame-hit"

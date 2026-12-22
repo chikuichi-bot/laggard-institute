@@ -1575,11 +1575,13 @@ body:has(.content-card--home-with-dates) {
 
 /* iPhone: おみくじ表示中だけ枠を画面いっぱいにする。木戸の待機表示はそのまま */
 @media (max-width: 899px) {
-  body:has(.home-hero-in-frame.is-visible) {
+  body:has(.home-hero-in-frame.is-visible),
+  body:has(.home-hero-tap-wait) {
     overflow: hidden;
   }
 
-  .home-hero-stage--wide:has(.home-hero-in-frame.is-visible) .home-hero-frame-box {
+  .home-hero-stage--wide:has(.home-hero-in-frame.is-visible) .home-hero-frame-box,
+  .home-hero-stage--wide:has(.home-hero-tap-wait) .home-hero-frame-box {
     position: fixed;
     inset: 0;
     z-index: 40;
@@ -1641,20 +1643,39 @@ body:has(.content-card--home-with-dates) {
   cursor: pointer;
 }
 
+.home-hero-tap-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #f4efe6;
+  cursor: pointer;
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
+    "Noto Serif JP", serif;
+  font-size: clamp(28px, 6vw, 40px);
+  letter-spacing: 0.48em;
+  color: #2b2722;
+}
+
 .home-hero-tap-hint {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: max(14px, env(safe-area-inset-bottom));
   z-index: 3;
   margin: 0;
   pointer-events: none;
   text-align: center;
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
     "Noto Serif JP", serif;
-  font-size: 13px;
-  letter-spacing: 0.42em;
-  color: #6d665c;
+  font-size: 16px;
+  letter-spacing: 0.36em;
+  color: #2b2722;
 }
 
 .home-hero-caption {
