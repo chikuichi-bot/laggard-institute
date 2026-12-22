@@ -1573,6 +1573,25 @@ body:has(.content-card--home-with-dates) {
   }
 }
 
+/* iPhone: おみくじ表示中だけ枠を画面いっぱいにする。木戸の待機表示はそのまま */
+@media (max-width: 899px) {
+  body:has(.home-hero-in-frame.is-visible) {
+    overflow: hidden;
+  }
+
+  .home-hero-stage--wide:has(.home-hero-in-frame.is-visible) .home-hero-frame-box {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    aspect-ratio: auto;
+    background: #f4efe6;
+  }
+}
+
 .home-hero-tap {
   display: block;
   width: 100%;

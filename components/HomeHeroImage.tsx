@@ -94,6 +94,25 @@ html, body {
     bottom: 6px !important;
   }
 }
+@media (min-height: 400px) {
+  .container {
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) !important;
+  }
+  .card {
+    padding: 28px 20px 44px !important;
+  }
+  #sentence-display,
+  .text-content {
+    font-size: 18px !important;
+    line-height: 2.15 !important;
+    letter-spacing: 0.1em !important;
+  }
+  #meta-display,
+  .meta-info {
+    font-size: 13px !important;
+    bottom: 16px !important;
+  }
+}
 `;
 
 type OmikujiWindow = Window & {
