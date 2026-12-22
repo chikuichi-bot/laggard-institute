@@ -1649,23 +1649,33 @@ body:has(.content-card--home-with-dates) {
 
 .home-hero-tap-wait {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 50%;
   bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 196px;
+  min-height: 48px;
   margin: 0;
-  padding: 8px 12px;
-  border: 0;
-  background: transparent;
+  padding: 12px 22px;
+  border: 1px solid #e0d0ba;
+  border-radius: 12px;
+  background: #fffaf3;
+  box-shadow: 0 4px 10px rgba(90, 50, 30, 0.12);
   cursor: pointer;
+  transform: translateX(-50%);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro",
     "Noto Serif JP", serif;
-  font-size: clamp(18px, 4.2vw, 24px);
-  letter-spacing: 0.28em;
+  font-size: 16px;
+  letter-spacing: 0.18em;
   color: #b5493a;
+}
+
+.home-hero-tap-wait:active {
+  transform: translateX(-50%) translateY(2px);
+  box-shadow: 0 1px 3px rgba(90, 50, 30, 0.12);
 }
 
 .home-hero-caption {
