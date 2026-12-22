@@ -46,7 +46,7 @@ html, body {
   width: 100% !important;
   height: 100% !important;
   max-width: none !important;
-  padding: 18px 12px !important;
+  padding: 8px !important;
   box-sizing: border-box !important;
 }
 .card {
@@ -55,7 +55,7 @@ html, body {
   min-height: 0 !important;
   box-sizing: border-box !important;
   border-radius: 0 !important;
-  padding: 28px 20px 36px !important;
+  padding: 12px 14px 28px !important;
 }
 #swipe-area,
 #text-wrapper {
@@ -63,14 +63,36 @@ html, body {
 }
 #sentence-display,
 .text-content {
-  max-height: calc(100% - 12px) !important;
+  max-height: 100% !important;
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif !important;
-  font-size: 17px !important;
+  font-size: clamp(15px, 4.4vw, 18px) !important;
+  line-height: 2.05 !important;
+  letter-spacing: 0.08em !important;
 }
 #meta-display,
 .meta-info {
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", serif !important;
   font-size: 12px !important;
+  bottom: 8px !important;
+}
+@media (max-height: 240px) {
+  .container {
+    padding: 6px !important;
+  }
+  .card {
+    padding: 8px 10px 22px !important;
+  }
+  #sentence-display,
+  .text-content {
+    font-size: 15px !important;
+    line-height: 1.95 !important;
+    letter-spacing: 0.06em !important;
+  }
+  #meta-display,
+  .meta-info {
+    font-size: 11px !important;
+    bottom: 6px !important;
+  }
 }
 `;
 
