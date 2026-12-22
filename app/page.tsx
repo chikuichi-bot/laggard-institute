@@ -1,29 +1,17 @@
-import BusinessCalendar from "@/components/BusinessCalendar";
 import HomeHeroImage from "@/components/HomeHeroImage";
 import HomeLatestPhoto from "@/components/HomeLatestPhoto";
 import SiteShell from "@/components/SiteShell";
 import { collectPhotoCandidates } from "@/lib/home-latest";
 import { readCatalog } from "@/lib/items";
-import { readOpenDays } from "@/lib/open-days";
 import { isLolipopMinimal } from "@/lib/site-mode";
 
 export default async function HomePage() {
-  // 公開ミニマル: 質の木戸ヒーロー + 営業日カレンダー
+  // 公開ミニマル: 質の木戸ヒーロー。営業日の詳細は営業日ページへ。
   if (isLolipopMinimal) {
-    const data = await readOpenDays();
     return (
       <SiteShell tagline="">
-        <article className="content-card content-card--home content-card--home-with-dates">
+        <article className="content-card content-card--home">
           <HomeHeroImage />
-          <div className="home-open-days">
-            <BusinessCalendar
-              weeklyWeekdays={data.weeklyWeekdays}
-              extraDays={data.extraDays}
-              closedDays={data.closedDays}
-              hoursLabel={data.hoursLabel}
-              note={data.note}
-            />
-          </div>
         </article>
       </SiteShell>
     );
