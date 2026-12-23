@@ -1,0 +1,30 @@
+label	判定	理由
+com.lagado.bot	移す	秘書の LINE 連携。Mac mini を常時動かす母艦の役目
+com.lagado.tunnel	移す	秘書の外部公開トンネル。常時稼働が前提
+com.lagado.proactive.morning	移す	朝の秘書の通知
+com.lagado.proactive.evening	移す	夕方の秘書の通知
+com.lagado.cursor-state-vscdb-monthly	移す	Cursor の月次 iCloud 控え。Mac mini の Cursor が正本になるため
+com.awashima.ollama-serve	移す	ローカル AI。32GB の Mac mini で使う
+com.awashima.ai-morning-news	移す	朝の AI ニュース
+com.awashima.apple-notes-sync	移す	メモの同期。Mac mini でも Notes を使う前提
+com.awashima.cursor-approval-watch	移す	Cursor の承認待ちの監視。Cursor は Mac mini で動くため
+com.awashima.night-shift-refinery	移す	夜勤の自動整理
+com.awashima.serendipity	移す	偶然の発見の収集
+com.awashima.serendipity-morning-push	移す	偶然の発見を朝に通知
+com.awashima.yuru-questions	移す	ゆるメモの質問を通知
+jp.lagado.jules-nightly-bugcheck	移す	夜間のバグチェック（Mac mini の主役）
+jp.lagado.ops-dashboard	移す	ops 画面の更新。Mac mini から送る
+jp.lagado.secretary-board	移す	秘書ボードの更新
+com.lagado.cursor-neo-backup	止める	月次の iCloud 控え（cursor-state-vscdb-monthly）と重複するため止める
+com.lagado.cursor-state-vscdb-now	止める	Neo 側の監視。Mac mini では使わない
+jp.lagado.heian-close-apply	止める	12月12日に終了済みの仕事
+jp.lagado.heian-roll-next	止める	12月16日に終了済みの仕事
+jp.lagado.keep-awake-remote	止める	Mac mini は電源設定で常時起動にするため不要
+com.awaashima.ai-quota-orchestrator	移す	AI の利用枠・残量を Mac mini でも自動管理する
+com.awashima.mac-studio-watch	止める	Mac mini を導入したため不要
+com.awashima.mercari-mac-studio-watch	止める	Mac mini を導入したため不要
+com.awashima.nikoniko-book-watch	移す	本の在庫監視を Mac mini でも継続
+com.chikuichi.daraku.autosave	移す	daraku の自動保存を Mac mini で継続
+jp.lagado.mishiranu-land-resume	止める	一時的な再開処理のため止める（必要時に手動再開可）
+jp.lagado.mishiranu-readings-auto	止める	必要時に手動再開できるため止める
+jp.lagado.lagadobackup-weekly	移す	週次の iCloud 同期を Mac mini でも継続
