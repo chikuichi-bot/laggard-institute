@@ -31,9 +31,9 @@ NOTIFY_SH = Path.home() / ".config" / "heian-notify" / "notify.sh"
 
 MISHIRANU_LAND = ROOT / "mishiranu-app" / "docs" / "land-stock"
 OMIKUJI_ROOT = Path.home() / "Projects" / "omikuji-bunko-work"
-OMIKUJI_DB = OMIKUJI_ROOT / "server" / "data" / "ruby_cache.sqlite"
-OMIKUJI_BATCH_IN = OMIKUJI_ROOT / "docs" / "omikuji" / "argon_batches" / "1_Geminiに貼る"
-OMIKUJI_TOTAL_WORKS = 4292
+OMIKUJI_DB = OMIKUJI_ROOT / "server" / "data" / "ruby_cache_v2.sqlite"  # 作り直し版（2026-12-21）
+OMIKUJI_BATCH_IN = OMIKUJI_ROOT / "docs" / "omikuji" / "argon_batches_v2" / "1_Geminiに貼る"
+OMIKUJI_TOTAL_WORKS = 13328
 
 JST = timezone(timedelta(hours=9))
 
@@ -256,7 +256,7 @@ def collect_omikuji_explanations() -> dict:
         finally:
             con.close()
     done = min(ja, en)
-    total = 48028
+    total = 421939  # 作り直し版の断片数
     pct = (done / total * 100.0) if total else 0.0
     running = pgrep_running(r"explanations_claude_auto\.py")
     status = "done" if done >= total else ("running" if running else "stopped")
@@ -429,10 +429,10 @@ def collect_codex_quota() -> list[dict]:
         reverse=True,
     )
     rl = None
-    for path in session_files[:5]:
+    for path in session_files[:50]:
         try:
             with open(path, encoding="utf-8", errors="ignore") as f:
-                lines = f.readlines()[-80:]
+                lines = f.readlines()[-120:]
             for line in reversed(lines):
                 if "rate_limits" not in line:
                     continue
@@ -457,16 +457,34 @@ def collect_codex_quota() -> list[dict]:
         except Exception:
             return ""
 
+    now_ts = datetime.now(JST).timestamp()
+    sec_entry = rl.get("secondary")
+    weekly_exhausted = (
+        isinstance(sec_entry, dict)
+        and sec_entry.get("used_percent") is not None
+        and float(sec_entry["used_percent"]) >= 99.0
+    )
+
     out: list[dict] = []
     for key, label in (("primary", "Codex · 5時間枠"), ("secondary", "Codex · 週間枠")):
+        if key == "primary" and weekly_exhausted:
+            continue  # 週間枠が上限のあいだは使えるように見える5時間枠を出さない
         entry = rl.get(key)
         if not isinstance(entry, dict) or entry.get("used_percent") is None:
             continue
-        rem = max(0, min(100, int(round(100.0 - float(entry["used_percent"])))))
+        resets_at = entry.get("resets_at")
+        if resets_at and float(resets_at) <= now_ts:
+            rem = 100
+            rst = "リセット済"
+        else:
+            rem = max(0, min(100, int(round(100.0 - float(entry["used_percent"])))))
+            if key == "secondary" and weekly_exhausted:
+                rem = 0
+            rst = fmt_reset(resets_at)
         out.append({
             "label": label,
             "remaining": rem,
-            "reset": fmt_reset(entry.get("resets_at")),
+            "reset": rst,
         })
     return out
 
@@ -515,6 +533,16 @@ def annotate_stop_reasons(tasks: list[dict], quotas: list[dict]) -> None:
 
         if t["id"] == "omikuji-ruby":
             reason = "Neon・Codex の両ワーカーが未稼働"
+            # Codex の ChatGPT 上限（最新の作品のエラーに「try again at」がある場合）を優先表示
+            wroot = Path.home() / "Projects" / "omikuji-bunko-work" / "docs" / "omikuji" / "work_ruby_v2"
+            errs = sorted(wroot.glob("*/last_error.txt"), key=lambda q: q.stat().st_mtime, reverse=True)[:1]
+            if errs:
+                body = errs[0].read_text(encoding="utf-8", errors="ignore")
+                hits = re.findall(r"ERROR: You've hit your usage limit.*?try again at ([^.\n]+)", body)
+                if hits:
+                    reason = f"Codex（ChatGPT Plus）の利用上限で停止中。{hits[-1].strip()} 頃に再開見込み（その後は自動再開）"
+                    t["reason"] = reason
+                    continue
             if OMIKUJI_LOG.exists():
                 tail = OMIKUJI_LOG.read_text(encoding="utf-8", errors="ignore").splitlines()[-30:]
                 quota_line = next((ln for ln in reversed(tail) if "quota reached" in ln), None)
@@ -918,6 +946,440 @@ def annotate_etas(tasks: list[dict], quotas: list[dict], now: datetime) -> None:
         pass
 
 
+def collect_grok_tasks() -> list[dict]:
+    """Grok Build で進行中のタスク（自動検知 + ~/.lagado/grok-ops-tasks.json）を返す。"""
+    out: list[dict] = []
+
+    # 1. Cursor state.vscdb iCloud バックアップ（今日分または進行中の最新 MANIFEST.txt）
+    icloud_backup = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs/LagadoBackup"
+    if icloud_backup.exists():
+        manifests = sorted(
+            icloud_backup.glob("Cursor-state.vscdb-*/MANIFEST.txt"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        today_str = datetime.now(JST).strftime("%Y-%m-%d")
+        for mf in manifests[:1]:
+            try:
+                kv: dict[str, str] = {}
+                for line in mf.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if "=" in line and not line.startswith("state.vscdb.part."):
+                        k, v = line.split("=", 1)
+                        kv[k.strip()] = v.strip()
+                st_raw = kv.get("status", "")
+                if st_raw != "IN_PROGRESS" and today_str not in mf.parent.name:
+                    continue
+                total_b = int(kv.get("total_bytes", "0") or 0)
+                prog_b = int(kv.get("progress_bytes", "0") or 0)
+                chunk_b = int(kv.get("chunk_bytes", str(2 * 1024**3)) or 2 * 1024**3)
+                parts_done = int(kv.get("parts", "0") or 0)
+                parts_total = max(1, (total_b + chunk_b - 1) // chunk_b) if total_b else 1
+                pct = round(min(100.0, (prog_b / total_b * 100.0)) if total_b else 0.0, 1)
+                running = pgrep_running(r"chunk_backup\.py|cursor-state-backup/watchdog\.sh")
+                if st_raw == "COMPLETE":
+                    status = "done"
+                    note = f"完了 ({total_b / (1024**3):.1f}GiB · 全{parts_done}分割)"
+                elif running:
+                    status = "running"
+                    note = f"{prog_b / (1024**3):.1f} / {total_b / (1024**3):.1f} GiB · {parts_done}/{parts_total}分割"
+                else:
+                    status = "stopped"
+                    note = f"中断中 ({parts_done}/{parts_total}分割 · {pct}%)"
+                out.append({
+                    "id": "grok-cursor-icloud-backup",
+                    "title": f"Grok · Cursor state.vscdb iCloud バックアップ ({mf.parent.name.replace('Cursor-state.vscdb-', '')})",
+                    "worker": "Grok Build / Terminal (chunk_backup.py)",
+                    "done": parts_done,
+                    "total": parts_total,
+                    "unit": "分割",
+                    "percent": pct,
+                    "status": status,
+                    "note": note,
+                })
+            except Exception:
+                pass
+
+    # 2. 汎用 Grok 進捗ファイル (~/.lagado/grok-ops-tasks.json)
+    grok_file = Path.home() / ".lagado" / "grok-ops-tasks.json"
+    if grok_file.exists():
+        try:
+            items = json.loads(grok_file.read_text(encoding="utf-8"))
+            if isinstance(items, list):
+                for item in items:
+                    if isinstance(item, dict) and item.get("id") and item.get("title"):
+                        out.append({
+                            "id": str(item["id"]),
+                            "title": str(item["title"]),
+                            "worker": str(item.get("worker", "Grok Build")),
+                            "done": int(item.get("done", 0)),
+                            "total": int(item.get("total", 100)),
+                            "unit": str(item.get("unit", "%")),
+                            "percent": round(float(item.get("percent", 0.0)), 1),
+                            "status": str(item.get("status", "running")),
+                            "note": str(item.get("note", "")),
+                        })
+        except Exception:
+            pass
+
+    return out
+
+
+HEALTH_STATE_FILE = Path.home() / ".lagado" / "ops-health-state.json"
+
+SELF_HEAL_SERVICES = [
+    {"label": "com.lagado.bot", "name": "LINE / 秘書 bot", "kind": "daemon", "pattern": r"secretary|bot\.py|uvicorn.*8000"},
+    {"label": "com.lagado.tunnel", "name": "LINE トンネル (cloudflared)", "kind": "daemon", "pattern": r"cloudflared"},
+    {"label": "com.awashima.ollama-serve", "name": "Ollama (ローカルLLM)", "kind": "daemon", "pattern": r"ollama serve"},
+    {"label": "com.awaashima.ai-quota-orchestrator", "name": "AI利用枠監視 (自動再開)", "kind": "interval", "pattern": r""},
+]
+
+
+def _load_health_state() -> dict:
+    if HEALTH_STATE_FILE.exists():
+        try:
+            data = json.loads(HEALTH_STATE_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return {}
+
+
+def _save_health_state(state: dict) -> None:
+    HEALTH_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    HEALTH_STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _launchd_status(label: str) -> tuple[bool, int | None, int | None]:
+    """(loaded, pid, last_exit) を返す。"""
+    r = subprocess.run(["launchctl", "list", label], capture_output=True, text=True)
+    if r.returncode != 0:
+        return (False, None, None)
+    pid = None
+    last_exit = None
+    for ln in r.stdout.splitlines():
+        m_pid = re.search(r'"PID"\s*=\s*(\d+)', ln)
+        if m_pid:
+            pid = int(m_pid.group(1))
+        m_ex = re.search(r'"LastExitStatus"\s*=\s*(-?\d+)', ln)
+        if m_ex:
+            last_exit = int(m_ex.group(1))
+    return (True, pid, last_exit)
+
+
+def run_self_heal(now: datetime) -> dict:
+    """5分おきに常駐サービスを確認し、止まっていれば自動再起動を試みる。"""
+    state = _load_health_state()
+    last_ts = float(state.get("last_heal_ts", 0))
+    now_ts = now.timestamp()
+    due = (now_ts - last_ts) >= 300 or not state.get("last_heal_result")
+
+    if not due:
+        return state["last_heal_result"]
+
+    uid = os.getuid()
+    services_out: list[dict] = []
+    events: list[dict] = list(state.get("heal_events", []))[-10:]
+    restarted_names: list[str] = []
+    failed_names: list[str] = []
+
+    for svc in SELF_HEAL_SERVICES:
+        label = svc["label"]
+        name = svc["name"]
+        kind = svc["kind"]
+        plist = Path.home() / "Library" / "LaunchAgents" / f"{label}.plist"
+        loaded, pid, last_exit = _launchd_status(label)
+
+        healthy = False
+        if kind == "daemon":
+            healthy = loaded and (pid is not None or (svc["pattern"] and pgrep_running(svc["pattern"])))
+        else:
+            healthy = loaded and (last_exit in (None, 0))
+
+        action = "ok"
+        detail = f"稼働中 (PID {pid})" if pid else ("登録済・待機中" if healthy else "停止検知")
+
+        if not healthy and plist.exists():
+            if not loaded:
+                r = subprocess.run(["launchctl", "bootstrap", f"gui/{uid}", str(plist)], capture_output=True, text=True)
+            else:
+                r = subprocess.run(["launchctl", "kickstart", "-k", f"gui/{uid}/{label}"], capture_output=True, text=True)
+            time.sleep(1.0)
+            loaded2, pid2, last_exit2 = _launchd_status(label)
+            recovered = loaded2 and (pid2 is not None if kind == "daemon" else last_exit2 in (None, 0))
+            ts_str = now.strftime("%m/%d %H:%M")
+            if recovered:
+                action = "restarted"
+                healthy = True
+                detail = f"{ts_str} に自動復旧 (PID {pid2})" if pid2 else f"{ts_str} に自動復旧"
+                restarted_names.append(name)
+                events.append({"at": ts_str, "service": name, "result": "restarted", "note": "停止を検知して自動再起動"})
+            else:
+                action = "failed"
+                err = (r.stderr or r.stdout or "").strip()[:80]
+                detail = f"{ts_str} 復旧失敗 ({err or 'exit ' + str(r.returncode)})"
+                failed_names.append(name)
+                events.append({"at": ts_str, "service": name, "result": "failed", "note": detail})
+        elif not healthy and not plist.exists():
+            action = "missing"
+            detail = "plist 未配置"
+
+        services_out.append({
+            "label": label,
+            "name": name,
+            "ok": healthy,
+            "action": action,
+            "detail": detail,
+        })
+
+    if restarted_names:
+        send_iphone_notify(f"自己復旧: {', '.join(restarted_names)} を自動再起動しました")
+    if failed_names:
+        send_iphone_notify(f"要確認: {', '.join(failed_names)} の自動復旧に失敗しました")
+
+    result = {
+        "intervalMin": 5,
+        "checkedAt": now.strftime("%m/%d %H:%M"),
+        "allOk": all(s["ok"] for s in services_out),
+        "services": services_out,
+        "events": events[-5:],
+    }
+    state["last_heal_ts"] = now_ts
+    state["last_heal_result"] = result
+    state["heal_events"] = events[-10:]
+    _save_health_state(state)
+    return result
+
+
+def _disk_metric(path: Path, label: str, warn_pct: float = 85.0, crit_pct: float = 92.0) -> dict:
+    if not path.exists():
+        return {"id": f"disk-{label}", "name": label, "status": "warn", "value": "未接続", "detail": str(path)}
+    st = os.statvfs(str(path))
+    total = st.f_blocks * st.f_frsize
+    avail = st.f_bavail * st.f_frsize
+    used = total - avail
+    used_pct = (used / total * 100.0) if total else 0.0
+    avail_gb = avail / (1024**3)
+    total_gb = total / (1024**3)
+    if used_pct >= crit_pct or avail_gb < 15:
+        status = "error"
+    elif used_pct >= warn_pct or avail_gb < 30:
+        status = "warn"
+    else:
+        status = "ok"
+    return {
+        "id": f"disk-{label}",
+        "name": label,
+        "status": status,
+        "percent": round(used_pct, 1),
+        "value": f"空き {avail_gb:.0f}GB",
+        "detail": f"使用 {used_pct:.0f}% / 全 {total_gb:.0f}GB",
+    }
+
+
+def _schedule_metric(now: datetime) -> dict:
+    inbox = Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents/メモリ/インボックス/iPhone→Cursor.md"
+    if not inbox.exists():
+        return {"id": "schedule", "name": "予定・インボックス", "status": "ok", "value": "確認済", "detail": "インボックス未検出"}
+    try:
+        text = inbox.read_text(encoding="utf-8", errors="ignore")
+        todos = [ln.strip()[6:].strip() for ln in text.splitlines() if ln.strip().startswith("- [ ] ")]
+        today_key = now.strftime("%m/%d")
+        today_key2 = f"{now.month}/{now.day}"
+        today_hits = [ln.strip() for ln in text.splitlines() if (today_key in ln or today_key2 in ln) and not ln.startswith("#")]
+        if today_hits:
+            return {
+                "id": "schedule",
+                "name": "予定・インボックス",
+                "status": "ok",
+                "value": f"本日 {len(today_hits)} 件",
+                "detail": today_hits[0][:40] + (f" · 未処理 {len(todos)} 件" if todos else ""),
+            }
+        return {
+            "id": "schedule",
+            "name": "予定・インボックス",
+            "status": "ok",
+            "value": f"未処理 {len(todos)} 件" if todos else "予定なし",
+            "detail": todos[0][:40] if todos else "本日の予定・依頼なし",
+        }
+    except Exception:
+        return {"id": "schedule", "name": "予定・インボックス", "status": "ok", "value": "確認済", "detail": "読込スキップ"}
+
+
+def collect_system_health(now: datetime) -> dict:
+    """30分おきに CPU・ディスク・ネットワーク・予定を確認し、異常時だけ iPhone に通知する。"""
+    state = _load_health_state()
+    last_ts = float(state.get("last_health_ts", 0))
+    now_ts = now.timestamp()
+    due = (now_ts - last_ts) >= 1800 or not state.get("last_health_result")
+
+    if not due:
+        return state["last_health_result"]
+
+    checks: list[dict] = []
+
+    # 1. CPU 負荷
+    try:
+        load1, load5, _ = os.getloadavg()
+        cores = os.cpu_count() or 8
+        ratio = load5 / cores
+        cpu_pct = min(100.0, round(ratio * 100.0, 1))
+        cpu_st = "error" if ratio >= 1.5 else ("warn" if ratio >= 1.0 else "ok")
+        checks.append({
+            "id": "cpu",
+            "name": "CPU",
+            "status": cpu_st,
+            "percent": cpu_pct,
+            "value": f"{cpu_pct:.0f}%",
+            "detail": f"{load5:.2f} / {cores}core",
+        })
+    except Exception as e:
+        checks.append({"id": "cpu", "name": "CPU", "status": "warn", "percent": 0, "value": "-", "detail": str(e)[:40]})
+
+    # 2. ディスク（内蔵 SSD & 外付け Lagado SSD）
+    checks.append(_disk_metric(Path("/"), "内蔵 SSD"))
+    checks.append(_disk_metric(Path("/Volumes/Lagado SSD"), "Lagado SSD", warn_pct=88.0, crit_pct=94.0))
+
+    # 3. ネットワーク疎通
+    net_ok = False
+    net_ms = 0
+    net_detail = ""
+    try:
+        import socket
+        t0 = time.monotonic()
+        with socket.create_connection(("lagado.jp", 443), timeout=5.0):
+            net_ms = int((time.monotonic() - t0) * 1000)
+            net_ok = True
+            net_detail = f"lagado.jp {net_ms}ms"
+    except Exception as e:
+        net_detail = f"接続失敗: {str(e)[:40]}"
+    checks.append({
+        "id": "network",
+        "name": "通信",
+        "status": "ok" if net_ok else "error",
+        "percent": 100.0 if net_ok else 0.0,
+        "ms": net_ms,
+        "value": f"{net_ms}ms" if net_ok else "切断",
+        "detail": net_detail,
+    })
+
+    # 4. 予定・インボックス
+    checks.append(_schedule_metric(now))
+
+    alerts = [f"{c['name']}: {c['value']}（{c['detail']}）" for c in checks if c["status"] == "error"]
+    prev_alerts: list[str] = state.get("prev_health_alerts", [])
+
+    # 異常があるときだけ通知（同じ内容の連投は防ぐ）、回復時は1回だけ通知
+    if alerts and alerts != prev_alerts:
+        send_iphone_notify("定期監視 異常検知: " + " / ".join(alerts))
+    elif not alerts and prev_alerts:
+        send_iphone_notify("定期監視 回復: Mac mini の状態は正常に戻りました")
+
+    overall = "error" if alerts else ("warn" if any(c["status"] == "warn" for c in checks) else "ok")
+    result = {
+        "intervalMin": 30,
+        "checkedAt": now.strftime("%m/%d %H:%M"),
+        "status": overall,
+        "alerts": alerts,
+        "checks": checks,
+    }
+    state["last_health_ts"] = now_ts
+    state["last_health_result"] = result
+    state["prev_health_alerts"] = alerts
+    _save_health_state(state)
+    return result
+
+
+DISK_HISTORY_FILE = Path.home() / ".lagado" / "disk-history.json"
+DISK_LOW_THRESHOLD_GB = 30.0
+DISK_KEEP_DAYS = 90
+
+
+def _free_gb(path: Path) -> tuple[float, float] | None:
+    """(空きGB, 容量GB) を返す。マウントされていなければ None。"""
+    if not path.exists():
+        return None
+    st = os.statvfs(str(path))
+    total = st.f_blocks * st.f_frsize / (1024**3)
+    avail = st.f_bavail * st.f_frsize / (1024**3)
+    return (round(avail, 1), round(total, 1))
+
+
+def record_disk_history(now: datetime) -> dict:
+    """30分おきに空き容量を記録し、直近7日の傾向から「あと何日で低下ラインに届くか」を出す。"""
+    data: dict = {}
+    if DISK_HISTORY_FILE.exists():
+        try:
+            data = json.loads(DISK_HISTORY_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    series: list[dict] = list(data.get("series", []))
+
+    now_ts = now.timestamp()
+    last_ts = float(series[-1]["ts"]) if series else 0.0
+    if now_ts - last_ts >= 1800 or not series:
+        internal = _free_gb(Path("/"))
+        lagado = _free_gb(Path("/Volumes/Lagado SSD"))
+        if internal:
+            series.append({
+                "ts": round(now_ts, 0),
+                "label": now.strftime("%m/%d %H:%M"),
+                "internalFreeGB": internal[0],
+                "internalTotalGB": internal[1],
+                "lagadoFreeGB": lagado[0] if lagado else None,
+            })
+
+    # 90日より古い点は捨てる
+    cutoff = now_ts - DISK_KEEP_DAYS * 86400
+    series = [p for p in series if p["ts"] >= cutoff]
+    DISK_HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    DISK_HISTORY_FILE.write_text(json.dumps({"series": series}, ensure_ascii=False), encoding="utf-8")
+
+    # 直近7日で傾き（最小二乗）を計算。consumeGBPerDay が正 = 1日あたり減っている
+    recent = [p for p in series if p["ts"] >= now_ts - 7 * 86400]
+    consume_per_day = None
+    days_to_low = None
+    span_days = 0.0
+    if len(recent) >= 2:
+        span_days = (recent[-1]["ts"] - recent[0]["ts"]) / 86400.0
+        if span_days >= 0.5:
+            xs = [(p["ts"] - recent[0]["ts"]) / 86400.0 for p in recent]
+            ys = [p["internalFreeGB"] for p in recent]
+            n = len(xs)
+            mx = sum(xs) / n
+            my = sum(ys) / n
+            den = sum((x - mx) ** 2 for x in xs)
+            if den > 0:
+                slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den
+                consume_per_day = round(-slope, 1)
+                cur = series[-1]["internalFreeGB"]
+                if consume_per_day > 0.05:
+                    days_to_low = round((cur - DISK_LOW_THRESHOLD_GB) / consume_per_day, 0)
+
+    # 1年後の予測（記録が3日分以上たまってから）
+    projection = None
+    if consume_per_day is not None and span_days >= 3 and series:
+        total = series[-1]["internalTotalGB"]
+        used_now = total - series[-1]["internalFreeGB"]
+        used_year = min(total, max(0.0, used_now + consume_per_day * 365))
+        projection = {
+            "totalGB": round(total, 1),
+            "usedNowGB": round(used_now, 1),
+            "usedYearGB": round(used_year, 1),
+            "freeYearGB": round(total - used_year, 1),
+            "full": used_year >= total,
+        }
+
+    return {
+        "lowThresholdGB": DISK_LOW_THRESHOLD_GB,
+        "spanDays": round(span_days, 1),
+        "consumeGBPerDay": consume_per_day,
+        "daysToLow": days_to_low,
+        "projection": projection,
+        "series": series[-(30 * 48):],  # 直近30日（30分おき）
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upload", action="store_true", help="Upload ops-dashboard/ to lagado.jp/ops/")
@@ -930,7 +1392,7 @@ def main() -> None:
         print(f"[request] error: {e}", flush=True)
 
     now = datetime.now(JST)
-    tasks = [
+    tasks = collect_grok_tasks() + [
         collect_omikuji_v2_build(),
         collect_omikuji_ruby(),
         collect_omikuji_explanations(),
@@ -942,6 +1404,9 @@ def main() -> None:
     overall_pct = sum(t["percent"] for t in tasks) / len(tasks) if tasks else 0.0
     quotas = collect_agy_quota() + collect_codex_quota()
     watchers = collect_watchers()
+    self_heal = run_self_heal(now)
+    health = collect_system_health(now)
+    disk_trend = record_disk_history(now)
     annotate_stop_reasons(tasks, quotas)
     annotate_etas(tasks, quotas, now)
 
@@ -953,6 +1418,9 @@ def main() -> None:
         },
         "tasks": tasks,
         "quotas": quotas,
+        "health": health,
+        "selfHeal": self_heal,
+        "diskTrend": disk_trend,
         "watchers": watchers,
         "foreground": [
             collect_git_repo("見知らぬ駅 / lagado.jp (laggard-institute)", ROOT),

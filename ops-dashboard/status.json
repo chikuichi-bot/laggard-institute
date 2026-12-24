@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-21T14:21:49.460735+09:00",
-  "updatedAtJst": "2026-12-21 14:21:49 JST",
+  "updatedAt": "2026-12-25T02:14:00.070367+09:00",
+  "updatedAtJst": "2026-12-25 02:14:00 JST",
   "overall": {
-    "percent": 42.2
+    "percent": 35.6
   },
   "tasks": [
     {
@@ -14,7 +14,7 @@
       "unit": "作品",
       "percent": 100.0,
       "status": "done",
-      "note": "完了 (3384MB)",
+      "note": "完了 (6159MB)",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -23,13 +23,13 @@
       "id": "omikuji-ruby",
       "title": "おみくじ文庫 · 作品別ルビ精査",
       "worker": "裏: Gemini Neon + Codex",
-      "done": 35156,
-      "total": 48028,
+      "done": 117013,
+      "total": 421939,
       "unit": "断片",
-      "percent": 73.2,
+      "percent": 27.7,
       "status": "stopped",
-      "note": "完了作品 574 / 4,292 作品 · Neon:停止 / Codex:停止",
-      "reason": "Gemini（Neon）の個人クォータ上限で停止中。週間枠の回復見込み 12/27 08:59 頃。Codex（ChatGPT Plus）は別枠で稼働継続",
+      "note": "完了作品 546 / 13,328 作品 · Neon:停止 / Codex:停止",
+      "reason": "Codex（ChatGPT Plus）の利用上限で停止中。Dec 27th, 2026 7:34 PM 頃に再開見込み（その後は自動再開）",
       "eta": "停止中（再開後に算出）",
       "rate": ""
     },
@@ -38,9 +38,9 @@
       "title": "おみくじ文庫 · AI解説文章",
       "worker": "裏: Codex / ChatGPT Plus (explanations_claude_auto.py --backend codex)",
       "done": 138,
-      "total": 48028,
+      "total": 421939,
       "unit": "断片",
-      "percent": 0.3,
+      "percent": 0.0,
       "status": "stopped",
       "note": "日 138 / 英 138 · 枠回復待ち",
       "reason": "ルビ検品（全作品）の完了後に、Codex（ChatGPT Plus）で自動開始。それまで待機中",
@@ -57,7 +57,7 @@
       "percent": 9.8,
       "status": "stopped",
       "note": "残り 8,115 駅 · 待機中",
-      "reason": "ワーカー未起動。最後の実行は 12/20 14:05 で終了（ログに停止理由の記録なし）。クォータ状態は未取得",
+      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
       "eta": "停止中（再開後に算出）",
       "rate": ""
     },
@@ -71,7 +71,7 @@
       "percent": 61.4,
       "status": "stopped",
       "note": "ワーカー停止中",
-      "reason": "ワーカー未起動。最後の実行は 12/20 14:05 で終了（ログに停止理由の記録なし）。クォータ状態は未取得",
+      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
       "eta": "停止中（再開後に算出）",
       "rate": ""
     },
@@ -85,7 +85,7 @@
       "percent": 32.5,
       "status": "stopped",
       "note": "未完パックあり・停止中",
-      "reason": "ワーカー未起動。最後の実行は 12/20 14:05 で終了（ログに停止理由の記録なし）。クォータ状態は未取得",
+      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
       "eta": "停止中（再開後に算出）",
       "rate": ""
     },
@@ -104,18 +104,107 @@
       "rate": ""
     }
   ],
-  "quotas": [
-    {
-      "label": "Gemini · 週間枠",
-      "remaining": 0,
-      "reset": "2026-12-26T23:59:29Z"
-    },
-    {
-      "label": "Claude/GPT · 週間枠",
-      "remaining": 0,
-      "reset": "2026-12-27T04:42:56Z"
-    }
-  ],
+  "quotas": [],
+  "health": {
+    "intervalMin": 30,
+    "checkedAt": "12/25 02:05",
+    "status": "ok",
+    "alerts": [],
+    "checks": [
+      {
+        "id": "cpu",
+        "name": "CPU",
+        "status": "ok",
+        "percent": 25.4,
+        "value": "25%",
+        "detail": "3.05 / 12core"
+      },
+      {
+        "id": "disk-内蔵 SSD",
+        "name": "内蔵 SSD",
+        "status": "ok",
+        "percent": 60.1,
+        "value": "空き 370GB",
+        "detail": "使用 60% / 全 926GB"
+      },
+      {
+        "id": "disk-Lagado SSD",
+        "name": "Lagado SSD",
+        "status": "ok",
+        "percent": 26.9,
+        "value": "空き 681GB",
+        "detail": "使用 27% / 全 931GB"
+      },
+      {
+        "id": "network",
+        "name": "通信",
+        "status": "ok",
+        "percent": 100.0,
+        "ms": 12,
+        "value": "12ms",
+        "detail": "lagado.jp 12ms"
+      },
+      {
+        "id": "schedule",
+        "name": "予定・インボックス",
+        "status": "ok",
+        "value": "予定なし",
+        "detail": "本日の予定・依頼なし"
+      }
+    ]
+  },
+  "selfHeal": {
+    "intervalMin": 5,
+    "checkedAt": "12/25 02:09",
+    "allOk": true,
+    "services": [
+      {
+        "label": "com.lagado.bot",
+        "name": "LINE / 秘書 bot",
+        "ok": true,
+        "action": "ok",
+        "detail": "稼働中 (PID 42082)"
+      },
+      {
+        "label": "com.lagado.tunnel",
+        "name": "LINE トンネル (cloudflared)",
+        "ok": true,
+        "action": "ok",
+        "detail": "稼働中 (PID 40706)"
+      },
+      {
+        "label": "com.awashima.ollama-serve",
+        "name": "Ollama (ローカルLLM)",
+        "ok": true,
+        "action": "ok",
+        "detail": "稼働中 (PID 63029)"
+      },
+      {
+        "label": "com.awaashima.ai-quota-orchestrator",
+        "name": "AI利用枠監視 (自動再開)",
+        "ok": true,
+        "action": "ok",
+        "detail": "登録済・待機中"
+      }
+    ],
+    "events": []
+  },
+  "diskTrend": {
+    "lowThresholdGB": 30.0,
+    "spanDays": 0.0,
+    "consumeGBPerDay": null,
+    "daysToLow": null,
+    "projection": null,
+    "series": [
+      {
+        "ts": 1798131593.0,
+        "label": "12/25 01:59",
+        "internalFreeGB": 369.8,
+        "internalTotalGB": 926.3,
+        "lagadoFreeGB": 684.0
+      }
+    ]
+  },
   "watchers": [
     {
       "name": "Codex CLI（ChatGPT Plus）",
@@ -125,14 +214,14 @@
     },
     {
       "name": "見知らぬ駅 · 音読み辞書",
-      "active": true,
-      "state": "再開監視中（launchd）",
+      "active": false,
+      "state": "監視なし",
       "detail": "jp.lagado.mishiranu-readings-auto"
     },
     {
       "name": "見知らぬ駅 · Wave2 土地文",
-      "active": true,
-      "state": "再開監視中（launchd）",
+      "active": false,
+      "state": "監視なし",
       "detail": "jp.lagado.mishiranu-land-resume"
     },
     {
@@ -152,14 +241,14 @@
     {
       "name": "見知らぬ駅 / lagado.jp (laggard-institute)",
       "branch": "cursor/mishiranu-native-ios-64a3",
-      "dirtyCount": 162,
-      "lastCommit": "7907eba3 見知らぬ駅: Wave2土地文・歩いた軌跡・隣駅の現在地誤確定を直す。 (4 weeks ago)"
+      "dirtyCount": 6,
+      "lastCommit": "db5c79e1 WIP backup 2026-12-21: in-progress changes (187 files) (4 days ago)"
     },
     {
       "name": "おみくじ文庫 (omikuji-bunko-work)",
-      "branch": "main",
-      "dirtyCount": 41,
-      "lastCommit": "bc0ae1d fix(search): treat kanji variants (沢⇄澤 etc.) equally in author/title/body search (4 hours ago)"
+      "branch": "wip/backup-2026-12-24",
+      "dirtyCount": 2,
+      "lastCommit": "81f420a chore(android): bump versionCode to 56 and versionName to 2.1 (4 hours ago)"
     }
   ]
 }
