@@ -1187,9 +1187,10 @@ def _disk_metric(path: Path, label: str, warn_pct: float = 85.0, crit_pct: float
         status = "warn"
     else:
         status = "ok"
-    value = f"空き {avail_gb:.0f}GB"
     if finder_gb is not None:
-        value += f"（Finder {finder_gb:.0f}GB）"
+        value = f"空き {finder_gb:.0f}GB（すぐ使える {avail_gb:.0f}GB）"
+    else:
+        value = f"空き {avail_gb:.0f}GB"
     return {
         "id": f"disk-{label}",
         "name": label,
