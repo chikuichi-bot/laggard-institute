@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25T09:26:55.903839+09:00",
-  "updatedAtJst": "2026-12-25 09:26:55 JST",
+  "updatedAt": "2026-12-25T11:34:18.103993+09:00",
+  "updatedAtJst": "2026-12-25 11:34:18 JST",
   "overall": {
-    "percent": 35.9
+    "percent": 36.0
   },
   "tasks": [
     {
@@ -23,14 +23,14 @@
       "id": "omikuji-ruby",
       "title": "おみくじ文庫 · 作品別ルビ精査",
       "worker": "裏: Gemini Neon + Codex",
-      "done": 123946,
+      "done": 128631,
       "total": 421939,
       "unit": "断片",
-      "percent": 29.4,
-      "status": "running",
-      "note": "完了作品 562 / 13,328 作品 · Neon:稼働 / Codex:停止",
-      "reason": "",
-      "eta": "計測中（進捗待ち）",
+      "percent": 30.5,
+      "status": "stopped",
+      "note": "完了作品 574 / 13,328 作品 · Neon:停止 / Codex:停止",
+      "reason": "Codex（ChatGPT Plus）の利用上限で停止中。Dec 27th, 2026 7:34 PM 頃に再開見込み（その後は自動再開）",
+      "eta": "停止中（再開後に算出）",
       "rate": ""
     },
     {
@@ -57,7 +57,7 @@
       "percent": 9.8,
       "status": "stopped",
       "note": "残り 8,115 駅 · 待機中",
-      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
+      "reason": "Gemini 5時間枠の上限に到達（残り0%・リセット 2026-12-25T03:39:04Z）。リセット後に再開が必要",
       "eta": "停止中（再開後に算出）",
       "rate": ""
     },
@@ -71,7 +71,7 @@
       "percent": 61.4,
       "status": "stopped",
       "note": "ワーカー停止中",
-      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
+      "reason": "Gemini 5時間枠の上限に到達（残り0%・リセット 2026-12-25T03:39:04Z）。リセット後に再開が必要",
       "eta": "停止中（再開後に算出）",
       "rate": ""
     },
@@ -85,7 +85,7 @@
       "percent": 32.5,
       "status": "stopped",
       "note": "未完パックあり・停止中",
-      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
+      "reason": "Gemini 5時間枠の上限に到達（残り0%・リセット 2026-12-25T03:39:04Z）。リセット後に再開が必要",
       "eta": "停止中（再開後に算出）",
       "rate": ""
     },
@@ -104,10 +104,26 @@
       "rate": ""
     }
   ],
-  "quotas": [],
+  "quotas": [
+    {
+      "label": "Gemini · 週間枠",
+      "remaining": 75,
+      "reset": "2026-12-26T23:59:29Z"
+    },
+    {
+      "label": "Gemini · 5時間枠",
+      "remaining": 0,
+      "reset": "2026-12-25T03:39:04Z"
+    },
+    {
+      "label": "Claude/GPT · 週間枠",
+      "remaining": 0,
+      "reset": "2026-12-27T04:42:56Z"
+    }
+  ],
   "health": {
     "intervalMin": 30,
-    "checkedAt": "12/25 09:26",
+    "checkedAt": "12/25 11:30",
     "status": "ok",
     "alerts": [],
     "checks": [
@@ -115,16 +131,16 @@
         "id": "cpu",
         "name": "CPU",
         "status": "ok",
-        "percent": 33.6,
-        "value": "34%",
-        "detail": "4.03 / 12core"
+        "percent": 18.5,
+        "value": "18%",
+        "detail": "2.22 / 12core"
       },
       {
         "id": "disk-内蔵 SSD",
         "name": "内蔵 SSD",
         "status": "ok",
-        "percent": 62.6,
-        "value": "空き 608GB（すぐ使える 372GB）",
+        "percent": 62.8,
+        "value": "空き 606GB（すぐ使える 370GB）",
         "detail": "使用 63% / 全 995GB"
       },
       {
@@ -132,7 +148,7 @@
         "name": "Lagado SSD",
         "status": "ok",
         "percent": 26.9,
-        "value": "空き 732GB（すぐ使える 731GB）",
+        "value": "空き 0GB（すぐ使える 731GB）",
         "detail": "使用 27% / 全 1000GB"
       },
       {
@@ -140,9 +156,9 @@
         "name": "通信",
         "status": "ok",
         "percent": 100.0,
-        "ms": 10,
-        "value": "10ms",
-        "detail": "lagado.jp 10ms"
+        "ms": 11,
+        "value": "11ms",
+        "detail": "lagado.jp 11ms"
       },
       {
         "id": "schedule",
@@ -155,7 +171,7 @@
   },
   "selfHeal": {
     "intervalMin": 5,
-    "checkedAt": "12/25 09:24",
+    "checkedAt": "12/25 11:34",
     "allOk": true,
     "services": [
       {
@@ -191,7 +207,7 @@
   },
   "diskTrend": {
     "lowThresholdGB": 30.0,
-    "spanDays": 0.3,
+    "spanDays": 0.4,
     "consumeGBPerDay": null,
     "daysToLow": null,
     "projection": null,
@@ -315,6 +331,42 @@
         "internalTotalGB": 994.6,
         "lagadoFreeGB": 731.3,
         "unitGB": true
+      },
+      {
+        "ts": 1798158809.0,
+        "label": "12/25 09:33",
+        "internalFreeGB": 372.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 607.5,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798160624.0,
+        "label": "12/25 10:03",
+        "internalFreeGB": 371.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 607.4,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798162446.0,
+        "label": "12/25 10:34",
+        "internalFreeGB": 371.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 607.2,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798164314.0,
+        "label": "12/25 11:05",
+        "internalFreeGB": 370.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 606.7,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
       }
     ]
   },
@@ -354,14 +406,14 @@
     {
       "name": "見知らぬ駅 / lagado.jp (laggard-institute)",
       "branch": "cursor/mishiranu-native-ios-64a3",
-      "dirtyCount": 3,
-      "lastCommit": "25fcee35 ops: 空き容量を10進GBで表示し、Finder表示の空き（自動で空く領域）も併記 (2 minutes ago)"
+      "dirtyCount": 2,
+      "lastCommit": "3dda8e16 ops: 空き容量の見出しをFinder表示（608GB）に変更、すぐ使える量は併記 (2 hours ago)"
     },
     {
       "name": "おみくじ文庫 (omikuji-bunko-work)",
       "branch": "wip/backup-2026-12-24",
-      "dirtyCount": 23,
-      "lastCommit": "81f420a chore(android): bump versionCode to 56 and versionName to 2.1 (12 hours ago)"
+      "dirtyCount": 35,
+      "lastCommit": "81f420a chore(android): bump versionCode to 56 and versionName to 2.1 (14 hours ago)"
     }
   ]
 }
