@@ -1151,6 +1151,25 @@ def run_self_heal(now: datetime) -> dict:
     return result
 
 
+GB = 1000**3  # Finder と同じ 10進 GB で表示する
+
+
+def _finder_free_gb(path: Path) -> float | None:
+    """Finder / ストレージ設定の「空き」（パージ可能領域を含む）を 10進GB で返す。失敗時 None。"""
+    jxa = (
+        'ObjC.import("Foundation");'
+        'var r = $.NSURL.fileURLWithPath(' + repr(str(path)).replace("'", '"') + ')'
+        '.resourceValuesForKeysError(["NSURLVolumeAvailableCapacityForImportantUsageKey"], null);'
+        'ObjC.unwrap(r.objectForKey("NSURLVolumeAvailableCapacityForImportantUsageKey"))'
+    )
+    try:
+        out = subprocess.run(["osascript", "-l", "JavaScript", "-e", jxa],
+                             capture_output=True, text=True, timeout=15).stdout.strip()
+        return round(float(out) / GB, 1) if out else None
+    except Exception:
+        return None
+
+
 def _disk_metric(path: Path, label: str, warn_pct: float = 85.0, crit_pct: float = 92.0) -> dict:
     if not path.exists():
         return {"id": f"disk-{label}", "name": label, "status": "warn", "value": "未接続", "detail": str(path)}
@@ -1159,20 +1178,24 @@ def _disk_metric(path: Path, label: str, warn_pct: float = 85.0, crit_pct: float
     avail = st.f_bavail * st.f_frsize
     used = total - avail
     used_pct = (used / total * 100.0) if total else 0.0
-    avail_gb = avail / (1024**3)
-    total_gb = total / (1024**3)
+    avail_gb = avail / GB          # 今すぐ書き込める空き（確実な空き）
+    total_gb = total / GB
+    finder_gb = _finder_free_gb(path)  # Finder 表示の空き（パージ可能領域を含む）
     if used_pct >= crit_pct or avail_gb < 15:
         status = "error"
     elif used_pct >= warn_pct or avail_gb < 30:
         status = "warn"
     else:
         status = "ok"
+    value = f"空き {avail_gb:.0f}GB"
+    if finder_gb is not None:
+        value += f"（Finder {finder_gb:.0f}GB）"
     return {
         "id": f"disk-{label}",
         "name": label,
         "status": status,
         "percent": round(used_pct, 1),
-        "value": f"空き {avail_gb:.0f}GB",
+        "value": value,
         "detail": f"使用 {used_pct:.0f}% / 全 {total_gb:.0f}GB",
     }
 
@@ -1295,14 +1318,14 @@ DISK_LOW_THRESHOLD_GB = 30.0
 DISK_KEEP_DAYS = 90
 
 
-def _free_gb(path: Path) -> tuple[float, float] | None:
-    """(空きGB, 容量GB) を返す。マウントされていなければ None。"""
+def _free_gb(path: Path) -> tuple[float, float, float | None] | None:
+    """(空きGB, 容量GB, Finder表示の空きGB) を 10進GB で返す。マウントされていなければ None。"""
     if not path.exists():
         return None
     st = os.statvfs(str(path))
-    total = st.f_blocks * st.f_frsize / (1024**3)
-    avail = st.f_bavail * st.f_frsize / (1024**3)
-    return (round(avail, 1), round(total, 1))
+    total = st.f_blocks * st.f_frsize / GB
+    avail = st.f_bavail * st.f_frsize / GB
+    return (round(avail, 1), round(total, 1), _finder_free_gb(path))
 
 
 def record_disk_history(now: datetime) -> dict:
@@ -1315,6 +1338,14 @@ def record_disk_history(now: datetime) -> dict:
             data = {}
     series: list[dict] = list(data.get("series", []))
 
+    # 旧データは GiB（2進）で記録されていた。10進GB に1回だけ換算して単位を揃える
+    for p in series:
+        if not p.get("unitGB"):
+            for key in ("internalFreeGB", "internalTotalGB", "lagadoFreeGB"):
+                if p.get(key) is not None:
+                    p[key] = round(p[key] * 1024**3 / GB, 1)
+            p["unitGB"] = True
+
     now_ts = now.timestamp()
     last_ts = float(series[-1]["ts"]) if series else 0.0
     if now_ts - last_ts >= 1800 or not series:
@@ -1326,7 +1357,9 @@ def record_disk_history(now: datetime) -> dict:
                 "label": now.strftime("%m/%d %H:%M"),
                 "internalFreeGB": internal[0],
                 "internalTotalGB": internal[1],
+                "internalFinderFreeGB": internal[2],
                 "lagadoFreeGB": lagado[0] if lagado else None,
+                "unitGB": True,
             })
 
     # 90日より古い点は捨てる

@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25T02:14:00.070367+09:00",
-  "updatedAtJst": "2026-12-25 02:14:00 JST",
+  "updatedAt": "2026-12-25T09:24:52.110210+09:00",
+  "updatedAtJst": "2026-12-25 09:24:52 JST",
   "overall": {
-    "percent": 35.6
+    "percent": 35.8
   },
   "tasks": [
     {
@@ -23,14 +23,14 @@
       "id": "omikuji-ruby",
       "title": "おみくじ文庫 · 作品別ルビ精査",
       "worker": "裏: Gemini Neon + Codex",
-      "done": 117013,
+      "done": 123541,
       "total": 421939,
       "unit": "断片",
-      "percent": 27.7,
-      "status": "stopped",
-      "note": "完了作品 546 / 13,328 作品 · Neon:停止 / Codex:停止",
-      "reason": "Codex（ChatGPT Plus）の利用上限で停止中。Dec 27th, 2026 7:34 PM 頃に再開見込み（その後は自動再開）",
-      "eta": "停止中（再開後に算出）",
+      "percent": 29.3,
+      "status": "running",
+      "note": "完了作品 561 / 13,328 作品 · Neon:稼働 / Codex:停止",
+      "reason": "",
+      "eta": "計測中（進捗待ち）",
       "rate": ""
     },
     {
@@ -107,7 +107,7 @@
   "quotas": [],
   "health": {
     "intervalMin": 30,
-    "checkedAt": "12/25 02:05",
+    "checkedAt": "12/25 09:24",
     "status": "ok",
     "alerts": [],
     "checks": [
@@ -115,34 +115,34 @@
         "id": "cpu",
         "name": "CPU",
         "status": "ok",
-        "percent": 25.4,
-        "value": "25%",
-        "detail": "3.05 / 12core"
+        "percent": 31.3,
+        "value": "31%",
+        "detail": "3.76 / 12core"
       },
       {
         "id": "disk-内蔵 SSD",
         "name": "内蔵 SSD",
         "status": "ok",
-        "percent": 60.1,
-        "value": "空き 370GB",
-        "detail": "使用 60% / 全 926GB"
+        "percent": 62.6,
+        "value": "空き 372GB（Finder 608GB）",
+        "detail": "使用 63% / 全 995GB"
       },
       {
         "id": "disk-Lagado SSD",
         "name": "Lagado SSD",
         "status": "ok",
         "percent": 26.9,
-        "value": "空き 681GB",
-        "detail": "使用 27% / 全 931GB"
+        "value": "空き 731GB（Finder 732GB）",
+        "detail": "使用 27% / 全 1000GB"
       },
       {
         "id": "network",
         "name": "通信",
         "status": "ok",
         "percent": 100.0,
-        "ms": 12,
-        "value": "12ms",
-        "detail": "lagado.jp 12ms"
+        "ms": 10,
+        "value": "10ms",
+        "detail": "lagado.jp 10ms"
       },
       {
         "id": "schedule",
@@ -155,7 +155,7 @@
   },
   "selfHeal": {
     "intervalMin": 5,
-    "checkedAt": "12/25 02:09",
+    "checkedAt": "12/25 09:24",
     "allOk": true,
     "services": [
       {
@@ -191,7 +191,7 @@
   },
   "diskTrend": {
     "lowThresholdGB": 30.0,
-    "spanDays": 0.0,
+    "spanDays": 0.3,
     "consumeGBPerDay": null,
     "daysToLow": null,
     "projection": null,
@@ -199,9 +199,122 @@
       {
         "ts": 1798131593.0,
         "label": "12/25 01:59",
-        "internalFreeGB": 369.8,
-        "internalTotalGB": 926.3,
-        "lagadoFreeGB": 684.0
+        "internalFreeGB": 397.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 734.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798133408.0,
+        "label": "12/25 02:30",
+        "internalFreeGB": 396.4,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798135223.0,
+        "label": "12/25 03:00",
+        "internalFreeGB": 395.5,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798137036.0,
+        "label": "12/25 03:30",
+        "internalFreeGB": 395.0,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798138850.0,
+        "label": "12/25 04:00",
+        "internalFreeGB": 394.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798140664.0,
+        "label": "12/25 04:31",
+        "internalFreeGB": 393.3,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798142478.0,
+        "label": "12/25 05:01",
+        "internalFreeGB": 388.6,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798144293.0,
+        "label": "12/25 05:31",
+        "internalFreeGB": 383.5,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798146107.0,
+        "label": "12/25 06:01",
+        "internalFreeGB": 378.2,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798147921.0,
+        "label": "12/25 06:32",
+        "internalFreeGB": 377.5,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798149736.0,
+        "label": "12/25 07:02",
+        "internalFreeGB": 376.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798151550.0,
+        "label": "12/25 07:32",
+        "internalFreeGB": 375.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798153365.0,
+        "label": "12/25 08:02",
+        "internalFreeGB": 374.4,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798155180.0,
+        "label": "12/25 08:32",
+        "internalFreeGB": 374.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798156994.0,
+        "label": "12/25 09:03",
+        "internalFreeGB": 372.8,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
       }
     ]
   },
@@ -241,14 +354,14 @@
     {
       "name": "見知らぬ駅 / lagado.jp (laggard-institute)",
       "branch": "cursor/mishiranu-native-ios-64a3",
-      "dirtyCount": 6,
-      "lastCommit": "db5c79e1 WIP backup 2026-12-21: in-progress changes (187 files) (4 days ago)"
+      "dirtyCount": 3,
+      "lastCommit": "532920a7 ops: add health monitor, self-heal, and disk trend/projection to Lagado Ops (7 hours ago)"
     },
     {
       "name": "おみくじ文庫 (omikuji-bunko-work)",
       "branch": "wip/backup-2026-12-24",
-      "dirtyCount": 2,
-      "lastCommit": "81f420a chore(android): bump versionCode to 56 and versionName to 2.1 (4 hours ago)"
+      "dirtyCount": 22,
+      "lastCommit": "81f420a chore(android): bump versionCode to 56 and versionName to 2.1 (12 hours ago)"
     }
   ]
 }

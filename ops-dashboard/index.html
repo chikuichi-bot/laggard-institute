@@ -887,7 +887,11 @@
       meta.textContent = `${last.label} 時点`;
 
       const pills = [];
-      pills.push(`<span class="disk-trend-pill">いまの空き ${last.internalFreeGB.toFixed(0)}GB</span>`);
+      pills.push(`<span class="disk-trend-pill">いまの空き ${last.internalFreeGB.toFixed(0)}GB（すぐ使える）</span>`);
+      if (last.internalFinderFreeGB !== null && last.internalFinderFreeGB !== undefined) {
+        const auto = Math.max(0, last.internalFinderFreeGB - last.internalFreeGB);
+        pills.push(`<span class="disk-trend-pill">Finder表示 ${last.internalFinderFreeGB.toFixed(0)}GB（自動で空く領域 約${auto.toFixed(0)}GB）</span>`);
+      }
       if (trend.consumeGBPerDay !== null && trend.consumeGBPerDay !== undefined) {
         const c = trend.consumeGBPerDay;
         const txt = c > 0.05 ? `1日あたり −${c.toFixed(1)}GB` : (c < -0.05 ? `1日あたり +${(-c).toFixed(1)}GB` : "ほぼ変化なし");
