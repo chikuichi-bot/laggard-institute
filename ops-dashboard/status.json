@@ -1,0 +1,1217 @@
+{
+  "updatedAt": "2026-12-26T23:03:26.816405+09:00",
+  "updatedAtJst": "2026-12-26 23:03:26 JST",
+  "overall": {
+    "percent": 71.1
+  },
+  "morningBriefing": {
+    "date": "2026-12-26",
+    "title": "秘書 · 朝の連絡 12月26日（土）",
+    "items": [
+      {
+        "id": "checkin",
+        "label": "チェックイン",
+        "text": "トンボ · 今日のチェックイン 2組：山根（1泊）／澤さん（7人・2泊）"
+      },
+      {
+        "id": "dm",
+        "label": "平安蚤の市",
+        "text": "平安蚤の市 · DM制作期限は1月4日（月）（開催1月19日（火）の15日前）。あと9日"
+      },
+      {
+        "id": "ssd",
+        "label": "内蔵HD",
+        "text": "内蔵HD · 夜中の掃除で使用量が約586MB減りました。いまの空きは約349GB"
+      },
+      {
+        "id": "bugcheck",
+        "label": "バグチェック",
+        "text": "バグチェック · laggard-instituteを確認。1件をJulesへ送り、送信は成功。結果の本文は朝の時点では未取得です"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "grok-ssd-refresh",
+      "title": "Grok · 内蔵SSDの安全リフレッシュ",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "すぐ使える空き 348GB から 356GB へ",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-gemma3-pull",
+      "title": "Grok · gemma3:27b を Lagado SSD へ",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "残り2.5GBを削除し、gemma3:27b（17GB）を Lagado SSD に入れた。短い返答を確認済み",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-archives-offload",
+      "title": "Grok · そらから アーカイブを Lagado SSD へ移動",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "1365・1366・1367 を Lagado SSD へ移し、中身の一致を確認。内蔵はリンク。夜の処理もアーカイブを外付けへ移す。",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-archive-1364",
+      "title": "Grok · そらから 1364 アーカイブを Lagado SSD へ移動",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "1364 を Lagado SSD へ移し、チェックサム一致を確認。夜の自動実行は外付けへ書ける経路に変更。",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-183-submit",
+      "title": "Grok · そらから 1.8.3 審査提出",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "1.8.3 / 1367 を Upload。Connect で紐づけて審査提出。",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-descent-match",
+      "title": "Grok · そらから · 低空の下降を戻す",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "iPhone に入れ直した。100m付近の下降は毎秒約21m。前回の毎秒約6mから戻した。",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-itunes-import",
+      "title": "Grok · ラガード音楽をミュージックへ",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "ラガード音楽 212曲をミュージックへ読み込み。buffaloの元ファイルは残置",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-omikuji-ruby-overlay",
+      "title": "Grok · おみくじ文庫 · ルビ差分のサクラ配信",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "作品別ルビ差分をサクラへ載せ、以降は作品完了ごとに自動配信",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "codex-sorakara-flap-audit",
+      "title": "Codex · そらから · 羽ばたき滑らかさ自動検査（野鳥9種×6シナリオ）",
+      "worker": "Codex",
+      "done": 0,
+      "total": 100,
+      "unit": "%",
+      "percent": 0.0,
+      "status": "stopped",
+      "note": "設計済（DESIGN-flap-smoothness-backyard.md）· おみくじ文庫ルビ完了後に着手",
+      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "omikuji-v2-build",
+      "title": "おみくじ文庫 · v2 フルビルド",
+      "worker": "裏: omikuji_v2_build.py (青空文庫全件)",
+      "done": 18530,
+      "total": 18530,
+      "unit": "作品",
+      "percent": 100.0,
+      "status": "done",
+      "note": "完了 (6159MB)",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "omikuji-ruby",
+      "title": "おみくじ文庫 · 作品別ルビ精査",
+      "worker": "裏: Gemini Neon + Codex",
+      "done": 190753,
+      "total": 421939,
+      "unit": "断片",
+      "percent": 45.2,
+      "status": "stopped",
+      "note": "完了作品 860 / 13,328 作品 · Neon:停止 / Codex:停止",
+      "reason": "Codex（ChatGPT Plus）の利用上限で停止中。11:05 PM 頃に再開見込み（その後は自動再開）",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "mishiranu-stations",
+      "title": "見知らぬ駅 · 駅紹介文",
+      "worker": "裏: Gemini Neon (land-stock)",
+      "done": 885,
+      "total": 9000,
+      "unit": "駅",
+      "percent": 9.8,
+      "status": "stopped",
+      "note": "残り 8,115 駅 · 待機中",
+      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "mishiranu-readings",
+      "title": "見知らぬ駅 · 音読み辞書",
+      "worker": "裏: Gemini Neon (land_neon_agy.py)",
+      "done": 5044,
+      "total": 8214,
+      "unit": "語",
+      "percent": 61.4,
+      "status": "stopped",
+      "note": "ワーカー停止中",
+      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "mishiranu-wave2",
+      "title": "見知らぬ駅 · Wave2 土地文",
+      "worker": "裏: Gemini Neon (wave2)",
+      "done": 27,
+      "total": 83,
+      "unit": "パック",
+      "percent": 32.5,
+      "status": "stopped",
+      "note": "未完パックあり・停止中",
+      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "personal-radio",
+      "title": "ランデヴーラジオ · 宇宙チャンネル曲紹介",
+      "worker": "裏: 優先②（見知らぬ駅より先に 300 曲完成予定）",
+      "done": 179,
+      "total": 1000,
+      "unit": "曲",
+      "percent": 17.9,
+      "status": "stopped",
+      "note": "登録済 179 曲 · おみくじ文庫の次に最優先で完成予定",
+      "reason": "待機中（優先②：おみくじ文庫の次・見知らぬ駅より先に、目標1,000曲へ拡充予定）",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    }
+  ],
+  "quotas": [
+    {
+      "label": "Gemini · 週間枠",
+      "remaining": 0,
+      "reset": "2026-12-26T23:59:29Z"
+    },
+    {
+      "label": "Claude/GPT · 週間枠",
+      "remaining": 0,
+      "reset": "2026-12-27T04:42:56Z"
+    },
+    {
+      "label": "Codex · 5時間枠",
+      "remaining": 6,
+      "reset": "12/26 23:05"
+    },
+    {
+      "label": "Codex · 週間枠",
+      "remaining": 54,
+      "reset": "01/02 07:51"
+    }
+  ],
+  "health": {
+    "intervalMin": 30,
+    "checkedAt": "12/26 23:03",
+    "status": "warn",
+    "alerts": [],
+    "checks": [
+      {
+        "id": "cpu",
+        "name": "CPU",
+        "status": "ok",
+        "percent": 25.5,
+        "value": "26%",
+        "detail": "3.06 / 12core"
+      },
+      {
+        "id": "memory",
+        "name": "メモリ",
+        "status": "warn",
+        "percent": 80.1,
+        "value": "80%",
+        "detail": "使用 25.6 / 32 GB"
+      },
+      {
+        "id": "disk-内蔵 SSD",
+        "name": "内蔵 SSD",
+        "status": "ok",
+        "percent": 64.2,
+        "value": "空き 594GB（すぐ使える 356GB）",
+        "detail": "使用 64% / 全 995GB"
+      },
+      {
+        "id": "disk-Lagado SSD",
+        "name": "Lagado SSD",
+        "status": "ok",
+        "percent": 31.4,
+        "value": "空き 686GB",
+        "detail": "使用 31% / 全 1000GB"
+      },
+      {
+        "id": "disk-buffalo_4T",
+        "name": "buffalo_4T",
+        "status": "ok",
+        "percent": 58.4,
+        "value": "空き 1666GB",
+        "detail": "使用 58% / 全 4000GB"
+      },
+      {
+        "id": "network",
+        "name": "通信",
+        "status": "ok",
+        "percent": 100.0,
+        "ms": 11,
+        "value": "11ms",
+        "detail": "lagado.jp 11ms"
+      },
+      {
+        "id": "schedule",
+        "name": "予定・インボックス",
+        "status": "ok",
+        "value": "予定なし",
+        "detail": "本日の予定・依頼なし"
+      }
+    ]
+  },
+  "selfHeal": {
+    "intervalMin": 5,
+    "checkedAt": "12/26 22:58",
+    "allOk": true,
+    "services": [
+      {
+        "label": "com.lagado.bot",
+        "name": "LINE / 秘書 bot",
+        "ok": true,
+        "action": "ok",
+        "detail": "稼働中 (PID 44468)"
+      },
+      {
+        "label": "com.lagado.tunnel",
+        "name": "LINE トンネル (cloudflared)",
+        "ok": true,
+        "action": "ok",
+        "detail": "稼働中 (PID 40706)"
+      },
+      {
+        "label": "com.awashima.ollama-serve",
+        "name": "Ollama (ローカルLLM)",
+        "ok": true,
+        "action": "ok",
+        "detail": "稼働中 (PID 63029)"
+      },
+      {
+        "label": "com.awaashima.ai-quota-orchestrator",
+        "name": "AI利用枠監視 (自動再開)",
+        "ok": true,
+        "action": "ok",
+        "detail": "登録済・待機中"
+      }
+    ],
+    "events": []
+  },
+  "diskTrend": {
+    "lowThresholdGB": 30.0,
+    "spanDays": 1.9,
+    "consumeGBPerDay": 16.8,
+    "daysToLow": 19.0,
+    "projection": null,
+    "series": [
+      {
+        "ts": 1798131593.0,
+        "label": "12/25 01:59",
+        "internalFreeGB": 397.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 734.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798133408.0,
+        "label": "12/25 02:30",
+        "internalFreeGB": 396.4,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798135223.0,
+        "label": "12/25 03:00",
+        "internalFreeGB": 395.5,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798137036.0,
+        "label": "12/25 03:30",
+        "internalFreeGB": 395.0,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798138850.0,
+        "label": "12/25 04:00",
+        "internalFreeGB": 394.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798140664.0,
+        "label": "12/25 04:31",
+        "internalFreeGB": 393.3,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798142478.0,
+        "label": "12/25 05:01",
+        "internalFreeGB": 388.6,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798144293.0,
+        "label": "12/25 05:31",
+        "internalFreeGB": 383.5,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798146107.0,
+        "label": "12/25 06:01",
+        "internalFreeGB": 378.2,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798147921.0,
+        "label": "12/25 06:32",
+        "internalFreeGB": 377.5,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798149736.0,
+        "label": "12/25 07:02",
+        "internalFreeGB": 376.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798151550.0,
+        "label": "12/25 07:32",
+        "internalFreeGB": 375.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798153365.0,
+        "label": "12/25 08:02",
+        "internalFreeGB": 374.4,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798155180.0,
+        "label": "12/25 08:32",
+        "internalFreeGB": 374.1,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798156994.0,
+        "label": "12/25 09:03",
+        "internalFreeGB": 372.8,
+        "internalTotalGB": 994.6,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798158809.0,
+        "label": "12/25 09:33",
+        "internalFreeGB": 372.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 607.5,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798160624.0,
+        "label": "12/25 10:03",
+        "internalFreeGB": 371.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 607.4,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798162446.0,
+        "label": "12/25 10:34",
+        "internalFreeGB": 371.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 607.2,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798164314.0,
+        "label": "12/25 11:05",
+        "internalFreeGB": 370.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 606.7,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798166183.0,
+        "label": "12/25 11:36",
+        "internalFreeGB": 370.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 606.3,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798168054.0,
+        "label": "12/25 12:07",
+        "internalFreeGB": 369.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 605.4,
+        "lagadoFreeGB": 731.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798169931.0,
+        "label": "12/25 12:38",
+        "internalFreeGB": 369.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 605.4,
+        "lagadoFreeGB": 713.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798171805.0,
+        "label": "12/25 13:10",
+        "internalFreeGB": 367.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 603.8,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798173675.0,
+        "label": "12/25 13:41",
+        "internalFreeGB": 366.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 603.1,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798175545.0,
+        "label": "12/25 14:12",
+        "internalFreeGB": 365.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 602.1,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798177415.0,
+        "label": "12/25 14:43",
+        "internalFreeGB": 365.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.7,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798179283.0,
+        "label": "12/25 15:14",
+        "internalFreeGB": 365.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.7,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798181156.0,
+        "label": "12/25 15:45",
+        "internalFreeGB": 364.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.0,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798183029.0,
+        "label": "12/25 16:17",
+        "internalFreeGB": 364.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 600.7,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798184901.0,
+        "label": "12/25 16:48",
+        "internalFreeGB": 364.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 600.7,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798186772.0,
+        "label": "12/25 17:19",
+        "internalFreeGB": 363.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 600.2,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798188644.0,
+        "label": "12/25 17:50",
+        "internalFreeGB": 363.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 600.2,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798190513.0,
+        "label": "12/25 18:21",
+        "internalFreeGB": 363.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.9,
+        "lagadoFreeGB": 713.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798192383.0,
+        "label": "12/25 18:53",
+        "internalFreeGB": 363.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.4,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798194251.0,
+        "label": "12/25 19:24",
+        "internalFreeGB": 363.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.4,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798196117.0,
+        "label": "12/25 19:55",
+        "internalFreeGB": 362.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.2,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798197983.0,
+        "label": "12/25 20:26",
+        "internalFreeGB": 362.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.9,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798199850.0,
+        "label": "12/25 20:57",
+        "internalFreeGB": 362.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.8,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798201718.0,
+        "label": "12/25 21:28",
+        "internalFreeGB": 362.3,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.6,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798203586.0,
+        "label": "12/25 21:59",
+        "internalFreeGB": 362.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.5,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798205456.0,
+        "label": "12/25 22:30",
+        "internalFreeGB": 361.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.1,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798207326.0,
+        "label": "12/25 23:02",
+        "internalFreeGB": 361.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.9,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798209194.0,
+        "label": "12/25 23:33",
+        "internalFreeGB": 361.3,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.6,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798211058.0,
+        "label": "12/26 00:04",
+        "internalFreeGB": 360.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 604.3,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798212924.0,
+        "label": "12/26 00:35",
+        "internalFreeGB": 360.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 604.0,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798214789.0,
+        "label": "12/26 01:06",
+        "internalFreeGB": 359.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 603.5,
+        "lagadoFreeGB": 710.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798216655.0,
+        "label": "12/26 01:37",
+        "internalFreeGB": 357.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.0,
+        "lagadoFreeGB": 711.9,
+        "unitGB": true
+      },
+      {
+        "ts": 1798218457.0,
+        "label": "12/26 02:07",
+        "internalFreeGB": 360.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 603.6,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798220331.0,
+        "label": "12/26 02:38",
+        "internalFreeGB": 356.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.6,
+        "lagadoFreeGB": 707.7,
+        "unitGB": true
+      },
+      {
+        "ts": 1798222197.0,
+        "label": "12/26 03:09",
+        "internalFreeGB": 357.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 600.6,
+        "lagadoFreeGB": 707.7,
+        "unitGB": true
+      },
+      {
+        "ts": 1798224060.0,
+        "label": "12/26 03:41",
+        "internalFreeGB": 356.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 600.6,
+        "lagadoFreeGB": 707.7,
+        "unitGB": true
+      },
+      {
+        "ts": 1798225922.0,
+        "label": "12/26 04:12",
+        "internalFreeGB": 358.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.8,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798227785.0,
+        "label": "12/26 04:43",
+        "internalFreeGB": 358.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.8,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798229647.0,
+        "label": "12/26 05:14",
+        "internalFreeGB": 359.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 603.2,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798231508.0,
+        "label": "12/26 05:45",
+        "internalFreeGB": 359.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 603.2,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798233369.0,
+        "label": "12/26 06:16",
+        "internalFreeGB": 362.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 605.7,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798235232.0,
+        "label": "12/26 06:47",
+        "internalFreeGB": 362.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 605.8,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798237095.0,
+        "label": "12/26 07:18",
+        "internalFreeGB": 363.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 606.6,
+        "lagadoFreeGB": 707.9,
+        "unitGB": true
+      },
+      {
+        "ts": 1798238958.0,
+        "label": "12/26 07:49",
+        "internalFreeGB": 363.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 606.6,
+        "lagadoFreeGB": 707.9,
+        "unitGB": true
+      },
+      {
+        "ts": 1798240820.0,
+        "label": "12/26 08:20",
+        "internalFreeGB": 362.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 606.1,
+        "lagadoFreeGB": 707.9,
+        "unitGB": true
+      },
+      {
+        "ts": 1798242681.0,
+        "label": "12/26 08:51",
+        "internalFreeGB": 362.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 606.1,
+        "lagadoFreeGB": 707.9,
+        "unitGB": true
+      },
+      {
+        "ts": 1798244543.0,
+        "label": "12/26 09:22",
+        "internalFreeGB": 362.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 606.4,
+        "lagadoFreeGB": 707.9,
+        "unitGB": true
+      },
+      {
+        "ts": 1798246408.0,
+        "label": "12/26 09:53",
+        "internalFreeGB": 362.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 605.8,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798248281.0,
+        "label": "12/26 10:24",
+        "internalFreeGB": 361.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 604.7,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798250150.0,
+        "label": "12/26 10:55",
+        "internalFreeGB": 360.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.9,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798252028.0,
+        "label": "12/26 11:27",
+        "internalFreeGB": 359.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.3,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798253895.0,
+        "label": "12/26 11:58",
+        "internalFreeGB": 359.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.5,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798255767.0,
+        "label": "12/26 12:29",
+        "internalFreeGB": 359.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.2,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798257615.0,
+        "label": "12/26 13:00",
+        "internalFreeGB": 358.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.9,
+        "lagadoFreeGB": 707.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798259505.0,
+        "label": "12/26 13:31",
+        "internalFreeGB": 356.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 594.1,
+        "lagadoFreeGB": 707.0,
+        "unitGB": true
+      },
+      {
+        "ts": 1798261376.0,
+        "label": "12/26 14:02",
+        "internalFreeGB": 355.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.8,
+        "lagadoFreeGB": 707.0,
+        "unitGB": true
+      },
+      {
+        "ts": 1798263245.0,
+        "label": "12/26 14:34",
+        "internalFreeGB": 356.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 594.7,
+        "lagadoFreeGB": 707.0,
+        "unitGB": true
+      },
+      {
+        "ts": 1798265113.0,
+        "label": "12/26 15:05",
+        "internalFreeGB": 356.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 594.7,
+        "lagadoFreeGB": 707.0,
+        "unitGB": true
+      },
+      {
+        "ts": 1798266980.0,
+        "label": "12/26 15:36",
+        "internalFreeGB": 356.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 594.5,
+        "lagadoFreeGB": 707.0,
+        "unitGB": true
+      },
+      {
+        "ts": 1798268849.0,
+        "label": "12/26 16:07",
+        "internalFreeGB": 355.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.9,
+        "lagadoFreeGB": 705.7,
+        "unitGB": true
+      },
+      {
+        "ts": 1798270720.0,
+        "label": "12/26 16:38",
+        "internalFreeGB": 355.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.8,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798272593.0,
+        "label": "12/26 17:09",
+        "internalFreeGB": 355.3,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.5,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798274466.0,
+        "label": "12/26 17:41",
+        "internalFreeGB": 355.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.8,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798276336.0,
+        "label": "12/26 18:12",
+        "internalFreeGB": 355.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.2,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798278209.0,
+        "label": "12/26 18:43",
+        "internalFreeGB": 355.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.3,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798280081.0,
+        "label": "12/26 19:14",
+        "internalFreeGB": 354.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.0,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798281951.0,
+        "label": "12/26 19:45",
+        "internalFreeGB": 354.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 592.8,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798283820.0,
+        "label": "12/26 20:17",
+        "internalFreeGB": 354.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.1,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798285691.0,
+        "label": "12/26 20:48",
+        "internalFreeGB": 354.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 592.9,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798287562.0,
+        "label": "12/26 21:19",
+        "internalFreeGB": 354.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.1,
+        "lagadoFreeGB": 701.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798289436.0,
+        "label": "12/26 21:50",
+        "internalFreeGB": 350.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 588.3,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798291307.0,
+        "label": "12/26 22:21",
+        "internalFreeGB": 349.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 587.9,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798293182.0,
+        "label": "12/26 22:53",
+        "internalFreeGB": 348.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 586.4,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798293537.0,
+        "label": "12/26 22:58",
+        "internalFreeGB": 348.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 586.3,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798293801.0,
+        "label": "12/26 23:03",
+        "internalFreeGB": 355.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.9,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      }
+    ]
+  },
+  "watchers": [
+    {
+      "name": "Codex CLI（ChatGPT Plus）",
+      "active": false,
+      "state": "待機中",
+      "detail": "ChatGPT Plus · 自動再開対象"
+    },
+    {
+      "name": "見知らぬ駅 · 音読み辞書",
+      "active": false,
+      "state": "監視なし",
+      "detail": "jp.lagado.mishiranu-readings-auto"
+    },
+    {
+      "name": "見知らぬ駅 · Wave2 土地文",
+      "active": false,
+      "state": "監視なし",
+      "detail": "jp.lagado.mishiranu-land-resume"
+    },
+    {
+      "name": "おみくじ文庫 · ルビ＆解説",
+      "active": true,
+      "state": "再開監視中（launchd）",
+      "detail": "com.awaashima.ai-quota-orchestrator"
+    },
+    {
+      "name": "進捗更新 ＆ iPhone 停止通知",
+      "active": true,
+      "state": "監視中（2分間隔）",
+      "detail": "jp.lagado.ops-dashboard"
+    }
+  ],
+  "foreground": [
+    {
+      "name": "見知らぬ駅 / lagado.jp (laggard-institute)",
+      "branch": "cursor/mishiranu-native-ios-64a3",
+      "dirtyCount": 5,
+      "lastCommit": "b72d3299 ops: 定期監視ステータスを更新 (35 hours ago)"
+    },
+    {
+      "name": "おみくじ文庫 (omikuji-bunko-work)",
+      "branch": "wip/backup-2026-12-24",
+      "dirtyCount": 329,
+      "lastCommit": "81f420a chore(android): bump versionCode to 56 and versionName to 2.1 (2 days ago)"
+    }
+  ]
+}

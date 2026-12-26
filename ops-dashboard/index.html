@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lagado Ops</title>
+  <meta name="theme-color" content="#0d0f14" />
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #151923;
+      --surface-2: #1c2230;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f2f4f8;
+      --muted: #8e98ad;
+      --ok: #30d158;
+      --warn: #ffb340;
+      --danger: #ff453a;
+      --accent: #4da3ff;
+      --track: rgba(255, 255, 255, 0.1);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fa;
+        --surface: #ffffff;
+        --surface-2: #eef1f7;
+        --border: rgba(15, 23, 42, 0.08);
+        --text: #111827;
+        --muted: #64748b;
+        --ok: #16a34a;
+        --warn: #d97706;
+        --danger: #dc2626;
+        --accent: #2563eb;
+        --track: rgba(15, 23, 42, 0.09);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    /* Compact 1-row header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+    }
+    .stamp {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn.active {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    /* Hero: Overall donut + KPI + Quotas */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .morning-panel { margin-bottom: 12px; }
+    .morning-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .morning-list li {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .morning-k {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+    .panel-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .overall-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .kpi-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .kpi-num {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-num.ok { color: var(--ok); }
+    .kpi-num.danger { color: var(--danger); }
+    .kpi-num.accent { color: var(--accent); }
+    .kpi-cap {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* Compact 2-column AI Quota gauges */
+    .quota-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .q-card {
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .q-name {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .q-pct {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .q-reset {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section title */
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 2px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Task Cards: Graph-first */
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .task-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.is-running {
+      border-color: rgba(48, 209, 88, 0.55);
+      box-shadow: 0 0 0 1px rgba(48, 209, 88, 0.14);
+    }
+    .card.is-running::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, transparent 0%, var(--ok) 45%, #7ef59b 55%, transparent 100%);
+      background-size: 200% 100%;
+      animation: ops-flow 1.8s linear infinite;
+    }
+    .card.is-stopped {
+      border-color: rgba(255, 69, 58, 0.35);
+    }
+    .card.is-done {
+      border-color: rgba(77, 163, 255, 0.35);
+    }
+
+    @keyframes ops-flow {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes ops-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.7); }
+      50% { transform: scale(1.18); opacity: 0.85; box-shadow: 0 0 0 6px rgba(48, 209, 88, 0); }
+    }
+    @keyframes ops-glow {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(48, 209, 88, 0)); }
+      50% { filter: drop-shadow(0 0 8px rgba(48, 209, 88, 0.45)); }
+    }
+    .card.is-running .donut-wrap {
+      animation: ops-glow 2.4s ease-in-out infinite;
+    }
+
+    .card-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .donut-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+    .donut-wrap.large {
+      width: 92px;
+      height: 92px;
+    }
+    .donut-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-pct {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .donut-wrap.large .donut-pct { font-size: 22px; }
+    .donut-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .prio {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge.running {
+      background: rgba(48, 209, 88, 0.16);
+      color: var(--ok);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge.running::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      animation: ops-pulse 1.4s ease-in-out infinite;
+    }
+    .badge.stopped { background: rgba(255, 69, 58, 0.14); color: var(--danger); }
+    .badge.done { background: rgba(77, 163, 255, 0.16); color: var(--accent); }
+
+    .count-line {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .count-line span { color: var(--muted); font-size: 11px; }
+    .eta-pill {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+    }
+    .eta-pill strong { color: var(--text); font-weight: 700; }
+
+    /* Collapsible details inside card */
+    details.card-more {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    details.card-more > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+    details.card-more > summary::-webkit-details-marker { display: none; }
+    .more-body {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      line-height: 1.5;
+    }
+    .reason-box {
+      background: rgba(255, 69, 58, 0.08);
+      border-radius: 8px;
+      padding: 7px 9px;
+      color: var(--text);
+      font-size: 11.5px;
+    }
+    .resume-btn {
+      appearance: none;
+      border: 1px solid rgba(48, 209, 88, 0.45);
+      background: rgba(48, 209, 88, 0.14);
+      color: var(--ok);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .resume-btn:disabled { opacity: 0.5; }
+
+    /* Bottom collapsible: Watchers & Repos */
+    details.extra-box {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    details.extra-box > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    details.extra-box > summary::-webkit-details-marker { display: none; }
+    .watch-list {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .watch-chip {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .watch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .watch-dot.on { color: var(--ok); animation: ops-glow 2.6s ease-in-out infinite; }
+    .watch-dot.off { color: var(--muted); }
+    .watch-dot.warn { color: var(--warn); }
+    .watch-dot.error { color: var(--danger); }
+    .watch-sub { font-size: 11px; color: var(--muted); }
+
+    .ops-guard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 760px) {
+      .ops-guard-grid { grid-template-columns: 1fr; }
+    }
+    .guard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .guard-head .panel-label { margin-bottom: 0; }
+    .guard-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .guard-items {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .guard-cpu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 760px) {
+      .guard-items { grid-template-columns: 1fr; }
+    }
+    .gauge-card {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+    .mini-donut {
+      position: relative;
+      width: 64px;
+      height: 64px;
+    }
+    .mini-donut svg {
+      width: 64px;
+      height: 64px;
+      transform: rotate(-90deg);
+    }
+    .mini-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-donut-val {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+    .gauge-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .disk-pie {
+      width: 118px;
+      height: 118px;
+    }
+    .disk-pie svg { width: 118px; height: 118px; display: block; }
+    .pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .pie-legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+    .gauge-sub {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.3;
+      padding: 0 4px;
+    }
+    .health-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .strip-card {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .strip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .strip-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--track);
+      overflow: hidden;
+    }
+    .strip-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .disk-trend-panel { margin-bottom: 14px; }
+    .disk-trend-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .disk-trend-pill {
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .disk-trend-chart svg { width: 100%; height: auto; display: block; }
+    .disk-year-projection { margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .yp-row { display: flex; flex-direction: column; gap: 4px; }
+    .yp-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; gap: 8px; }
+    .yp-bar { position: relative; height: 14px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .yp-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .yp-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--danger); opacity: 0.8; }
+    .yp-note { font-size: 11px; color: var(--muted); }
+    .disk-trend-axis { font-size: 10px; fill: var(--muted); }
+    .heal-layout {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .heal-ring {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .heal-bars {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .heal-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .heal-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      gap: 6px;
+    }
+    .heal-row-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .guard-events {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Lagado Ops</h1>
+        <span id="updatedAt" class="stamp">読込中…</span>
+      </div>
+      <div class="head-actions">
+        <button id="notifyBtn" class="icon-btn" type="button">🔔</button>
+        <button id="refreshBtn" class="icon-btn" type="button">↻ 更新</button>
+      </div>
+    </header>
+
+    <section class="panel morning-panel" id="morningPanel">
+      <div class="guard-head">
+        <div class="panel-label">秘書の朝の連絡</div>
+        <span id="morningMeta" class="guard-meta">-</span>
+      </div>
+      <ul id="morningList" class="morning-list">
+        <li>読込中…</li>
+      </ul>
+    </section>
+
+    <section class="hero">
+      <div class="panel">
+        <div class="panel-label">全体の進捗</div>
+        <div class="overall-row">
+          <div id="overallDonut" class="donut-wrap large"></div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div id="kpiRunning" class="kpi-num ok">-</div>
+              <div class="kpi-cap">稼働中</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiStopped" class="kpi-num danger">-</div>
+              <div class="kpi-cap">停止/待機</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiDone" class="kpi-num accent">-</div>
+              <div class="kpi-cap">完了</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">AI 使用率（100%で上限）</div>
+        <div id="quotaGrid" class="quota-grid"></div>
+      </div>
+    </section>
+
+    <section class="panel disk-trend-panel">
+      <div class="guard-head">
+        <div class="panel-label">内蔵SSD の空き容量の推移（30分おき）</div>
+        <span id="diskTrendMeta" class="guard-meta">-</span>
+      </div>
+      <div id="diskTrendSummary" class="disk-trend-summary"></div>
+      <div id="diskTrendChart" class="disk-trend-chart"></div>
+      <div id="diskYearProjection" class="disk-year-projection"></div>
+    </section>
+
+    <section class="ops-guard-grid">
+      <div class="panel">
+        <div class="guard-head">
+          <div class="panel-label">定期監視（30分おき）</div>
+          <span id="healthMeta" class="guard-meta">-</span>
+        </div>
+        <div id="healthCpu" class="guard-cpu"></div>
+        <div id="healthGrid" class="guard-items"></div>
+        <div id="healthStrip" class="health-strip"></div>
+      </div>
+
+      <div class="panel">
+        <div class="guard-head">
+          <div class="panel-label">自己復旧（5分おき）</div>
+          <span id="healMeta" class="guard-meta">-</span>
+        </div>
+        <div id="healGrid" class="heal-layout"></div>
+        <div id="healEvents" class="guard-events" style="display:none"></div>
+      </div>
+    </section>
+
+    <div class="sec-title">
+      <span>プロジェクト進捗（優先順位順）</span>
+      <span id="taskSummary"></span>
+    </div>
+    <section id="taskGrid" class="task-grid"></section>
+
+    <details class="extra-box">
+      <summary>
+        <span>監視ジョブ ＆ リポジトリ状態</span>
+        <span id="watchCount">▾</span>
+      </summary>
+      <div id="watchGrid" class="watch-list"></div>
+      <div id="frontMini" class="watch-list"></div>
+    </details>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PREV_KEY = "lagado_ops_prev_state_v1";
+    let notifyEnabled = false;
+
+    function statusLabel(st) {
+      if (st === "running") return "稼働中";
+      if (st === "stopped") return "停止";
+      if (st === "done") return "完了";
+      return "待機";
+    }
+
+    function ringColor(pct, status) {
+      if (status === "done" || pct >= 100) return "var(--accent)";
+      if (status === "running") return "var(--ok)";
+      if (status === "stopped") return "var(--danger)";
+      return "var(--warn)";
+    }
+
+    function quotaColor(usedPct) {
+      if (usedPct >= 95) return "var(--danger)";
+      if (usedPct >= 75) return "var(--warn)";
+      return "var(--ok)";
+    }
+
+    function renderDonut(el, pct, status, subText) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      const r = 38;
+      const c = 2 * Math.PI * r;
+      const offset = c * (1 - clamped / 100);
+      const color = ringColor(clamped, status);
+      el.innerHTML = `
+        <svg viewBox="0 0 92 92" aria-hidden="true">
+          <circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--track)" stroke-width="9" />
+          <circle cx="46" cy="46" r="${r}" fill="none" stroke="${color}" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" />
+        </svg>
+        <div class="donut-center">
+          <div class="donut-pct">${Math.round(clamped)}%</div>
+          ${subText ? `<div class="donut-sub">${subText}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function formatResetShort(reset) {
+      if (!reset) return "";
+      if (reset.includes("T")) {
+        const d = new Date(reset);
+        if (!isNaN(d)) {
+          const m = d.getMonth() + 1;
+          const day = d.getDate();
+          const hh = String(d.getHours()).padStart(2, "0");
+          const mm = String(d.getMinutes()).padStart(2, "0");
+          return `回復 ${m}/${day} ${hh}:${mm}`;
+        }
+      }
+      return `回復 ${reset}`;
+    }
+
+    function checkNotifications(data) {
+      if (!notifyEnabled || !("Notification" in window) || Notification.permission !== "granted") return;
+      let prev = {};
+      try { prev = JSON.parse(localStorage.getItem(PREV_KEY) || "{}"); } catch {}
+      const next = {};
+      for (const t of data.tasks || []) {
+        next[t.id] = t.status;
+        const old = prev[t.id];
+        if (old && old !== t.status) {
+          if (t.status === "done") {
+            new Notification("Lagado Ops: 完了", { body: `${t.title} が完了しました` });
+          } else if (t.status === "stopped") {
+            new Notification("Lagado Ops: 停止", { body: `${t.title} が停止しました` });
+          }
+        }
+      }
+      try { localStorage.setItem(PREV_KEY, JSON.stringify(next)); } catch {}
+    }
+
+    function shortTitle(title) {
+      return (title || "").replace("おみくじ文庫 · ", "おみくじ · ").replace("見知らぬ駅 · ", "見知らぬ駅 · ");
+    }
+
+    function renderDiskTrend(trend) {
+      const series = trend.series || [];
+      const summary = document.getElementById("diskTrendSummary");
+      const chart = document.getElementById("diskTrendChart");
+      const meta = document.getElementById("diskTrendMeta");
+      const yp = document.getElementById("diskYearProjection");
+      if (!series.length) {
+        chart.innerHTML = `<div class="q-reset">記録中（次の更新から表示）</div>`;
+        summary.innerHTML = "";
+        yp.innerHTML = "";
+        meta.textContent = "-";
+        return;
+      }
+
+      // 1年後の予測（使用量の横バー）
+      const proj = trend.projection;
+      if (!proj) {
+        yp.innerHTML = `<div class="yp-note">1年後の予測は、記録が3日分たまると表示されます（いま ${trend.spanDays || 0} 日分）</div>`;
+      } else {
+        const pct = (v) => Math.min(100, (v / proj.totalGB) * 100);
+        const colorFor = (p) => (p >= 95 ? "var(--danger)" : (p >= 85 ? "var(--warn)" : "var(--ok)"));
+        const nowP = pct(proj.usedNowGB);
+        const yearP = pct(proj.usedYearGB);
+        const yearCol = colorFor(yearP);
+        yp.innerHTML = `
+          <div class="yp-row">
+            <div class="yp-top"><span>いま</span><span>使用 ${proj.usedNowGB.toFixed(0)}GB（${nowP.toFixed(0)}%）</span></div>
+            <div class="yp-bar"><div class="yp-fill" style="width:${nowP.toFixed(1)}%;background:${colorFor(nowP)}"></div></div>
+          </div>
+          <div class="yp-row">
+            <div class="yp-top"><span>1年後の予測</span><span style="color:${yearCol}">使用 ${proj.usedYearGB.toFixed(0)}GB（${yearP.toFixed(0)}%）</span></div>
+            <div class="yp-bar">
+              <div class="yp-fill" style="width:${yearP.toFixed(1)}%;background:${yearCol}"></div>
+              <div class="yp-mark" style="left:90%"></div>
+            </div>
+          </div>
+          <div class="yp-note">${proj.full
+            ? `このペースだと1年後にはほぼいっぱいになります（容量 ${proj.totalGB.toFixed(0)}GB）`
+            : `このペースだと1年後の空きは約 ${proj.freeYearGB.toFixed(0)}GB（赤線は使用 90%）`}</div>
+        `;
+      }
+      const last = series[series.length - 1];
+      meta.textContent = `${last.label} 時点`;
+
+      const pills = [];
+      const hasFinder = last.internalFinderFreeGB !== null && last.internalFinderFreeGB !== undefined;
+      const headline = hasFinder ? last.internalFinderFreeGB : last.internalFreeGB;
+      pills.push(`<span class="disk-trend-pill">いまの空き ${headline.toFixed(0)}GB</span>`);
+      if (hasFinder) {
+        pills.push(`<span class="disk-trend-pill">うちすぐ使える ${last.internalFreeGB.toFixed(0)}GB</span>`);
+      }
+      if (trend.consumeGBPerDay !== null && trend.consumeGBPerDay !== undefined) {
+        const c = trend.consumeGBPerDay;
+        const txt = c > 0.05 ? `1日あたり −${c.toFixed(1)}GB` : (c < -0.05 ? `1日あたり +${(-c).toFixed(1)}GB` : "ほぼ変化なし");
+        pills.push(`<span class="disk-trend-pill">${txt}（直近${trend.spanDays}日）</span>`);
+      } else {
+        pills.push(`<span class="disk-trend-pill">傾向は記録がたまると表示（いま ${trend.spanDays || 0} 日分）</span>`);
+      }
+      if (trend.daysToLow !== null && trend.daysToLow !== undefined) {
+        const d = trend.daysToLow;
+        const col = d < 30 ? "var(--danger)" : (d < 90 ? "var(--warn)" : "var(--ok)");
+        pills.push(`<span class="disk-trend-pill" style="color:${col}">このペースで約 ${d} 日後に ${trend.lowThresholdGB}GB を下回る見込み</span>`);
+      }
+      summary.innerHTML = pills.join("");
+
+      // SVG chart
+      const W = 600, H = 170, PL = 40, PR = 10, PT = 10, PB = 22;
+      const vals = series.map(p => p.internalFreeGB);
+      const maxV = Math.max(...vals, trend.lowThresholdGB || 0) * 1.1;
+      const minV = 0;
+      const t0 = series[0].ts, t1 = series[series.length - 1].ts;
+      const span = Math.max(1, t1 - t0);
+      const x = (ts) => PL + ((ts - t0) / span) * (W - PL - PR);
+      const y = (v) => PT + (1 - (v - minV) / (maxV - minV)) * (H - PT - PB);
+
+      const pts = series.map(p => `${x(p.ts).toFixed(1)},${y(p.internalFreeGB).toFixed(1)}`).join(" ");
+      const area = `${PL},${H - PB} ${pts} ${x(t1).toFixed(1)},${H - PB}`;
+      const thY = y(trend.lowThresholdGB || 30);
+      const gridVals = [0, 0.25, 0.5, 0.75, 1].map(f => minV + (maxV - minV) * f);
+      const grid = gridVals.map(v => `
+        <line x1="${PL}" x2="${W - PR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--track)" stroke-width="1" />
+        <text class="disk-trend-axis" x="${PL - 6}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${Math.round(v)}GB</text>
+      `).join("");
+      const dayLabel = (ts) => {
+        const d = new Date(ts * 1000);
+        return `${d.getMonth() + 1}/${d.getDate()}`;
+      };
+      const xLabels = [t0, t0 + span / 2, t1].map((ts, i) => `
+        <text class="disk-trend-axis" x="${x(ts).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : (i === 2 ? "end" : "middle")}">${dayLabel(ts)}</text>
+      `).join("");
+
+      chart.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="内蔵SSDの空き容量の推移">
+          <defs>
+            <linearGradient id="diskFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--ok)" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="var(--ok)" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${grid}
+          <line x1="${PL}" x2="${W - PR}" y1="${thY.toFixed(1)}" y2="${thY.toFixed(1)}" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <text class="disk-trend-axis" x="${W - PR}" y="${(thY - 4).toFixed(1)}" text-anchor="end" style="fill:var(--danger)">${trend.lowThresholdGB}GB 警戒</text>
+          <polygon points="${area}" fill="url(#diskFill)" />
+          <polyline points="${pts}" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderMorning(brief) {
+      const meta = document.getElementById("morningMeta");
+      const list = document.getElementById("morningList");
+      if (!brief || !Array.isArray(brief.items) || brief.items.length === 0) {
+        meta.textContent = brief && brief.error ? "未取得" : "-";
+        list.innerHTML = `<li>${esc((brief && brief.error) || "今朝の連絡はまだありません")}</li>`;
+        return;
+      }
+      meta.textContent = brief.date || "";
+      list.innerHTML = brief.items.map((item) => `
+        <li>
+          <span class="morning-k">${esc(item.label || "")}</span>
+          ${esc(item.text || "")}
+        </li>
+      `).join("");
+    }
+
+    function render(data) {
+      const ts = (data.updatedAtJst || "").replace(/^\d{4}-/, "").replace(/:\d{2}\s*JST$/, "");
+      document.getElementById("updatedAt").textContent = ts || "更新済";
+      renderMorning(data.morningBriefing);
+
+      const tasks = data.tasks || [];
+      const runningN = tasks.filter(t => t.status === "running").length;
+      const stoppedN = tasks.filter(t => t.status === "stopped").length;
+      const doneN = tasks.filter(t => t.status === "done").length;
+
+      document.getElementById("kpiRunning").textContent = runningN;
+      document.getElementById("kpiStopped").textContent = stoppedN;
+      document.getElementById("kpiDone").textContent = doneN;
+      document.getElementById("taskSummary").textContent = `全 ${tasks.length} 件`;
+
+      const overallPct = data.overall?.percent ?? 0;
+      renderDonut(
+        document.getElementById("overallDonut"),
+        overallPct,
+        runningN > 0 ? "running" : (doneN === tasks.length ? "done" : "warn"),
+        `${overallPct.toFixed(1)}%`
+      );
+
+      // AI Quotas (used = 100 - remaining)
+      const qGrid = document.getElementById("quotaGrid");
+      const quotas = data.quotas || [];
+      qGrid.innerHTML = quotas.length
+        ? quotas.map(q => {
+            const used = Math.max(0, Math.min(100, 100 - (Number(q.remaining) || 0)));
+            const col = quotaColor(used);
+            return `
+              <div class="q-card">
+                <div class="q-top">
+                  <span class="q-name">${q.label}</span>
+                  <span class="q-pct" style="color:${col}">${used}%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${used}%;background:${col}"></div>
+                </div>
+                <div class="q-reset">${formatResetShort(q.reset)}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="q-reset">クォータ未取得</div>`;
+
+      // Health (30m) & Self-Heal (5m) — visual gauges & bars
+      function miniDonutSvg(pct, color, centerText) {
+        const p = Math.max(0, Math.min(100, Number(pct) || 0));
+        const r = 26;
+        const c = 2 * Math.PI * r;
+        const off = c * (1 - p / 100);
+        return `
+          <div class="mini-donut">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--track)" stroke-width="7" />
+              <circle cx="32" cy="32" r="${r}" fill="none" stroke="${color}" stroke-width="7"
+                stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" />
+            </svg>
+            <div class="mini-donut-center">
+              <span class="mini-donut-val" style="color:${color}">${centerText}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function diskPieSvg(usedPct, freeText) {
+        const used = Math.max(0, Math.min(100, Number(usedPct) || 0));
+        const cx = 59, cy = 59, r = 52;
+        const usedColor = "var(--muted)";
+        const freeColor = "var(--ok)";
+        const slice = (startPct, endPct, color) => {
+          const span = endPct - startPct;
+          if (span <= 0) return "";
+          if (span >= 99.999) {
+            return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" />`;
+          }
+          const a0 = (startPct / 100) * Math.PI * 2 - Math.PI / 2;
+          const a1 = (endPct / 100) * Math.PI * 2 - Math.PI / 2;
+          const x0 = cx + r * Math.cos(a0);
+          const y0 = cy + r * Math.sin(a0);
+          const x1 = cx + r * Math.cos(a1);
+          const y1 = cy + r * Math.sin(a1);
+          const large = span > 50 ? 1 : 0;
+          return `<path d="M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${color}" />`;
+        };
+        return `
+          <div class="disk-pie">
+            <svg viewBox="0 0 118 118" role="img" aria-label="使用 ${used.toFixed(0)}%、空き ${(100 - used).toFixed(0)}%">
+              ${slice(0, used, usedColor)}
+              ${slice(used, 100, freeColor)}
+              <circle cx="${cx}" cy="${cy}" r="28" fill="var(--surface-2)" />
+              <text x="${cx}" y="${cy - 1}" text-anchor="middle" fill="var(--text)" font-size="16" font-weight="800">${freeText}</text>
+              <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--muted)" font-size="9">GB 空き</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      function healthColor(st) {
+        if (st === "error") return "var(--danger)";
+        if (st === "warn") return "var(--warn)";
+        return "var(--ok)";
+      }
+
+      const health = data.health || {};
+      const hChecks = health.checks || [];
+      const hStatusLabel = health.status === "error" ? "● 異常" : (health.status === "warn" ? "▲ 注意" : "● 正常");
+      document.getElementById("healthMeta").textContent = health.checkedAt ? `${hStatusLabel} · ${health.checkedAt}` : "-";
+
+      const gaugeIds = ["cpu", "memory", "disk-内蔵 SSD", "disk-Lagado SSD", "disk-buffalo_4T"];
+      const cpuCheck = hChecks.find(c => c.id === "cpu");
+      const memCheck = hChecks.find(c => c.id === "memory");
+      const diskChecks = hChecks.filter(c => String(c.id || "").startsWith("disk-"));
+      const stripChecks = hChecks.filter(c => !gaugeIds.includes(c.id));
+
+      const gaugeCard = (c, name) => c
+        ? `<div class="gauge-card">
+            ${miniDonutSvg(Number(c.percent) || 0, healthColor(c.status), `${Math.round(Number(c.percent) || 0)}%`)}
+            <div class="gauge-name">${name}</div>
+            <div class="gauge-sub">${c.detail}</div>
+          </div>`
+        : "";
+      document.getElementById("healthCpu").innerHTML = gaugeCard(cpuCheck, "CPU") + gaugeCard(memCheck, "メモリ");
+
+      document.getElementById("healthGrid").innerHTML = diskChecks.length
+        ? diskChecks.map(c => {
+            const pct = Number(c.percent) || 0;
+            const freeMatch = String(c.value || "").match(/空き\s*([0-9.]+)\s*GB/);
+            const freeText = freeMatch ? `${Math.round(Number(freeMatch[1]))}` : "-";
+            return `
+              <div class="gauge-card">
+                ${diskPieSvg(pct, freeText)}
+                <div class="gauge-name">${c.name}</div>
+                <div class="pie-legend">
+                  <span><i style="background:var(--muted)"></i>使用 ${Math.round(pct)}%</span>
+                  <span><i style="background:var(--ok)"></i>空き ${Math.round(100 - pct)}%</span>
+                </div>
+                <div class="gauge-sub">${c.value}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="q-reset">初回チェック待ち</div>`;
+
+      document.getElementById("healthStrip").innerHTML = stripChecks.map(c => {
+        const col = healthColor(c.status);
+        const pct = c.id === "network"
+          ? (c.status === "ok" ? Math.max(20, 100 - Math.min(80, (Number(c.ms) || 5) / 2)) : 0)
+          : (c.value === "予定なし" ? 100 : 65);
+        return `
+          <div class="strip-card">
+            <div class="strip-top">
+              <span>${c.name}</span>
+              <span style="color:${col}">${c.value}</span>
+            </div>
+            <div class="strip-bar">
+              <div class="strip-fill" style="width:${pct}%;background:${col}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Disk trend chart (free space over time)
+      renderDiskTrend(data.diskTrend || {});
+
+      const heal = data.selfHeal || {};
+      const hSvcs = heal.services || [];
+      const okSvcs = hSvcs.filter(s => s.ok).length;
+      const healPct = hSvcs.length ? (okSvcs / hSvcs.length) * 100 : 0;
+      const healCol = okSvcs === hSvcs.length ? "var(--ok)" : (okSvcs > 0 ? "var(--warn)" : "var(--danger)");
+      document.getElementById("healMeta").textContent = heal.checkedAt ? `${okSvcs}/${hSvcs.length} 稼働 · ${heal.checkedAt}` : "-";
+      document.getElementById("healGrid").innerHTML = hSvcs.length
+        ? `
+          <div class="heal-ring">
+            ${miniDonutSvg(healPct, healCol, `${okSvcs}/${hSvcs.length}`)}
+            <div class="gauge-sub">${healPct === 100 ? "全稼働" : "要確認"}</div>
+          </div>
+          <div class="heal-bars">
+            ${hSvcs.map(s => {
+              const col = s.ok ? "var(--ok)" : "var(--danger)";
+              const w = s.ok ? 100 : 12;
+              const label = s.action === "restarted" ? "自動復旧" : (s.ok ? "ON" : "OFF");
+              return `
+                <div class="heal-row">
+                  <div class="heal-row-top">
+                    <span class="heal-row-name">${s.name}</span>
+                    <span style="color:${col}">${label}</span>
+                  </div>
+                  <div class="strip-bar">
+                    <div class="strip-fill" style="width:${w}%;background:${col}"></div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `
+        : `<div class="q-reset">初回チェック待ち</div>`;
+
+      const healEventsEl = document.getElementById("healEvents");
+      const hEvents = (heal.events || []).slice().reverse();
+      if (hEvents.length) {
+        healEventsEl.style.display = "flex";
+        healEventsEl.innerHTML = hEvents.slice(0, 3).map(e =>
+          `<div>${e.at} · <strong>${e.service}</strong>: ${e.note}</div>`
+        ).join("");
+      } else {
+        healEventsEl.style.display = "none";
+      }
+
+      // 優先順位（ユーザー決定）: おみくじ文庫 → そらから（ルビ完了後）→ ランデヴーラジオ → 見知らぬ駅
+      const PRIORITY = [
+        "omikuji-v2-build",
+        "omikuji-ruby",
+        "grok-omikuji-ruby-overlay",
+        "codex-sorakara-flap-audit",
+        "personal-radio",
+        "mishiranu-stations",
+        "mishiranu-readings",
+        "mishiranu-wave2",
+      ];
+      const rank = (id) => {
+        const i = PRIORITY.indexOf(id);
+        return i < 0 ? 1000 : i;
+      };
+      const sorted = [...tasks].sort((a, b) => rank(a.id) - rank(b.id) || String(a.title).localeCompare(String(b.title), "ja"));
+
+      const grid = document.getElementById("taskGrid");
+      grid.innerHTML = "";
+      sorted.forEach((t, idx) => {
+        const card = document.createElement("article");
+        const stClass = t.status === "running" ? "is-running" : (t.status === "stopped" ? "is-stopped" : "is-done");
+        card.className = `card ${stClass}`;
+        const hasMore = t.status === "stopped" || t.note || t.rate;
+        card.innerHTML = `
+          <div class="card-main">
+            <div class="donut-wrap" data-donut></div>
+            <div class="card-info">
+              <div class="card-top">
+                <div class="card-title-wrap">
+                  <span class="prio">${idx + 1}</span>
+                  <h3 class="card-title">${shortTitle(t.title)}</h3>
+                </div>
+                <span class="badge ${t.status}">${statusLabel(t.status)}</span>
+              </div>
+              <div class="count-line">
+                <strong>${t.done.toLocaleString()}</strong> <span>/ ${t.total.toLocaleString()} ${t.unit || ""}</span>
+              </div>
+              ${t.eta ? `<div class="eta-pill">⏱ <strong>${t.eta}</strong></div>` : ""}
+            </div>
+          </div>
+          ${hasMore ? `
+            <details class="card-more">
+              <summary>
+                <span>${t.status === "stopped" ? "停止理由・再開" : "詳細・ペース"}</span>
+                <span>▾</span>
+              </summary>
+              <div class="more-body">
+                ${t.rate ? `<div>ペース: ${t.rate}</div>` : ""}
+                ${t.note ? `<div>${t.note}</div>` : ""}
+                ${t.status === "stopped" && t.reason ? `<div class="reason-box">${t.reason}</div>` : ""}
+                ${t.status === "stopped" ? `<button class="resume-btn" data-job="${t.id}">▶ 再開をお願いする</button>` : ""}
+              </div>
+            </details>
+          ` : ""}
+        `;
+        renderDonut(card.querySelector("[data-donut]"), t.percent, t.status, `${t.percent.toFixed(1)}%`);
+        grid.appendChild(card);
+      });
+
+      // Watchers & Foreground repos (collapsed by default)
+      const watchers = data.watchers || [];
+      const activeW = watchers.filter(w => w.active).length;
+      document.getElementById("watchCount").textContent = `稼働 ${activeW}/${watchers.length} ▾`;
+      document.getElementById("watchGrid").innerHTML = watchers.map(w => `
+        <div class="watch-chip">
+          <div class="watch-top">
+            <span>${w.name}</span>
+            <span class="watch-dot ${w.active ? "on" : "off"}">${w.active ? "●" : "○"} ${w.state}</span>
+          </div>
+          <div class="watch-sub">${w.detail}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("frontMini").innerHTML = (data.foreground || []).map(f => `
+        <div class="watch-chip">
+          <div class="watch-top"><span>${f.name.split(" (")[0]}</span></div>
+          <div class="watch-sub">${f.branch} · 未コミット ${f.dirtyCount} 件</div>
+        </div>
+      `).join("");
+
+      checkNotifications(data);
+    }
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 5000);
+    }
+
+    async function requestResume(job, btn) {
+      let pass = localStorage.getItem("opsPass") || "";
+      if (!pass) {
+        pass = prompt("合言葉を入力してください（初回のみ・このブラウザに保存されます）") || "";
+        if (!pass) return;
+      }
+      btn.disabled = true;
+      btn.textContent = "送信中…";
+      try {
+        const body = new URLSearchParams({ job, pass });
+        const res = await fetch("./trigger.php", { method: "POST", body, cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 403) {
+          localStorage.removeItem("opsPass");
+          showToast("合言葉が違います");
+        } else if (data.ok) {
+          localStorage.setItem("opsPass", pass);
+          showToast(data.note ? data.note : "再開をお願いしました（2分以内に反映）");
+        } else {
+          showToast("送信できませんでした: " + (data.error || res.status));
+        }
+      } catch {
+        showToast("送信できませんでした（通信エラー）");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ 再開をお願いする";
+      }
+    }
+
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".resume-btn");
+      if (btn) requestResume(btn.dataset.job, btn);
+    });
+
+    async function load() {
+      try {
+        const res = await fetch(`./status.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        render(await res.json());
+      } catch (err) {
+        document.getElementById("updatedAt").textContent = `エラー`;
+      }
+    }
+
+    const notifyBtn = document.getElementById("notifyBtn");
+    function syncNotifyBtn() {
+      if (!("Notification" in window)) {
+        notifyBtn.style.display = "none";
+        return;
+      }
+      if (Notification.permission === "granted" && notifyEnabled) {
+        notifyBtn.textContent = "🔔 ON";
+        notifyBtn.classList.add("active");
+      } else {
+        notifyBtn.textContent = "🔔";
+        notifyBtn.classList.remove("active");
+      }
+    }
+    notifyBtn.addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      if (Notification.permission !== "granted") {
+        notifyEnabled = (await Notification.requestPermission()) === "granted";
+      } else {
+        notifyEnabled = !notifyEnabled;
+      }
+      syncNotifyBtn();
+    });
+    document.getElementById("refreshBtn").addEventListener("click", load);
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      notifyEnabled = true;
+    }
+    syncNotifyBtn();
+    load();
+    setInterval(load, 30000);
+  </script>
+</body>
+</html>
