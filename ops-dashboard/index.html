@@ -118,6 +118,26 @@
       border-radius: 16px;
       padding: 14px;
     }
+    .morning-panel { margin-bottom: 12px; }
+    .morning-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .morning-list li {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .morning-k {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
     .panel-label {
       font-size: 11px;
       font-weight: 700;
@@ -336,6 +356,27 @@
       justify-content: space-between;
       gap: 6px;
     }
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .prio {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
     .card-title {
       font-size: 14px;
       font-weight: 700;
@@ -503,6 +544,15 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
+    .guard-cpu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 760px) {
+      .guard-items { grid-template-columns: 1fr; }
+    }
     .gauge-card {
       background: var(--surface-2);
       border-radius: 12px;
@@ -542,10 +592,31 @@
       font-weight: 700;
       color: var(--text);
     }
+    .disk-pie {
+      width: 118px;
+      height: 118px;
+    }
+    .disk-pie svg { width: 118px; height: 118px; display: block; }
+    .pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .pie-legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
     .gauge-sub {
       font-size: 10px;
       color: var(--muted);
-      line-height: 1.2;
+      line-height: 1.3;
+      padding: 0 4px;
     }
     .health-strip {
       display: grid;
@@ -685,6 +756,16 @@
       </div>
     </header>
 
+    <section class="panel morning-panel" id="morningPanel">
+      <div class="guard-head">
+        <div class="panel-label">秘書の朝の連絡</div>
+        <span id="morningMeta" class="guard-meta">-</span>
+      </div>
+      <ul id="morningList" class="morning-list">
+        <li>読込中…</li>
+      </ul>
+    </section>
+
     <section class="hero">
       <div class="panel">
         <div class="panel-label">全体の進捗</div>
@@ -729,6 +810,7 @@
           <div class="panel-label">定期監視（30分おき）</div>
           <span id="healthMeta" class="guard-meta">-</span>
         </div>
+        <div id="healthCpu" class="guard-cpu"></div>
         <div id="healthGrid" class="guard-items"></div>
         <div id="healthStrip" class="health-strip"></div>
       </div>
@@ -744,7 +826,7 @@
     </section>
 
     <div class="sec-title">
-      <span>プロジェクト進捗（稼働中を優先表示）</span>
+      <span>プロジェクト進捗（優先順位順）</span>
       <span id="taskSummary"></span>
     </div>
     <section id="taskGrid" class="task-grid"></section>
@@ -951,9 +1033,33 @@
       `;
     }
 
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderMorning(brief) {
+      const meta = document.getElementById("morningMeta");
+      const list = document.getElementById("morningList");
+      if (!brief || !Array.isArray(brief.items) || brief.items.length === 0) {
+        meta.textContent = brief && brief.error ? "未取得" : "-";
+        list.innerHTML = `<li>${esc((brief && brief.error) || "今朝の連絡はまだありません")}</li>`;
+        return;
+      }
+      meta.textContent = brief.date || "";
+      list.innerHTML = brief.items.map((item) => `
+        <li>
+          <span class="morning-k">${esc(item.label || "")}</span>
+          ${esc(item.text || "")}
+        </li>
+      `).join("");
+    }
+
     function render(data) {
       const ts = (data.updatedAtJst || "").replace(/^\d{4}-/, "").replace(/:\d{2}\s*JST$/, "");
       document.getElementById("updatedAt").textContent = ts || "更新済";
+      renderMorning(data.morningBriefing);
 
       const tasks = data.tasks || [];
       const runningN = tasks.filter(t => t.status === "running").length;
@@ -1015,6 +1121,39 @@
         `;
       }
 
+      function diskPieSvg(usedPct, freeText) {
+        const used = Math.max(0, Math.min(100, Number(usedPct) || 0));
+        const cx = 59, cy = 59, r = 52;
+        const usedColor = "var(--muted)";
+        const freeColor = "var(--ok)";
+        const slice = (startPct, endPct, color) => {
+          const span = endPct - startPct;
+          if (span <= 0) return "";
+          if (span >= 99.999) {
+            return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" />`;
+          }
+          const a0 = (startPct / 100) * Math.PI * 2 - Math.PI / 2;
+          const a1 = (endPct / 100) * Math.PI * 2 - Math.PI / 2;
+          const x0 = cx + r * Math.cos(a0);
+          const y0 = cy + r * Math.sin(a0);
+          const x1 = cx + r * Math.cos(a1);
+          const y1 = cy + r * Math.sin(a1);
+          const large = span > 50 ? 1 : 0;
+          return `<path d="M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${color}" />`;
+        };
+        return `
+          <div class="disk-pie">
+            <svg viewBox="0 0 118 118" role="img" aria-label="使用 ${used.toFixed(0)}%、空き ${(100 - used).toFixed(0)}%">
+              ${slice(0, used, usedColor)}
+              ${slice(used, 100, freeColor)}
+              <circle cx="${cx}" cy="${cy}" r="28" fill="var(--surface-2)" />
+              <text x="${cx}" y="${cy - 1}" text-anchor="middle" fill="var(--text)" font-size="16" font-weight="800">${freeText}</text>
+              <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="var(--muted)" font-size="9">GB 空き</text>
+            </svg>
+          </div>
+        `;
+      }
+
       function healthColor(st) {
         if (st === "error") return "var(--danger)";
         if (st === "warn") return "var(--warn)";
@@ -1026,19 +1165,35 @@
       const hStatusLabel = health.status === "error" ? "● 異常" : (health.status === "warn" ? "▲ 注意" : "● 正常");
       document.getElementById("healthMeta").textContent = health.checkedAt ? `${hStatusLabel} · ${health.checkedAt}` : "-";
 
-      const gaugeIds = ["cpu", "disk-内蔵 SSD", "disk-Lagado SSD"];
-      const gaugeChecks = hChecks.filter(c => gaugeIds.includes(c.id));
+      const gaugeIds = ["cpu", "memory", "disk-内蔵 SSD", "disk-Lagado SSD", "disk-buffalo_4T"];
+      const cpuCheck = hChecks.find(c => c.id === "cpu");
+      const memCheck = hChecks.find(c => c.id === "memory");
+      const diskChecks = hChecks.filter(c => String(c.id || "").startsWith("disk-"));
       const stripChecks = hChecks.filter(c => !gaugeIds.includes(c.id));
 
-      document.getElementById("healthGrid").innerHTML = gaugeChecks.length
-        ? gaugeChecks.map(c => {
-            const col = healthColor(c.status);
+      const gaugeCard = (c, name) => c
+        ? `<div class="gauge-card">
+            ${miniDonutSvg(Number(c.percent) || 0, healthColor(c.status), `${Math.round(Number(c.percent) || 0)}%`)}
+            <div class="gauge-name">${name}</div>
+            <div class="gauge-sub">${c.detail}</div>
+          </div>`
+        : "";
+      document.getElementById("healthCpu").innerHTML = gaugeCard(cpuCheck, "CPU") + gaugeCard(memCheck, "メモリ");
+
+      document.getElementById("healthGrid").innerHTML = diskChecks.length
+        ? diskChecks.map(c => {
             const pct = Number(c.percent) || 0;
+            const freeMatch = String(c.value || "").match(/空き\s*([0-9.]+)\s*GB/);
+            const freeText = freeMatch ? `${Math.round(Number(freeMatch[1]))}` : "-";
             return `
               <div class="gauge-card">
-                ${miniDonutSvg(pct, col, `${Math.round(pct)}%`)}
+                ${diskPieSvg(pct, freeText)}
                 <div class="gauge-name">${c.name}</div>
-                <div class="gauge-sub">${c.id === "cpu" ? c.detail : c.value}</div>
+                <div class="pie-legend">
+                  <span><i style="background:var(--muted)"></i>使用 ${Math.round(pct)}%</span>
+                  <span><i style="background:var(--ok)"></i>空き ${Math.round(100 - pct)}%</span>
+                </div>
+                <div class="gauge-sub">${c.value}</div>
               </div>
             `;
           }).join("")
@@ -1109,13 +1264,26 @@
         healEventsEl.style.display = "none";
       }
 
-      // Sort tasks: running first, then stopped, then done
-      const order = { running: 0, stopped: 1, done: 2 };
-      const sorted = [...tasks].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+      // 優先順位（ユーザー決定）: おみくじ文庫 → そらから（ルビ完了後）→ ランデヴーラジオ → 見知らぬ駅
+      const PRIORITY = [
+        "omikuji-v2-build",
+        "omikuji-ruby",
+        "grok-omikuji-ruby-overlay",
+        "codex-sorakara-flap-audit",
+        "personal-radio",
+        "mishiranu-stations",
+        "mishiranu-readings",
+        "mishiranu-wave2",
+      ];
+      const rank = (id) => {
+        const i = PRIORITY.indexOf(id);
+        return i < 0 ? 1000 : i;
+      };
+      const sorted = [...tasks].sort((a, b) => rank(a.id) - rank(b.id) || String(a.title).localeCompare(String(b.title), "ja"));
 
       const grid = document.getElementById("taskGrid");
       grid.innerHTML = "";
-      for (const t of sorted) {
+      sorted.forEach((t, idx) => {
         const card = document.createElement("article");
         const stClass = t.status === "running" ? "is-running" : (t.status === "stopped" ? "is-stopped" : "is-done");
         card.className = `card ${stClass}`;
@@ -1125,7 +1293,10 @@
             <div class="donut-wrap" data-donut></div>
             <div class="card-info">
               <div class="card-top">
-                <h3 class="card-title">${shortTitle(t.title)}</h3>
+                <div class="card-title-wrap">
+                  <span class="prio">${idx + 1}</span>
+                  <h3 class="card-title">${shortTitle(t.title)}</h3>
+                </div>
                 <span class="badge ${t.status}">${statusLabel(t.status)}</span>
               </div>
               <div class="count-line">
@@ -1151,7 +1322,7 @@
         `;
         renderDonut(card.querySelector("[data-donut]"), t.percent, t.status, `${t.percent.toFixed(1)}%`);
         grid.appendChild(card);
-      }
+      });
 
       // Watchers & Foreground repos (collapsed by default)
       const watchers = data.watchers || [];

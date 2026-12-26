@@ -390,7 +390,8 @@ def collect_watchers() -> list[dict]:
 
 def collect_agy_quota() -> list[dict]:
     """Read current Antigravity CLI quota remaining percentages."""
-    agy_bin = "/opt/homebrew/bin/agy"
+    import shutil
+    agy_bin = shutil.which("agy") or os.path.expanduser("~/.local/bin/agy")
     if not os.path.exists(agy_bin):
         return []
     try:
@@ -651,7 +652,7 @@ def upload_to_sakura() -> None:
         pass
     ftp.cwd("ops")
 
-    for fname in ("index.html", "status.json"):
+    for fname in ("index.html", "status.json", "org-chart.html"):
         fpath = OPS_DIR / fname
         if fpath.exists():
             with fpath.open("rb") as f:
@@ -728,14 +729,7 @@ def _handle_request(job: str) -> str:
         return " / ".join(msgs)
 
     if job == "omikuji-explanations":
-        if pgrep_running(r"explanations_claude_auto\.py"):
-            return "AI解説は稼働中"
-        if c5 > 0 and cw > 0:
-            _start_detached(["/usr/bin/python3", "-u", "scripts/explanations_claude_auto.py",
-                             "--model", "claude-sonnet-5-5-medium", "--batch-size", "3", "--timeout", "300"],
-                            omikuji, omikuji / "docs" / "omikuji" / "explanations_claude.log")
-            return f"AI解説を起動（Claude/GPT 5時間枠 {c5}%）"
-        return f"AI解説は枠切れのため待機（Claude/GPT 5時間枠 {c5}%・週間 {cw}%）"
+        return "AI解説文章は行いません（2026-12-26 決定）"
 
     if job in ("mishiranu-readings", "mishiranu-stations", "mishiranu-wave2"):
         if g5 <= 0:
@@ -1165,7 +1159,14 @@ def _finder_free_gb(path: Path) -> float | None:
     try:
         out = subprocess.run(["osascript", "-l", "JavaScript", "-e", jxa],
                              capture_output=True, text=True, timeout=15).stdout.strip()
-        return round(float(out) / GB, 1) if out else None
+        if not out:
+            return None
+        bytes_free = float(out)
+        # 外付け APFS（Lagado SSD など）ではこのキーが 0 を返す。0 は「取得できなかった」とみなし、
+        # 呼び出し側がすぐ使える空き（statvfs）へ落とす。
+        if bytes_free <= 0:
+            return None
+        return round(bytes_free / GB, 1)
     except Exception:
         return None
 
@@ -1230,12 +1231,66 @@ def _schedule_metric(now: datetime) -> dict:
         return {"id": "schedule", "name": "予定・インボックス", "status": "ok", "value": "確認済", "detail": "読込スキップ"}
 
 
+def _memory_metric() -> dict:
+    """macOS のメモリ使用量。空き＋inactive＋投機＋パージ可能を『すぐ使える』とみなす。"""
+    total = int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True).strip())
+    vm = subprocess.check_output(["vm_stat"], text=True)
+    page = 16384
+    m = re.search(r"page size of (\d+) bytes", vm)
+    if m:
+        page = int(m.group(1))
+
+    def pages(label: str) -> int:
+        hit = re.search(rf"^{re.escape(label)}:\s+(\d+)", vm, re.M)
+        return int(hit.group(1)) if hit else 0
+
+    free = pages("Pages free")
+    inactive = pages("Pages inactive")
+    speculative = pages("Pages speculative")
+    purgeable = pages("Pages purgeable")
+    compressed = pages("Pages occupied by compressor")
+    avail = (free + inactive + speculative + purgeable) * page
+    used = max(0, total - avail)
+    used_pct = (used / total * 100.0) if total else 0.0
+
+    swap_used_mb = 0.0
+    try:
+        swap = subprocess.check_output(["sysctl", "-n", "vm.swapusage"], text=True)
+        sm = re.search(r"used\s*=\s*([0-9.]+)M", swap)
+        if sm:
+            swap_used_mb = float(sm.group(1))
+    except Exception:
+        pass
+
+    if used_pct >= 95 or swap_used_mb >= 8192:
+        status = "error"
+    elif used_pct >= 85 or swap_used_mb >= 2048:
+        status = "warn"
+    else:
+        status = "ok"
+
+    used_gb = used / (1024 ** 3)
+    total_gb = total / (1024 ** 3)
+    avail_gb = avail / (1024 ** 3)
+    detail = f"使用 {used_gb:.1f} / {total_gb:.0f} GB"
+    return {
+        "id": "memory",
+        "name": "メモリ",
+        "status": status,
+        "percent": round(used_pct, 1),
+        "value": f"{used_pct:.0f}%",
+        "detail": detail,
+    }
+
+
 def collect_system_health(now: datetime) -> dict:
     """30分おきに CPU・ディスク・ネットワーク・予定を確認し、異常時だけ iPhone に通知する。"""
     state = _load_health_state()
     last_ts = float(state.get("last_health_ts", 0))
     now_ts = now.timestamp()
-    due = (now_ts - last_ts) >= 1800 or not state.get("last_health_result")
+    cached = state.get("last_health_result") or {}
+    cached_ids = {c.get("id") for c in (cached.get("checks") or []) if isinstance(c, dict)}
+    due = (now_ts - last_ts) >= 1800 or not cached or "memory" not in cached_ids
 
     if not due:
         return state["last_health_result"]
@@ -1260,9 +1315,17 @@ def collect_system_health(now: datetime) -> dict:
     except Exception as e:
         checks.append({"id": "cpu", "name": "CPU", "status": "warn", "percent": 0, "value": "-", "detail": str(e)[:40]})
 
+    # 1b. メモリ使用量（使用中 = 総量 − 空き − 回収できるキャッシュ）
+    try:
+        checks.append(_memory_metric())
+    except Exception as e:
+        checks.append({"id": "memory", "name": "メモリ", "status": "warn", "percent": 0, "value": "-", "detail": str(e)[:40]})
+
     # 2. ディスク（内蔵 SSD & 外付け Lagado SSD）
     checks.append(_disk_metric(Path("/"), "内蔵 SSD"))
     checks.append(_disk_metric(Path("/Volumes/Lagado SSD"), "Lagado SSD", warn_pct=88.0, crit_pct=94.0))
+    # Time Machine は空きが減っても古いバックアップを消して回すので、警告は高めに置く
+    checks.append(_disk_metric(Path("/Volumes/buffalo_4T"), "buffalo_4T", warn_pct=95.0, crit_pct=98.0))
 
     # 3. ネットワーク疎通
     net_ok = False
@@ -1414,6 +1477,25 @@ def record_disk_history(now: datetime) -> dict:
     }
 
 
+def collect_morning_briefing(now: datetime) -> dict:
+    """秘書の朝連絡と同じ内容を、ops 画面用に集める。"""
+    path = Path.home() / ".lagado" / "secretary-board" / "morning_notice.py"
+    try:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("morning_notice", path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("morning_notice.py を読めません")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        payload = mod.briefing_payload(now.date())
+        if isinstance(payload, dict):
+            return payload
+    except Exception as e:
+        return {"date": now.date().isoformat(), "title": "秘書 · 朝の連絡", "items": [], "error": str(e)}
+    return {"date": now.date().isoformat(), "title": "秘書 · 朝の連絡", "items": [], "error": "形式が不正です"}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upload", action="store_true", help="Upload ops-dashboard/ to lagado.jp/ops/")
@@ -1429,7 +1511,6 @@ def main() -> None:
     tasks = collect_grok_tasks() + [
         collect_omikuji_v2_build(),
         collect_omikuji_ruby(),
-        collect_omikuji_explanations(),
         collect_mishiranu_stations(),
         collect_mishiranu_readings(),
         collect_mishiranu_wave2(),
@@ -1441,6 +1522,7 @@ def main() -> None:
     self_heal = run_self_heal(now)
     health = collect_system_health(now)
     disk_trend = record_disk_history(now)
+    morning = collect_morning_briefing(now)
     annotate_stop_reasons(tasks, quotas)
     annotate_etas(tasks, quotas, now)
 
@@ -1450,6 +1532,7 @@ def main() -> None:
         "overall": {
             "percent": round(overall_pct, 1),
         },
+        "morningBriefing": morning,
         "tasks": tasks,
         "quotas": quotas,
         "health": health,

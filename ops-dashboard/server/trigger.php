@@ -6,7 +6,7 @@ header('X-Robots-Tag: noindex, nofollow');
 
 const OPS_SALT = '82c6220d2cdebb6765c9fe10526fd61d';
 const OPS_PASS_SHA256 = '26bd2089cdcc5e2dc1360c5f44ac8f6fc3a3c7ebff88643b303ed587f86b7995';
-const OPS_ALLOWED = ['omikuji-ruby', 'omikuji-explanations', 'mishiranu-stations', 'mishiranu-readings', 'mishiranu-wave2'];
+const OPS_ALLOWED = ['omikuji-ruby', 'mishiranu-stations', 'mishiranu-readings', 'mishiranu-wave2'];
 const OPS_QUEUE = __DIR__ . '/queue.json';
 const OPS_COOLDOWN = 60;
 
