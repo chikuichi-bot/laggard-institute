@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac mini 移行ガイド</title>
+<style>
+  :root { --bg:#f5f6f4; --card:#fff; --ink:#1c2321; --sub:#5a6562; --line:#dfe4e1; --green:#0f766e; --green-bg:#ecf7f5; --red:#b42318; --red-bg:#fdf1ef; --night:#17233a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); line-height:1.75; font-family:-apple-system,"Hiragino Sans","Yu Gothic",sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); }
+  .bar { max-width:880px; margin:auto; padding:12px 20px; display:flex; align-items:center; gap:16px; }
+  .bar strong { white-space:nowrap; }
+  progress { flex:1; height:10px; accent-color:var(--green); }
+  #count { font-variant-numeric:tabular-nums; font-size:14px; color:var(--sub); white-space:nowrap; }
+  main { max-width:880px; margin:auto; padding:32px 20px 80px; }
+  h1 { font-size:28px; line-height:1.4; margin:0 0 8px; }
+  h2 { font-size:21px; margin:48px 0 4px; }
+  .lead, .goal { color:var(--sub); margin:0 0 16px; }
+  .next { background:var(--green); color:#fff; border-radius:12px; padding:16px 20px; margin:24px 0; }
+  .next small { display:block; opacity:.85; }
+  .next a { color:#fff; font-weight:700; font-size:18px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:15px; }
+  th, td { text-align:left; vertical-align:top; padding:12px 14px; border-bottom:1px solid var(--line); }
+  tr:last-child td { border-bottom:0; }
+  th { font-size:13px; color:var(--sub); font-weight:600; }
+  .task { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:10px 0; scroll-margin-top:72px; }
+  .task label { display:flex; gap:12px; font-weight:700; cursor:pointer; }
+  .task input { width:20px; height:20px; margin:4px 0 0; flex:none; accent-color:var(--green); }
+  .task .body { margin-left:32px; font-size:15px; }
+  .task p { margin:6px 0 0; }
+  .task.done { background:var(--green-bg); }
+  .task.done label { color:var(--sub); text-decoration:line-through; }
+  .where { display:inline-block; font-size:12px; font-weight:600; color:var(--green); border:1px solid currentColor; border-radius:6px; padding:0 7px; margin-top:6px; }
+  details { margin:10px 0; border:1px solid var(--line); border-radius:8px; padding:8px 12px; background:var(--bg); font-size:14px; }
+  summary { cursor:pointer; }
+  summary b { margin-right:8px; }
+  details ul { margin:6px 0 0; padding-left:20px; }
+  .stop { border-left:3px solid var(--red); background:var(--red-bg); color:var(--red); padding:8px 12px; }
+  .cmd { display:flex; gap:10px; align-items:flex-start; background:#1c2321; color:#eef2f0; border-radius:8px; padding:10px 12px; margin-top:10px; }
+  .cmd code { flex:1; min-width:0; font:13px/1.6 ui-monospace,Menlo,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .cmd button { font:inherit; font-size:12px; border:1px solid #6d7976; background:transparent; color:inherit; border-radius:6px; padding:3px 10px; cursor:pointer; white-space:nowrap; }
+  .flow { display:grid; grid-template-columns:1fr auto 1.2fr auto 1fr; align-items:center; gap:10px; margin:16px 0; }
+  .node { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; font-size:14px; height:100%; }
+  .node b { display:block; font-size:16px; }
+  .node.hub { background:var(--night); color:#fff; border-color:var(--night); }
+  .arrow { color:var(--sub); font-size:20px; }
+  .reset { margin-top:40px; background:none; border:1px solid var(--line); border-radius:8px; padding:8px 14px; color:var(--sub); font:inherit; font-size:14px; cursor:pointer; }
+  @media (max-width:640px) {
+    h1 { font-size:23px; }
+    .flow { grid-template-columns:1fr; }
+    .arrow { transform:rotate(90deg); text-align:center; }
+    .task .body { margin-left:0; }
+    table, tbody, tr, td { display:block; } thead { display:none; }
+    td { border:0; padding:4px 14px; } td:first-child { font-weight:700; padding-top:12px; } td:last-child { padding-bottom:12px; border-bottom:1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header><div class="bar"><strong>Mac mini 移行</strong><progress id="prog" value="0" max="1" aria-label="全体の進み具合"></progress><span id="count"></span></div></header>
+<main>
+  <h1>安全に移して、寝ている間も働く Mac にする</h1>
+  <p class="lead">上から順に進めます。0〜6 が引っ越し、7 がパワーアップです。チェックはこのブラウザに保存されます。</p>
+  <div class="next"><small>次にやること</small><a id="next" href="#"></a></div>
+
+  <div id="phases"></div>
+  <button class="reset" id="reset">チェックをすべて外す</button>
+</main>
+
+<script>
+const M = '~/Projects/laggard-institute/scripts/migration';
+const phases = [
+ { t:'0. 到着前に Neo で済ませる', g:'まず Cursor と Grok Build を iCloud に保存します。それが終わってから、Lagado SSD を空にし、Neo の控えを buffalo に取ります。', k:[
+  { id:'icloud0', t:'Cursor と Grok Build を iCloud に保存する（最初の一歩）', w:'Neo（Terminal.app）', d:'Cursor と Grok Build を ⌘Q で終了し、Terminal.app を開いてから実行します。Cursor の中のターミナルでは実行しないでください。Cursor の約124GB と Grok Build の約52GB を、iCloud の「LagadoBackup／移行前_日付」に2GBずつ書きます。Neo の空きが少ないので、手元には大きなファイルを作りません。途中で止まったら、同じ名前の控えを消してからやり直します。Neo はスリープさせないでください。', s:'時間がかかります（数時間〜）。この間は Neo で Cursor と Grok Build を使えません。', c:`caffeinate -dimsu bash ${M}/backup_to_icloud.sh` },
+  { id:'icloudwait', t:'iCloud への送信が終わったことを確かめる', w:'Neo（Finder）', d:'Finder で iCloud Drive →「LagadoBackup」→「移行前_日付」を開き、すべてのファイルに雲のマークが残っていないことを確かめます。ターミナルの最後の行にも「完了」が出ていることを見ます。', s:'送信が終わるまで、Lagado SSD の消去には進まないでください。' },
+  { id:'finder', t:'Finder のコピーが終わるまで待つ', w:'Neo', d:'Lagado SSD から buffalo へのコピーです。終わるまで、ケーブルを抜かず、Neo も閉じません。「同じ名前の項目があります」と出たら「両方とも残す」を選びます。' },
+  { id:'clash', t:'同じ名前の動画を1つ改名する', w:'Neo', d:'Lagado SSD の「２０２３０4」フォルダに、大文字と小文字だけが違う同名ファイルが1組あります（末尾が「TOKYO Motion (1).mp4」）。buffalo では同じ名前として扱われ、片方が上書きされます。残したいなら、片方の名前を変えてください。' },
+  { id:'lagado', t:'足りない分を埋めて、照合する', w:'Neo のターミナル', d:'下のコマンドを貼り、最後に半角スペースを1つ入れます。続けて、Finder でコピーした先のフォルダをターミナルにドラッグし、Enter を押します。Finder で移した分は飛ばし、足りない分だけコピーして、全ファイルの件数とサイズを比べます。', c:`bash ${M}/copy_lagado_to_buffalo.sh`, s:'「照合OK」が出るまで、次へ進みません。' },
+  { id:'erase', t:'Lagado SSD を消去して空ける', w:'Neo', d:'ディスクユーティリティで Lagado SSD を選び、「消去」を押します。名前は「Lagado SSD」のまま、フォーマットは APFS にします。名前を変えると、後のコマンドが動きません。', s:'「照合OK」が出てから行います。消す相手が buffalo_4T ではなく Lagado SSD（1TB）なのも確かめてください。消すと元に戻せません。Neo の中にある Cursor と Grok Build は、この作業では消えません。' },
+  { id:'link', t:'Lagado SSD を速い接続に直す', w:'Neo', d:'ハブの別の差し込み口か、USB 3 対応の別ケーブルに替えます。下のコマンドで「Extreme SSD」の Link Speed が 5 Gb/s か 10 Gb/s になれば成功です。480 Mb/s のままなら、まだ遅い接続です。抜く前に Finder で「取り出す」を押してください。', c:`system_profiler SPUSBHostDataType | grep -E "Extreme SSD|HD-ADU3|Link Speed"` },
+  { id:'backupssd', t:'空になった Lagado SSD にも Neo の控えを取る', w:'Neo のターミナル', d:'iCloud に加えて、空いた Lagado SSD にも Cursor・Grok Build（約200GB）・ルール・スキル・自動ジョブ・Projects を保存しておきます。先に Cursor と Grok Build を ⌘Q で終了します。到着日の最新保存（手順2）は同じ場所への上書き更新になるので、2回目は変わった分だけで速く終わります。', c:`bash ${M}/backup_critical.sh "/Volumes/Lagado SSD"`, s:'認証ファイルも入るので、Lagado SSD は人に貸さないでください。' },
+  { id:'backup', t:'Neo の控えを buffalo に取る', w:'Neo のターミナル', d:'これで iCloud・Lagado SSD・buffalo の3か所に控えがそろいます。到着までに Neo が壊れたときの保険です。先に Cursor と Grok Build を ⌘Q で終了します。', c:`bash ${M}/backup_critical.sh "/Volumes/buffalo_4T"`, s:'認証ファイルも入るので、buffalo は人に貸さないでください。' },
+  { id:'gear', t:'画面・キーボード・マウスを用意する', w:'買い物・確認', d:'Mac mini には付いていません。最初の設定に必要です。画面は HDMI のあるテレビでも使えます。設定が済めば、Neo から画面共有で操作できます。' },
+ ]},
+ { t:'1. 到着日の初期設定', g:'Neo や iPhone から Mac mini に入れる状態にします。', k:[
+  { id:'user', t:'アカウント名を「awaashima」にする', w:'Mac mini', d:'最初の設定画面で出る「アカウント名」です。Neo と同じにすると、履歴と自動ジョブの保存場所がそのまま合います。後から変えるのは大変なので、ここだけは慎重に。', s:'Cursor と Grok Build は、まだ入れません。' },
+  { id:'os', t:'macOS を最新にして、iCloud にサインインする', w:'Mac mini', d:'Neo は macOS 27.2.1 です。同じか、それより新しくします。' },
+  { id:'power', t:'眠らず、停電後に自動で起動するようにする', w:'Mac mini', d:'システム設定 → エネルギー で、自動スリープを止め、「停電後に自動的に起動」をオンにします。できれば Wi‑Fi ではなく有線 LAN でつなぎます。' },
+  { id:'remote', t:'Tailscale・画面共有・リモートログインを使えるようにする', w:'Mac mini', d:'Tailscale は Neo と iPhone にはもう入っているので、Mac mini にだけ入れます。App Store ではなく tailscale.com の Mac 版を使い、同じアカウントでログインして、ログイン時に開く設定にします。次に システム設定 → 一般 → 共有 で「画面共有」と「リモートログイン」をオンにします。最後に iPhone の Wi‑Fi を切り、外の回線からつながるか試します。' },
+  { id:'reboot', t:'再起動したあとの入り方を練習する', w:'Mac mini と Neo', d:'ディスクの暗号化（FileVault）がオンだと、再起動の直後は Tailscale が動きません。同じ家の中の Neo から SSH で入り、パスワードを入れると起動が進みます。そのあと画面共有でログインすると、Tailscale と自動ジョブが動き出します。家を空ける前に一度試してください。', c:'ssh awaashima@<Mac mini の家の中の IP アドレス>' },
+ ]},
+ { t:'2. Neo から Mac mini へ引っ越す', g:'この5つは同じ日に続けて行います。始めたら、終わるまで Neo で Cursor と Grok Build を使いません。', k:[
+  { id:'stop', t:'Neo の自動ジョブを止める', w:'Neo のターミナル', d:'自作の 29 個を止めます。先に止めるのは、保存したあとに Neo 側だけ中身が進むのと、Mac mini との二重実行を防ぐためです。設定ファイルは残るので、最後に --undo を付ければ元に戻せます。', c:`bash ${M}/stop_neo_jobs.sh` },
+  { id:'final', t:'最新のデータを Lagado SSD に保存する', w:'Neo のターミナル', d:'到着前の控えには、その後の会話が入っていません。ここで最新の状態を取り直します。先に Cursor と Grok Build を ⌘Q で終了します。約200GB あり、遅い接続（480Mb/s）のままだと約1時間半かかります。', c:`bash ${M}/backup_critical.sh "/Volumes/Lagado SSD"` },
+  { id:'cert', t:'Apple の証明書と秘密鍵を Neo から書き出す', w:'Neo', d:'App Store に出すときに必要な証明書は、Neo の「キーチェーンアクセス」の中にしかありません。「ログイン」→「自分の証明書」で、Apple Development と Apple Distribution の証明書を選び、右クリックして「書き出す」を選びます。形式は .p12 にして、パスワードを付けます。保存先は Lagado SSD と buffalo の両方の「Mac移行_秘密情報」フォルダです。iCloud には置きません。', s:'.p12 には秘密鍵が入っています。パスワードはチャットやこのガイドに書かず、紙かパスワード管理アプリに保管してください。', c:'mkdir -p "/Volumes/Lagado SSD/Mac移行_秘密情報" "/Volumes/buffalo_4T/Mac移行_秘密情報" && open -a "キーチェーンアクセス"' },
+  { id:'restore', t:'Lagado SSD を Mac mini に直接つなぎ、復元する', w:'Mac mini のターミナル', d:'先に システム設定 → プライバシーとセキュリティ → フルディスクアクセス で、ターミナルをオンにします。アカウント名が違う場合や、バックアップが未完了の場合は自動で中止します。SSD に問題があれば、コマンドの「Lagado SSD」を2か所とも「buffalo_4T」に替えると、到着前の控えから戻せます。アプリより先に戻すのは、空のデータとぶつからないようにするためです。', c:`bash "/Volumes/Lagado SSD/Mac移行_重要データ/home/Projects/laggard-institute/scripts/migration/restore_to_mini.sh" "/Volumes/Lagado SSD"` },
+  { id:'apps', t:'Cursor と Grok Build を入れ、履歴を確かめる', w:'Mac mini', d:'古い会話を3つ開き、ルールとスキルも出ているか見ます。欠けていたら、ここで止めて相談してください。Neo に元のデータが残っています。問題がなければ、新しい会話はこれから Mac mini で始めます。' },
+ ]},
+ { t:'3. 開発環境を作る', g:'Neo では重かったシミュレーターを使えるようにします。', k:[
+  { id:'certload', t:'書き出した証明書を Mac mini に読み込む', w:'Mac mini', d:'「Mac移行_秘密情報」の .p12 をダブルクリックし、保存先は「ログイン」を選びます。パスワードを入れると、証明書が Mac mini に入ります。次に Xcode の 設定 → アカウント で、Apple ID を追加します。', s:'読み込んだあとも、Lagado SSD 側の秘密情報は手順6で消すまで残しておきます。buffalo 側は消しません。' },
+  { id:'tools', t:'Homebrew と、Neo で使っていた道具を入れる', w:'Mac mini のターミナル', d:'Neo の道具の一覧（Brewfile）は手順2で戻っています。それを読んで、まとめて入れます。', c:'/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" && eval "$(/opt/homebrew/bin/brew shellenv)" && brew bundle --file ~/Brewfile && brew install node gh' },
+  { id:'github', t:'GitHub にログインする', w:'Mac mini のターミナル', d:'ログイン情報は移らないので、入れ直します。画面の案内に沿って進み、SSH の鍵を作るか聞かれたら「はい」を選びます。これで保存（push）できるようになります。', c:'gh auth login --hostname github.com --git-protocol ssh --web && gh auth setup-git' },
+  { id:'rssh', t:'Neo の Cursor から、Mac mini の中身を編集する', w:'Neo と Mac mini', d:'Neo の Cursor で「Remote-SSH: Connect to Host」を選び、Mac mini の Tailscale 名を入れて接続します。編集・保存・ビルドは Mac mini の中で動くので、Neo の性能には左右されません。先に Neo で鍵を渡しておくと、毎回のパスワード入力が要りません。', s:'Mac mini で リモートログイン がオンになっている必要があります（手順1）。', c:'ssh-copy-id awaashima@<Mac mini の Tailscale 名>' },
+  { id:'sims', t:'Xcode と Android Studio を入れ、同時に動かす', w:'Mac mini', d:'iPhone と Android を1台ずつ起動し、どれか1つのアプリをビルドします。node_modules は移していないので、Web のプロジェクトでは最初に npm install が必要です。' },
+  { id:'tm', t:'Time Machine の保存先を決める', w:'Mac mini', d:'buffalo は古い形式（HFS+）なので、Time Machine に指定すると消去を求められることがあります。', s:'「消去」と出たら必ずキャンセル。990GB はここにしかないので、すべて失います。専用の区画を作ってから設定します。' },
+ ]},
+ { t:'4. 自動ジョブを Mac mini で動かす', g:'Neo の29個は手順2で止めてあります。Mac mini で動かすものだけを選び、起動します。', k:[
+  { id:'triage', t:'29個のジョブを「移す・止める・要確認」に分ける', w:'Mac mini', d:'下の表は、すでに判断を入れたものです。「要確認」の9個だけ、あなたが決めてください。決めたら、リポジトリの scripts/migration/jobs_triage.tsv の判定欄を「移す」か「止める」に書き換えます。', h:`<details open><summary><b>移す（16個）</b>Mac mini で常時動かす</summary><ul>
+<li>秘書：LINE 連携、外部公開トンネル、朝と夕方の通知、秘書ボード、朝の AI ニュース、夜勤の整理、偶然の発見（収集と朝の通知）、ゆるメモの質問通知</li>
+<li>制作：Jules の夜間バグチェック、ops 画面の更新</li>
+<li>AI と Cursor：Ollama（ローカル AI）、Cursor の承認待ちの監視、Cursor の月次 iCloud 控え</li>
+<li>メモ：Apple Notes の同期</li>
+</ul></details>
+<details><summary><b>止める（4個）</b>役目が終わった、または Mac mini では不要</summary><ul>
+<li>Neo の Cursor 監視（cursor-state-vscdb-now）</li>
+<li>平安蚤の市の受付終了（12月12日に済み）と、次回日の繰り上げ（12月16日に済み）</li>
+<li>Neo の起動維持（Mac mini は電源設定で代わる）</li>
+</ul></details>
+<details><summary><b>要確認（9個）</b>あなたが決める</summary><ul>
+<li>Cursor の控えを外付けの「Neo」へ取る（cursor-neo-backup）：Mac mini の控えで足りるか</li>
+<li>AI の利用枠の管理（ai_quota_orchestrator）：Neo の枠を見ているので、Mac mini で動かすか</li>
+<li>Mac Studio の在庫監視・メルカリ監視：Mac mini を買った今も必要か</li>
+<li>本の在庫監視（nikoniko）</li>
+<li>daraku の自動保存：Git に自動で記録するため、Neo と二重にならないか</li>
+<li>mishiranu の着地の再開・読みの自動化（2つ）</li>
+<li>週次の iCloud 同期（LagadoBackup）：Mac mini 側の控えと統合するか</li>
+</ul></details>` },
+  { id:'activate', t:'「移す」のジョブを起動する', w:'Mac mini のターミナル', d:'最初は、コマンドの先頭に DRY_RUN=1 を付けて実行すると、対象の一覧だけが出ます。問題なければ、DRY_RUN=1 を付けずに実行します。起動したら、ops 画面が更新されるか、朝に秘書の通知が来るかを確かめてから次へ進みます。', c:`bash ${M}/activate_mini_jobs.sh` },
+ ]},
+ { t:'5. 3か所目の控えを iCloud に作る', g:'Mac mini、buffalo、iCloud の3か所がそろいます。', k:[
+  { id:'cloudcursor', t:'Cursor の月次バックアップを確かめる', w:'iCloud Drive', d:'Cursor 本体は、毎月のジョブがすでに分割して保存しています。最新は12月1日分です。LagadoBackup フォルダに1月分が増えれば、引き継ぎ成功です。' },
+  { id:'cloudgrok', t:'Grok Build の会話を分割して保存する', w:'Mac mini のターミナル', d:'こちらはまだ iCloud にありません。Grok Build を終了してから実行します。', c:'D=~/Library/Mobile\\ Documents/com~apple~CloudDocs/LagadoBackup/Grok-$(date +%F); mkdir -p "$D" && tar -czf - -C ~ .grok | split -b 10g - "$D/grok.tgz."' },
+ ]},
+ { t:'6. Lagado SSD を素材置き場にする', g:'Mac mini が1〜2週間、問題なく動いてからにします。', k:[
+  { id:'usessd', t:'運び終えたデータを SSD から消し、つないだままにする', w:'Mac mini', d:'Lagado SSD の「Mac移行_重要データ」と「Mac移行_秘密情報」フォルダをゴミ箱に入れます。buffalo 側の同じ控えは残します。空いた SSD は、完成済みの作品や動画の置き場にします。同じ控えは buffalo にも残っています。' },
+ ]},
+ { t:'7. パワーアップ', g:'引っ越しが落ち着いたら、効果の大きい順に1つずつ足します。', flow:true, k:[
+  { id:'tmux', t:'外で頼んだ作業が、切れても続くようにする', w:'Mac mini', d:'tmux という小さな道具を使います。電波が切れても Neo を閉じても、Mac mini の中では作業が続き、同じ画面に戻れます。', c:'brew install tmux && tmux new -A -s work' },
+  { id:'night', t:'夜のバグチェックに、実際の起動テストを足す', w:'Mac mini', d:'いまの Jules はコードを読んで調べます。Mac mini では、その日に変えたアプリをビルドし、シミュレーターで開いて画面を撮るところまで夜のうちに行います。' },
+  { id:'morning', t:'朝の通知を1通にまとめる', w:'Mac mini', d:'夜のビルド結果、止まったジョブ、ディスクの空き、最後にバックアップした日を、1通で iPhone に送ります。異常があれば先頭に出します。' },
+  { id:'drill', t:'月に1回、控えから戻す練習をする', w:'Mac mini', d:'バックアップから古い会話を1つ開いてみます。開けて初めて、控えがあると言えます。' },
+ ]},
+];
+
+const KEY = 'mac_mini_migration_v5';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const all = phases.flatMap(p => p.k);
+const root = document.getElementById('phases');
+
+for (const p of phases) {
+  const s = el('section');
+  s.append(el('h2', '', p.t), el('p', 'goal', p.g));
+  if (p.flow) {
+    const f = el('div', 'flow');
+    f.innerHTML = '<div class="node"><b>Neo・iPhone</b>どこからでも頼む、確かめる</div><div class="arrow">→</div><div class="node hub"><b>Mac mini</b>昼は頼まれた制作、夜はビルドと点検</div><div class="arrow">→</div><div class="node"><b>朝の iPhone</b>結果が1通で届く</div>';
+    s.append(f);
+  }
+  for (const k of p.k) {
+    const box = el('div', 'task'); box.id = k.id;
+    const label = el('label'), input = el('input'); input.type = 'checkbox'; input.checked = !!saved[k.id];
+    label.append(input, el('span', '', k.t));
+    const body = el('div', 'body');
+    body.append(el('span', 'where', k.w), el('p', '', k.d));
+    if (k.s) body.append(el('p', 'stop', k.s));
+    if (k.h) body.insertAdjacentHTML('beforeend', k.h);
+    if (k.c) {
+      const c = el('div', 'cmd'), b = el('button', '', 'コピー');
+      b.onclick = async () => { try { await navigator.clipboard.writeText(k.c); b.textContent = 'コピーしました'; } catch { getSelection().selectAllChildren(c.firstChild); b.textContent = '⌘C で'; } setTimeout(() => b.textContent = 'コピー', 1500); };
+      c.append(el('code', '', k.c), b); body.append(c);
+    }
+    input.onchange = () => { saved[k.id] = input.checked; localStorage.setItem(KEY, JSON.stringify(saved)); update(); };
+    box.append(label, body); s.append(box);
+  }
+  root.append(s);
+}
+function update() {
+  const done = all.filter(k => saved[k.id]).length, next = all.find(k => !saved[k.id]);
+  for (const k of all) { const b = document.getElementById(k.id); b.classList.toggle('done', !!saved[k.id]); b.querySelector('input').checked = !!saved[k.id]; }
+  document.getElementById('prog').value = done / all.length;
+  document.getElementById('count').textContent = `${done} / ${all.length}（${Math.round(done / all.length * 100)}%）`;
+  const a = document.getElementById('next');
+  a.textContent = next ? next.t : 'すべて終わりました'; a.href = next ? '#' + next.id : '#';
+}
+document.getElementById('reset').onclick = () => { if (confirm('チェックをすべて外しますか？')) { saved = {}; localStorage.removeItem(KEY); update(); } };
+update();
+</script>
+</body>
+</html>

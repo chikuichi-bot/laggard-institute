@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>表で創り、裏で磨く — 私の二層同時進行 AI ワークフロー</title>
+  <meta name="description" content="AIを表（リアルタイム創作）と裏（常時データ熟成）の二層で同時進行させる個人開発ワークフローを、動く図解でわかりやすく紹介。" />
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg-soft: #0f1522;
+      --card: #131a29;
+      --card-hi: #192338;
+      --ink: #eef2f8;
+      --muted: #93a1ba;
+      --line: rgba(255, 255, 255, 0.09);
+      --front: #5ea8ff;
+      --front-glow: rgba(94, 168, 255, 0.35);
+      --front-soft: rgba(94, 168, 255, 0.14);
+      --back: #34d399;
+      --back-glow: rgba(52, 211, 153, 0.35);
+      --back-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --danger: #ff5c5c;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background:
+        radial-gradient(920px 520px at 14% -8%, rgba(94, 168, 255, 0.16), transparent 60%),
+        radial-gradient(860px 480px at 88% 6%, rgba(52, 211, 153, 0.13), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 92px;
+    }
+
+    /* Nav */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--front), var(--back));
+      box-shadow: 0 0 14px var(--front-glow);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--ink); }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.72; }
+    }
+
+    /* Hero */
+    .hero {
+      padding: 24px 0 28px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--front);
+      background: var(--front-soft);
+      border: 1px solid rgba(94, 168, 255, 0.28);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(32px, 5.2vw, 52px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+    h1 .grad-front { color: var(--front); }
+    h1 .grad-back { color: var(--back); }
+    .hero-lead {
+      max-width: 700px;
+      margin: 0 auto 24px;
+      font-size: clamp(15px, 1.9vw, 17px);
+      color: var(--muted);
+    }
+
+    /* Interactive Live Simulator */
+    .sim-shell {
+      background: linear-gradient(180deg, rgba(25, 35, 56, 0.85), rgba(15, 21, 34, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .sim-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sim-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--back-soft);
+      color: var(--back);
+    }
+    .live-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--back);
+      animation: pulse 1.4s infinite;
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sim-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sim-btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+    .sim-btn.front-btn { border-color: rgba(94, 168, 255, 0.45); color: #b7d8ff; }
+    .sim-btn.merge-btn { border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .sim-btn.quota-btn { border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+
+    .sim-svg-wrap {
+      width: 100%;
+      border-radius: 16px;
+      background: #0a0f1a;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      position: relative;
+    }
+    .sim-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Toast notification inside simulator */
+    .iphone-toast {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(18, 24, 38, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 10px 14px;
+      max-width: 280px;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .iphone-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .iphone-toast strong {
+      display: block;
+      color: var(--amber);
+      font-size: 11.5px;
+      margin-bottom: 2px;
+    }
+
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 680px) {
+      .sim-metrics { grid-template-columns: 1fr; }
+    }
+    .metric-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .metric-head strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .mini-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .mini-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+
+    /* Section Headings */
+    section {
+      margin-top: 68px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .sec-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(23px, 3.2vw, 30px);
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+    }
+    .sec-desc {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 740px;
+    }
+
+    /* Visual Case Study Cards */
+    .visual-cases {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 780px) {
+      .visual-cases { grid-template-columns: 1fr; }
+    }
+    .vcase {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .vcase-art {
+      background: #0b101d;
+      border-bottom: 1px solid var(--line);
+      padding: 16px;
+    }
+    .vcase-art svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .vcase-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vcase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vcase-head h3 { margin: 0; font-size: 19px; }
+    .vcase-tag {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .vcase-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .vcase-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    @media (max-width: 480px) {
+      .vcase-pair { grid-template-columns: 1fr; }
+    }
+    .vpill {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .vpill.f { background: rgba(94, 168, 255, 0.09); border: 1px solid rgba(94, 168, 255, 0.22); }
+    .vpill.b { background: rgba(52, 211, 153, 0.09); border: 1px solid rgba(52, 211, 153, 0.22); }
+    .vpill b { display: block; font-size: 11px; margin-bottom: 3px; }
+    .vpill.f b { color: var(--front); }
+    .vpill.b b { color: var(--back); }
+
+    /* Hardware Topology Diagram */
+    .topo-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      overflow: hidden;
+    }
+    .topo-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Animated dash helper */
+    .flow-line {
+      stroke-dasharray: 7 7;
+      animation: dashMove 1.4s linear infinite;
+    }
+    .flow-line-slow {
+      stroke-dasharray: 6 8;
+      animation: dashMove 2.2s linear infinite;
+    }
+    .flow-line-rev {
+      stroke-dasharray: 6 8;
+      animation: dashMoveRev 2s linear infinite;
+    }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+    @keyframes dashMoveRev {
+      to { stroke-dashoffset: 28; }
+    }
+
+    /* Quote */
+    .quote-box {
+      margin-top: 64px;
+      background: linear-gradient(135deg, rgba(94, 168, 255, 0.12), rgba(52, 211, 153, 0.09));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 34px 28px;
+      text-align: center;
+    }
+    .quote-box blockquote {
+      margin: 0 0 12px;
+      font-size: clamp(19px, 2.7vw, 25px);
+      font-weight: 800;
+      line-height: 1.45;
+      letter-spacing: -0.015em;
+    }
+    .quote-box p {
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 14.5px;
+      max-width: 680px;
+    }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>TWO-LAYER AI WORKFLOW</span>
+      </div>
+      <div class="nav-links">
+        <a href="#simulator">動く仕組み</a>
+        <a href="#cases">実例ビジュアル</a>
+        <a href="#hardware">Mac mini 構成図</a>
+        <a href="#philosophy">考え方</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">Visual Guide · Personal AI Production</div>
+      <h1>
+        <span class="grad-front">表で創り</span>、<span class="grad-back">裏で磨く</span>。<br />
+        二層同時進行の AI ワークフロー
+      </h1>
+      <p class="hero-lead">
+        AI を「1つのチャット画面」で使うのではなく、<strong>表（リアルタイム創作）</strong>と<strong>裏（常時データ熟成）</strong>を同時に走らせる。<br />
+        下の動く図解で、いま裏と表がどう噛み合って進んでいるか体験できます。
+      </p>
+    </header>
+
+    <!-- LIVE INTERACTIVE TWO-LAYER SIMULATOR -->
+    <div class="sim-shell" id="simulator">
+      <div class="sim-topbar">
+        <div class="sim-title">
+          <span class="live-pill">LIVE SIMULATION</span>
+          <span>表 ＆ 裏 同時進行モデル</span>
+        </div>
+        <div class="sim-controls">
+          <button class="sim-btn front-btn" id="btnFrontStep">表でアプリを1歩進める</button>
+          <button class="sim-btn merge-btn" id="btnMerge">raw/ の成果を表へ取り込む</button>
+          <button class="sim-btn quota-btn" id="btnQuota">枠上限 → 自動再開を見る</button>
+        </div>
+      </div>
+
+      <div class="sim-svg-wrap">
+        <div class="iphone-toast" id="iphoneToast">
+          <strong>iPhone 通知（ntfy）</strong>
+          <span id="toastText">枠上限を検知しました。リセット後に自動再開します。</span>
+        </div>
+
+        <svg id="simSvg" viewBox="0 0 960 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="表と裏の二層同時進行AIワークフローの動く図解">
+          <defs>
+            <linearGradient id="frontGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#5ea8ff" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#5ea8ff" stop-opacity="0.04" />
+            </linearGradient>
+            <linearGradient id="backGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#34d399" stop-opacity="0.04" />
+            </linearGradient>
+            <filter id="glowBlue" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" result="b" />
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glowGreen" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" result="b" />
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Foreground Zone -->
+          <rect x="20" y="18" width="920" height="150" rx="16" fill="url(#frontGrad)" stroke="rgba(94,168,255,0.32)" stroke-width="1.2" />
+          <text x="38" y="44" fill="#5ea8ff" font-size="12" font-weight="700" letter-spacing="1">FOREGROUND · 表の層（リアルタイム創作）</text>
+          <text id="frontStatusText" x="920" y="44" text-anchor="end" fill="#b7d8ff" font-size="12" font-weight="600">UI の手触りを対話しながら調整中…</text>
+
+          <!-- Foreground Nodes -->
+          <g transform="translate(50, 68)">
+            <rect width="165" height="76" rx="14" fill="#131c2e" stroke="#5ea8ff" stroke-width="1.5" />
+            <text x="82" y="34" text-anchor="middle" fill="#eef2f8" font-size="14" font-weight="700">自分（人間）</text>
+            <text x="82" y="55" text-anchor="middle" fill="#93a1ba" font-size="11.5">ひらめき・判断・確認</text>
+          </g>
+          <g transform="translate(365, 68)">
+            <rect width="215" height="76" rx="14" fill="#131c2e" stroke="#5ea8ff" stroke-width="1.5" />
+            <text x="107" y="34" text-anchor="middle" fill="#eef2f8" font-size="14" font-weight="700">表 AI（Grok Build / Cursor）</text>
+            <text x="107" y="55" text-anchor="middle" fill="#93a1ba" font-size="11.5">コード作成・UI試作・即ビルド</text>
+          </g>
+          <g transform="translate(720, 68)">
+            <rect id="appBox" width="195" height="76" rx="14" fill="#131c2e" stroke="#5ea8ff" stroke-width="1.5" />
+            <text x="97" y="34" text-anchor="middle" fill="#eef2f8" font-size="14" font-weight="700">アプリ本体</text>
+            <text id="appVersionText" x="97" y="55" text-anchor="middle" fill="#5ea8ff" font-size="11.5">iPhone 実機 · Build #12</text>
+          </g>
+
+          <!-- Foreground Lines -->
+          <line x1="215" y1="106" x2="365" y2="106" stroke="#5ea8ff" stroke-width="2" class="flow-line" opacity="0.7" />
+          <line x1="580" y1="106" x2="720" y2="106" stroke="#5ea8ff" stroke-width="2" class="flow-line" opacity="0.7" />
+
+          <!-- Boundary Shield -->
+          <line x1="28" y1="194" x2="932" y2="194" stroke="rgba(251,191,36,0.45)" stroke-width="1.5" stroke-dasharray="6 6" />
+          <rect x="330" y="180" width="300" height="28" rx="14" fill="#1b1811" stroke="rgba(251,191,36,0.55)" />
+          <text x="480" y="198" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">安全境界：裏 AI はアプリ本体に直接触らない</text>
+
+          <!-- Merge vertical path from raw/ to App -->
+          <path id="mergePath" d="M 817 262 L 817 148" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5 5" opacity="0.45" />
+
+          <!-- Background Zone -->
+          <rect x="20" y="220" width="920" height="152" rx="16" fill="url(#backGrad)" stroke="rgba(52,211,153,0.32)" stroke-width="1.2" />
+          <text x="38" y="246" fill="#34d399" font-size="12" font-weight="700" letter-spacing="1">BACKGROUND · 裏の層（枠が続く限り自動で熟成 · 24時間化は Mac mini 移行後）</text>
+          <text id="backStatusText" x="920" y="246" text-anchor="end" fill="#a7f3d0" font-size="12" font-weight="600">2 系統のワーカーが並走中…</text>
+
+          <!-- Background Nodes -->
+          <g transform="translate(50, 268)">
+            <rect width="165" height="82" rx="14" fill="#0f1d1b" stroke="#34d399" stroke-width="1.5" />
+            <text x="82" y="34" text-anchor="middle" fill="#eef2f8" font-size="13.5" font-weight="700">巨大な未処理データ</text>
+            <text x="82" y="54" text-anchor="middle" fill="#93a1ba" font-size="11">駅名辞書・土地文</text>
+            <text x="82" y="70" text-anchor="middle" fill="#93a1ba" font-size="11">文学 4.8万断片ルビ</text>
+          </g>
+
+          <!-- Two Parallel Workers -->
+          <g transform="translate(365, 262)">
+            <rect id="worker1Box" width="215" height="40" rx="10" fill="#0f1d1b" stroke="#34d399" stroke-width="1.4" />
+            <text x="107" y="25" text-anchor="middle" fill="#eef2f8" font-size="12.5" font-weight="700">裏 AI ① Gemini Neon</text>
+          </g>
+          <g transform="translate(365, 314)">
+            <rect id="worker2Box" width="215" height="40" rx="10" fill="#0f1d1b" stroke="#34d399" stroke-width="1.4" />
+            <text x="107" y="25" text-anchor="middle" fill="#eef2f8" font-size="12.5" font-weight="700">裏 AI ② Codex CLI</text>
+          </g>
+
+          <!-- raw/ warehouse -->
+          <g transform="translate(720, 268)">
+            <rect id="rawBox" width="195" height="82" rx="14" fill="#0f1d1b" stroke="#34d399" stroke-width="1.5" />
+            <text x="97" y="34" text-anchor="middle" fill="#eef2f8" font-size="13.5" font-weight="700">raw/ 下書き倉庫</text>
+            <text id="rawCountText" x="97" y="55" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">熟成済み: 128 件</text>
+            <text x="97" y="71" text-anchor="middle" fill="#93a1ba" font-size="10.5">検証済みだけ表へ昇格</text>
+          </g>
+
+          <!-- Background Lines -->
+          <path d="M 215 295 C 280 295, 290 282, 365 282" fill="none" stroke="#34d399" stroke-width="2" class="flow-line" opacity="0.7" />
+          <path d="M 215 325 C 280 325, 290 334, 365 334" fill="none" stroke="#34d399" stroke-width="2" class="flow-line-slow" opacity="0.7" />
+          <path d="M 580 282 C 650 282, 660 295, 720 295" fill="none" stroke="#34d399" stroke-width="2" class="flow-line" opacity="0.7" />
+          <path d="M 580 334 C 650 334, 660 325, 720 325" fill="none" stroke="#34d399" stroke-width="2" class="flow-line-slow" opacity="0.7" />
+
+          <!-- Dynamic Particles Layer -->
+          <g id="particles"></g>
+        </svg>
+      </div>
+
+      <div class="sim-metrics">
+        <div class="metric-box">
+          <div class="metric-head"><span>表の進捗（アプリ体験）</span><strong id="mFront">36% / 100%</strong></div>
+          <div class="mini-bar"><div class="mini-fill" id="barFront" style="width:36%;background:var(--front)"></div></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-head"><span>裏の進捗（データ熟成）</span><strong id="mBack">44% / 100%</strong></div>
+          <div class="mini-bar"><div class="mini-fill" id="barBack" style="width:44%;background:var(--back)"></div></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-head"><span>AI クォータ使用率</span><strong id="mQuota">62% / 100%</strong></div>
+          <div class="mini-bar"><div class="mini-fill" id="barQuota" style="width:62%;background:var(--amber)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISUAL CASE STUDIES -->
+    <section id="cases">
+      <div class="sec-kicker">Visual Case Studies</div>
+      <h2>実例で見る「表と裏の並走」</h2>
+      <p class="sec-desc">
+        実際に運用している 2 つの個人開発アプリ。左（表）で体験を磨き、右（裏）でデータが育ち続けます。
+      </p>
+
+      <div class="visual-cases">
+        <!-- Case 1: 見知らぬ駅 -->
+        <article class="vcase">
+          <div class="vcase-art">
+            <svg viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="見知らぬ駅の表と裏ビジュアル図解">
+              <!-- Phone Mock (Front) -->
+              <rect x="16" y="14" width="132" height="162" rx="22" fill="#131d33" stroke="#5ea8ff" stroke-width="1.6" />
+              <rect x="58" y="23" width="48" height="6" rx="3" fill="#233457" />
+              <text x="82" y="54" text-anchor="middle" fill="#5ea8ff" font-size="10" font-weight="700">表 · iPhoneアプリ</text>
+              <!-- Route Line inside phone -->
+              <line x1="42" y1="74" x2="42" y2="146" stroke="#5ea8ff" stroke-width="2" opacity="0.6" />
+              <circle cx="42" cy="78" r="4.5" fill="#5ea8ff" />
+              <circle cx="42" cy="110" r="6" fill="#eef2f8" stroke="#5ea8ff" stroke-width="2" />
+              <circle cx="42" cy="142" r="4.5" fill="#5ea8ff" opacity="0.5" />
+              <text x="56" y="82" fill="#93a1ba" font-size="10">次の駅へ</text>
+              <text x="56" y="114" fill="#eef2f8" font-size="12" font-weight="700">見知らぬ駅</text>
+              <text x="56" y="130" fill="#5ea8ff" font-size="9.5">音声ガイド再生中 ♪</text>
+
+              <!-- Connecting arrow -->
+              <path d="M 156 95 L 222 95" stroke="#fbbf24" stroke-width="2" class="flow-line-rev" />
+              <text x="189" y="84" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="700">検証済データを反映</text>
+
+              <!-- Back Worker Stack -->
+              <rect x="230" y="18" width="194" height="68" rx="14" fill="#0f201d" stroke="#34d399" stroke-width="1.4" />
+              <text x="246" y="42" fill="#34d399" font-size="10.5" font-weight="700">裏① 音読み辞書</text>
+              <text x="246" y="60" fill="#eef2f8" font-size="11.5">難読地名 → 正しい読み仮名</text>
+              <rect x="246" y="69" width="160" height="6" rx="3" fill="rgba(255,255,255,0.1)" />
+              <rect x="246" y="69" width="142" height="6" rx="3" fill="#34d399" />
+
+              <rect x="230" y="102" width="194" height="72" rx="14" fill="#0f201d" stroke="#34d399" stroke-width="1.4" />
+              <text x="246" y="126" fill="#34d399" font-size="10.5" font-weight="700">裏② 土地の物語（Wave2）</text>
+              <text x="246" y="144" fill="#eef2f8" font-size="11.5">駅ごとの情景テキストを生成</text>
+              <rect x="246" y="154" width="160" height="6" rx="3" fill="rgba(255,255,255,0.1)" />
+              <rect x="246" y="154" width="112" height="6" rx="3" fill="#34d399" />
+            </svg>
+          </div>
+          <div class="vcase-body">
+            <div class="vcase-head">
+              <h3>見知らぬ駅</h3>
+              <span class="vcase-tag">旅 × 音声ガイド iOS アプリ</span>
+            </div>
+            <p class="vcase-desc">
+              表で音声の間合いや地図 UI を試している裏で、全国数千の地名読み辞書と土地文章が黙々と揃っていきます。
+            </p>
+            <div class="vcase-pair">
+              <div class="vpill f"><b>表（人間＋対話AI）</b>画面・演出・iPhone実機テスト</div>
+              <div class="vpill b"><b>裏（CLIワーカー）</b>音読み辞書 ＆ 土地紹介文の量産</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Case 2: おみくじ文庫 -->
+        <article class="vcase">
+          <div class="vcase-art">
+            <svg viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="おみくじ文庫の表と裏ビジュアル図解">
+              <!-- Fortune Slip Mock (Front) -->
+              <rect x="16" y="14" width="132" height="162" rx="18" fill="#171f33" stroke="#5ea8ff" stroke-width="1.6" />
+              <text x="82" y="40" text-anchor="middle" fill="#5ea8ff" font-size="10" font-weight="700">表 · おみくじ体験</text>
+              <rect x="34" y="54" width="96" height="106" rx="10" fill="#0d1322" stroke="rgba(255,255,255,0.12)" />
+              <text x="82" y="84" text-anchor="middle" fill="#eef2f8" font-size="12" font-weight="700">「一節との偶然」</text>
+              <text x="82" y="108" text-anchor="middle" fill="#93a1ba" font-size="10">美しいルビ表示</text>
+              <text x="82" y="128" text-anchor="middle" fill="#93a1ba" font-size="10">心地よいめくり感</text>
+              <text x="82" y="148" text-anchor="middle" fill="#5ea8ff" font-size="10">AI 解説ボタン</text>
+
+              <!-- Connecting arrow -->
+              <path d="M 156 95 L 222 95" stroke="#fbbf24" stroke-width="2" class="flow-line-rev" />
+              <text x="189" y="84" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="700">検品済DBを同期</text>
+
+              <!-- Dual Worker Lanes (Back) -->
+              <rect x="230" y="18" width="194" height="68" rx="14" fill="#0f201d" stroke="#34d399" stroke-width="1.4" />
+              <text x="246" y="42" fill="#34d399" font-size="10.5" font-weight="700">裏 AI ① Gemini Neon</text>
+              <text x="246" y="60" fill="#eef2f8" font-size="11.5">作品ごとにルビを精密校閲</text>
+              <rect x="246" y="69" width="160" height="6" rx="3" fill="rgba(255,255,255,0.1)" />
+              <rect x="246" y="69" width="96" height="6" rx="3" fill="#34d399" />
+
+              <rect x="230" y="102" width="194" height="72" rx="14" fill="#0f201d" stroke="#34d399" stroke-width="1.4" />
+              <text x="246" y="126" fill="#34d399" font-size="10.5" font-weight="700">裏 AI ② Codex 並走</text>
+              <text x="246" y="144" fill="#eef2f8" font-size="11.5">別枠で同時処理（4.8万断片）</text>
+              <rect x="246" y="154" width="160" height="6" rx="3" fill="rgba(255,255,255,0.1)" />
+              <rect x="246" y="154" width="84" height="6" rx="3" fill="#34d399" />
+            </svg>
+          </div>
+          <div class="vcase-body">
+            <div class="vcase-head">
+              <h3>おみくじ文庫</h3>
+              <span class="vcase-tag">青空文庫 × おみくじアプリ</span>
+            </div>
+            <p class="vcase-desc">
+              青空文庫の膨大な一節に、誤読のない美しいふりがなを。2 つの別 AI 枠を並走させて作品単位で精査し続けています。
+            </p>
+            <div class="vcase-pair">
+              <div class="vpill f"><b>表（人間＋対話AI）</b>おみくじ演出・読書体験の磨き込み</div>
+              <div class="vpill b"><b>裏（2系統AI並走）</b>4.8万断片のルビ検品 ＆ 解説蓄積</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- HARDWARE & OPS TOPOLOGY -->
+    <section id="hardware">
+      <div class="sec-kicker">Hardware &amp; Control</div>
+      <h2>「脳」と「受信機」と「通知」の立体構成</h2>
+      <p class="sec-desc">
+        Mac mini（32GB）を移行後に常時稼働の裏方の脳にし、手元のノートから身軽に表の創作へ。進捗と停止理由は iPhone にリアルタイムで届きます。
+      </p>
+
+      <div class="topo-card">
+        <svg viewBox="0 0 940 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mac mini、MacBook、iPhoneの連携構成図">
+          <!-- Left: MacBook (Receiver / Front) -->
+          <g transform="translate(26, 52)">
+            <rect width="230" height="162" rx="18" fill="#111a2d" stroke="#5ea8ff" stroke-width="1.6" />
+            <text x="115" y="34" text-anchor="middle" fill="#5ea8ff" font-size="11.5" font-weight="700">手元の受信機 · 表</text>
+            <text x="115" y="60" text-anchor="middle" fill="#eef2f8" font-size="17" font-weight="800">MacBook Neo</text>
+            <rect x="24" y="78" width="182" height="62" rx="10" fill="rgba(94,168,255,0.08)" stroke="rgba(94,168,255,0.22)" />
+            <text x="115" y="102" text-anchor="middle" fill="#eef2f8" font-size="12">カフェや自宅から</text>
+            <text x="115" y="122" text-anchor="middle" fill="#93a1ba" font-size="11.5">表の創作・確認・指示だけ行う</text>
+          </g>
+
+          <!-- Center: Mac mini (Brain / Back + Simulators) -->
+          <g transform="translate(340, 26)">
+            <rect width="266" height="214" rx="22" fill="#0e1e1c" stroke="#34d399" stroke-width="1.8" />
+            <text x="133" y="34" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">常時稼働の「脳」 · 32GB / 1TB</text>
+            <text x="133" y="60" text-anchor="middle" fill="#eef2f8" font-size="18" font-weight="800">M6 Mac mini</text>
+            <rect x="20" y="76" width="226" height="44" rx="10" fill="rgba(52,211,153,0.1)" stroke="rgba(52,211,153,0.25)" />
+            <text x="133" y="96" text-anchor="middle" fill="#eef2f8" font-size="12" font-weight="700">裏 AI ワーカー ＆ 再開監視</text>
+            <text x="133" y="112" text-anchor="middle" fill="#93a1ba" font-size="10.5">Gemini / Codex / launchd（移行後に常時稼働）</text>
+
+            <rect x="20" y="130" width="226" height="64" rx="10" fill="rgba(94,168,255,0.08)" stroke="rgba(94,168,255,0.22)" />
+            <text x="133" y="152" text-anchor="middle" fill="#eef2f8" font-size="12" font-weight="700">iOS ＆ Android シミュレーター</text>
+            <text x="133" y="170" text-anchor="middle" fill="#93a1ba" font-size="10.5">32GB メモリで両 OS を同時起動テスト</text>
+            <text x="133" y="185" text-anchor="middle" fill="#5ea8ff" font-size="10.5">進捗サイトを 2 分ごとに自動更新</text>
+          </g>
+
+          <!-- Right: iPhone (Dashboard & Notify) -->
+          <g transform="translate(690, 52)">
+            <rect width="224" height="162" rx="24" fill="#1b1812" stroke="#fbbf24" stroke-width="1.6" />
+            <text x="112" y="34" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">見守り ＆ 通知</text>
+            <text x="112" y="60" text-anchor="middle" fill="#eef2f8" font-size="17" font-weight="800">iPhone</text>
+            <rect x="20" y="78" width="184" height="62" rx="10" fill="rgba(251,191,36,0.09)" stroke="rgba(251,191,36,0.25)" />
+            <text x="112" y="102" text-anchor="middle" fill="#eef2f8" font-size="12">0% → 100% 進捗ボード</text>
+            <text x="112" y="122" text-anchor="middle" fill="#fbbf24" font-size="11">完了・停止を即プッシュ通知</text>
+          </g>
+
+          <!-- Animated Connections -->
+          <line x1="256" y1="133" x2="340" y2="133" stroke="#5ea8ff" stroke-width="2.2" class="flow-line" />
+          <text x="298" y="122" text-anchor="middle" fill="#93a1ba" font-size="10.5">Tailscale</text>
+
+          <line x1="606" y1="133" x2="690" y2="133" stroke="#fbbf24" stroke-width="2.2" class="flow-line" />
+          <text x="648" y="122" text-anchor="middle" fill="#fbbf24" font-size="10.5">2分更新 / ntfy</text>
+        </svg>
+      </div>
+    </section>
+
+    <div class="quote-box" id="philosophy">
+      <blockquote>
+        「創造と手触りは表で自分が握り、反復と熟成は裏の AI に任せる。」
+      </blockquote>
+      <p>
+        AI に全部を丸投げするのではなく、自分が一番楽しい「つくる時間」を守るために裏方をつくる。
+        表と裏を同時に動かすようになって、個人開発のスピードと丁寧さがまったく別次元になりました。
+      </p>
+    </div>
+
+    <footer>
+      <span>Produced by Awashima · Two-Layer AI Workflow</span>
+      <span>Interactive Visual Edition</span>
+    </footer>
+  </div>
+
+  <script>
+    // ---- Interactive Two-Layer Simulator ----
+    const svgNS = "http://www.w3.org/2000/svg";
+    const pLayer = document.getElementById("particles");
+    const mFront = document.getElementById("mFront");
+    const mBack = document.getElementById("mBack");
+    const mQuota = document.getElementById("mQuota");
+    const barFront = document.getElementById("barFront");
+    const barBack = document.getElementById("barBack");
+    const barQuota = document.getElementById("barQuota");
+    const rawCountText = document.getElementById("rawCountText");
+    const appVersionText = document.getElementById("appVersionText");
+    const frontStatusText = document.getElementById("frontStatusText");
+    const backStatusText = document.getElementById("backStatusText");
+    const iphoneToast = document.getElementById("iphoneToast");
+    const toastText = document.getElementById("toastText");
+
+    let frontPct = 36;
+    let backPct = 44;
+    let quotaPct = 62;
+    let rawCount = 128;
+    let buildNum = 12;
+    let quotaPaused = false;
+
+    const frontMsgs = [
+      "UI の手触りを対話しながら調整中…",
+      "ボタンのアニメーションを試作中…",
+      "音声読み上げの間合いを確認中…",
+      "iPhone 実機へビルドして確認中…"
+    ];
+    let fIdx = 0;
+
+    function updateBars() {
+      mFront.textContent = `${Math.round(frontPct)}% / 100%`;
+      barFront.style.width = `${frontPct}%`;
+
+      mBack.textContent = `${Math.round(backPct)}% / 100%`;
+      barBack.style.width = `${backPct}%`;
+
+      mQuota.textContent = `${Math.round(quotaPct)}% / 100%`;
+      barQuota.style.width = `${quotaPct}%`;
+      barQuota.style.background = quotaPct >= 90 ? "var(--danger)" : (quotaPct >= 60 ? "var(--amber)" : "var(--back)");
+
+      rawCountText.textContent = `熟成済み: ${rawCount} 件`;
+      appVersionText.textContent = `iPhone 実機 · Build #${buildNum}`;
+    }
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      iphoneToast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => iphoneToast.classList.remove("show"), 3200);
+    }
+
+    function spawnParticle(points, color, glowId, duration = 1200) {
+      const c = document.createElementNS(svgNS, "circle");
+      c.setAttribute("r", "5");
+      c.setAttribute("fill", color);
+      if (glowId) c.setAttribute("filter", `url(#${glowId})`);
+      pLayer.appendChild(c);
+
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const segCount = points.length - 1;
+        const scaled = t * segCount;
+        const idx = Math.min(segCount - 1, Math.floor(scaled));
+        const localT = scaled - idx;
+        const x = points[idx][0] + (points[idx + 1][0] - points[idx][0]) * localT;
+        const y = points[idx][1] + (points[idx + 1][1] - points[idx][1]) * localT;
+        c.setAttribute("cx", x.toFixed(1));
+        c.setAttribute("cy", y.toFixed(1));
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          c.remove();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // Continuous background worker stream
+    setInterval(() => {
+      if (quotaPaused) return;
+      spawnParticle([[215, 295], [365, 282], [580, 282], [720, 295]], "#34d399", "glowGreen", 1500);
+      setTimeout(() => {
+        if (!quotaPaused) {
+          spawnParticle([[215, 325], [365, 334], [580, 334], [720, 325]], "#34d399", "glowGreen", 1700);
+        }
+      }, 450);
+
+      rawCount += 2;
+      backPct = backPct >= 99 ? 45 : backPct + 0.6;
+      quotaPct = Math.min(96, quotaPct + 0.4);
+      updateBars();
+    }, 1700);
+
+    // Subtle periodic foreground pulse
+    setInterval(() => {
+      spawnParticle([[215, 106], [365, 106], [580, 106], [720, 106]], "#5ea8ff", "glowBlue", 1300);
+    }, 2600);
+
+    // Button 1: Advance foreground
+    document.getElementById("btnFrontStep").addEventListener("click", () => {
+      fIdx = (fIdx + 1) % frontMsgs.length;
+      frontStatusText.textContent = frontMsgs[fIdx];
+      buildNum += 1;
+      frontPct = frontPct >= 95 ? 100 : frontPct + 8;
+      if (frontPct === 100) setTimeout(() => { frontPct = 40; updateBars(); }, 1800);
+      spawnParticle([[215, 106], [365, 106], [580, 106], [720, 106]], "#5ea8ff", "glowBlue", 900);
+      updateBars();
+    });
+
+    // Button 2: Merge raw/ -> App
+    document.getElementById("btnMerge").addEventListener("click", () => {
+      spawnParticle([[817, 268], [817, 144]], "#fbbf24", null, 850);
+      buildNum += 1;
+      frontStatusText.textContent = "raw/ の検品済みデータをアプリ本体へ安全に取り込みました";
+      showToast(`raw/ から ${rawCount} 件のデータをアプリへ反映しました`);
+      updateBars();
+    });
+
+    // Button 3: Simulate quota limit -> notify -> auto resume
+    document.getElementById("btnQuota").addEventListener("click", () => {
+      if (quotaPaused) return;
+      quotaPaused = true;
+      quotaPct = 100;
+      backStatusText.textContent = "枠上限（100%）で安全停止 · リセット監視中…";
+      backStatusText.setAttribute("fill", "#ff8a8a");
+      showToast("裏 AI が 5 時間枠上限に到達。リセット後に自動で再開します。");
+      updateBars();
+
+      setTimeout(() => {
+        quotaPaused = false;
+        quotaPct = 12;
+        backStatusText.textContent = "枠リセットを検知 → 2 系統のワーカーを自動再開しました";
+        backStatusText.setAttribute("fill", "#a7f3d0");
+        showToast("枠がリセットされたため、裏 AI ワーカーを自動再開しました。");
+        updateBars();
+      }, 3200);
+    });
+
+    updateBars();
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add("visible");
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll("section").forEach(sec => observer.observe(sec));
+  </script>
+</body>
+</html>

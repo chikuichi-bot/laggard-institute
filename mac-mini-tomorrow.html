@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>明日の Mac mini 移行 おさらい（2026-12-24）</title>
+<style>
+  :root { --ink:#1d1d1f; --sub:#6e6e73; --line:#d2d2d7; --ok:#1f7a3d; --warn:#b15b00; --bg:#f5f5f7; --card:#fff; --accent:#0071e3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 24px; }
+  h2 { font-size: 20px; margin: 36px 0 12px; border-left: 5px solid var(--accent); padding-left: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin-bottom: 14px; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 12px; }
+  .num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display:flex; align-items:center; justify-content:center; font-weight: 700; }
+  .done .num { background: var(--ok); }
+  .wait .num { background: var(--warn); }
+  h3 { font-size: 17px; margin: 0 0 4px; }
+  p { margin: 6px 0; }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align: 2px; }
+  .tag.ok { background:#e5f5ea; color:var(--ok); }
+  .tag.warn { background:#fff1e0; color:var(--warn); }
+  .tag.must { background:#fde8e8; color:#b00020; }
+  code, pre { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  code { background:#f0f0f3; padding:1px 5px; border-radius:5px; }
+  pre { background:#1d1d1f; color:#f5f5f7; padding:12px 14px; border-radius:10px; overflow-x:auto; white-space: pre-wrap; word-break: break-all; }
+  ul.check { list-style: none; padding: 0; margin: 6px 0 0; }
+  ul.check li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  ul.check li:last-child { border-bottom: none; }
+  ul.check li::before { content: "✅ "; }
+  ul.check li.todo::before { content: "⬜ "; }
+  ul.check li.hold::before { content: "⏸ "; }
+  .note { background: #fff8e6; border: 1px solid #f0d78c; border-radius: 12px; padding: 12px 16px; margin: 10px 0; }
+  .must-box { background: #fff0f0; border: 1px solid #f2b8b8; border-radius: 12px; padding: 12px 16px; margin: 10px 0; }
+  table { width:100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow:hidden; }
+  th, td { text-align:left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+  th { background:#fafafa; font-weight: 600; }
+  .small { color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>明日の Mac mini 移行 おさらい</h1>
+<p class="lead">2026年12月24日（木）に Mac mini が届く想定の進行表です。上から順に進めれば大丈夫です。</p>
+
+<details style="margin-bottom:20px">
+<summary style="cursor:pointer;color:var(--sub);font-size:14px">▶ 今日（12/23）までに終わったこと（7件・クリックで表示）</summary>
+<div class="card" style="margin-top:8px">
+<ul class="check">
+  <li>Lagado SSD を初期化（APFS・名前「Lagado SSD」）</li>
+  <li>映像などのメディア約 990GB を Lagado SSD → buffalo_4T にコピーし、件数・サイズの一致を確認</li>
+  <li>Lagado SSD の <code>Mac移行_重要データ</code>（Cursor・.grok・Projects など）：<code>status=COMPLETE</code></li>
+  <li>buffalo_4T の <code>Mac移行_重要データ</code>：完了表示を確認</li>
+  <li>署名ファイル（<code>署名_Secrets</code>：.p12 と .jks）を Lagado SSD と buffalo_4T の両方に保存</li>
+  <li>Cursor の本体DB（<code>state.vscdb</code> 122GB）を Lagado SSD に入れ直し（Neo 本体と同サイズ・開けることを確認）</li>
+  <li>MacBook Neo の空きを確保（Xcode の DerivedData 5.1GB 削除 + おみくじ <code>server/backup</code> 5.4GB を Lagado SSD へ退避・照合・削除。空き 5.7GB → <strong>17GB</strong>）</li>
+</ul>
+<ul class="check" style="margin-top:10px">
+  <li class="hold">iCloud Drive への3か所目のバックアップ：見送り（容量の都合。今回は Neo・Lagado SSD・buffalo_4T の3か所で代替）</li>
+</ul>
+</div>
+</details>
+
+<h2>② 明日の流れ（12/24 · 開封からの順序）</h2>
+
+<div class="card step">
+  <div class="num">1</div>
+  <div>
+    <h3>箱を開けてケーブルをつなぐ（5分）</h3>
+    <ol>
+      <li><strong>電源ケーブル</strong>を Mac mini とコンセントにつなぐ</li>
+      <li><strong>モニター</strong>を HDMI（または USB-C）でつなぐ</li>
+      <li>初期設定の間だけ、<strong>キーボードとマウス</strong>を Mac mini に直接つなぐ（USB または Bluetooth）</li>
+      <li>Mac mini の<strong>電源ボタン</strong>を押す</li>
+    </ol>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">2</div>
+  <div>
+    <h3>最初の設定画面を進める（10分）</h3>
+    <ol>
+      <li>言語：<strong>日本語</strong>、Wi-Fi に接続</li>
+      <li>「この Mac に情報を転送（移行アシスタント）」が出たら <strong>「今はしない」</strong> を選ぶ（あとで専用スクリプトで綺麗に戻します）</li>
+      <li><strong>Apple ID</strong> にサインイン（Neo と同じ Apple ID）</li>
+      <li><strong>アカウント名（ユーザー名）：<code>awaashima</code>（Neo と同じ名前にする）</strong><span class="tag must">必須</span></li>
+      <li>デスクトップ画面が出たら初期設定完了</li>
+    </ol>
+    <div class="must-box">ユーザー名が <code>awaashima</code> でないと、復元スクリプトが「ユーザー名が違う」と判定して止まります。初期設定の段階でここだけは必ず合わせてください。</div>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">3</div>
+  <div>
+    <h3>すぐ MacBook Neo と連結する（ここから Neo で操作OK！）</h3>
+    <p><strong>ゴール：Neo の画面から Mac mini の Xcode・Grok Build・Cursor をそのまま操作してコード編集する</strong></p>
+    <ol>
+      <li>Mac mini の <strong>システム設定 → 一般 → 共有</strong> を開く</li>
+      <li><strong>「画面共有」をオン</strong><span class="tag must">メイン</span><br>
+        → Neo の Finder 左側「ネットワーク」→ Mac mini → <strong>「画面を共有」</strong> を押すだけで、Mac mini の画面が丸ごと Neo に映ります。<strong>Xcode も Grok Build もそのまま Neo から操作できます。</strong></li>
+      <li><strong>「リモートログイン」をオン</strong><br>
+        → Neo の Cursor から SSH で Mac mini のコードを直接編集したいときに使います。</li>
+      <li>Mac mini の <strong>システム設定 → エネルギー</strong> で「ディスプレイがオフのときに自動でスリープさせない」をオン（いつでも Neo から繋がるようにするため）</li>
+      <li><strong>外出先からも繋ぐ（Tailscale）</strong>：Neo と Mac mini の両方に無料の <strong>Tailscale</strong>（App Store）を入れて、同じアカウントでサインインするだけ。外出先の Wi-Fi やテザリングからでも、家と同じように Mac mini の画面共有・SSH が使えます（ルーター設定不要）</li>
+    </ol>
+    <p class="small">※ ここまで設定すれば、Mac mini のキーボード・マウスを外しても Neo だけで全操作できます（指紋認証だけは Neo 本体のみ。Mac mini 側でパスワードを求められたら Neo のキーボードから入力）。</p>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">4</div>
+  <div>
+    <h3>macOS を最新にして、Xcode を入れる</h3>
+    <p>システム設定の「ソフトウェアアップデート」→ 最新の macOS。続けて App Store から <strong>Xcode</strong> をインストールします（時間がかかります）。</p>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">5</div>
+  <div>
+    <h3>Lagado SSD と buffalo_4T を接続する</h3>
+    <p>Finder の左側に <code>Lagado SSD</code> と <code>buffalo_4T</code> が出ればOKです。</p>
+    <p>Lagado SSD の差し込み口は <strong>USB-C</strong> です（Mac mini の Thunderbolt 3 ポートに、USB-C ⇔ USB-C のケーブルで接続）。</p>
+    <div class="must-box"><strong>ハブ（UGREEN Revodok Pro など）は使わず、Lagado SSD を Mac mini に直接つなぐ。</strong> 以前ハブ経由だった場合、ハブのポートの規格で速度が制限されている可能性があります。</div>
+    <p class="small">ただし、以前 Neo で確認したときは <strong>USB 2（480Mb/s）の速度</strong>で動いていました。形は USB-C でも速度は USB 2 相当のため、復元には時間がかかる場合があります。<br>
+    → Mac mini で <code>system_profiler SPUSBDataType | grep -A8 Lagado</code> を実行し、<code>Speed</code> が 5 Gb/s 以上なら速い状態、480 Mb/s なら USB 3 対応の USB-C ケーブルに替えてください。</p>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">6</div>
+  <div>
+    <h3>署名証明書（Apple 開発者用）を取り込む</h3>
+    <p>Lagado SSD の <code>Mac移行_重要データ/home/署名_Secrets/</code> にある <code>Apple-Development-chikuichi.p12</code> をダブルクリックして、「ログイン」キーチェーンに入れます。</p>
+    <p>パスワードは、この .p12 を作ったときのものを用意してください（控えはパスワード管理に保存していれば、そこから確認できます）。</p>
+    <p class="small">Xcode の「設定 → Accounts」で Apple ID を入れ直し、署名（Signing）が通るか確認します。</p>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">7</div>
+  <div>
+    <h3>重要データを Mac mini に復元する</h3>
+    <p>ターミナルで次を実行します（Lagado SSD から <code>~/</code> に戻します）。</p>
+<pre>bash "/Volumes/Lagado SSD/Mac移行_重要データ/home/Projects/laggard-institute/scripts/migration/restore_to_mini.sh" "/Volumes/Lagado SSD"</pre>
+    <ul>
+      <li>戻るもの：Cursor（本体DB含む）・.grok・.cursor・.lagado・各種設定・<code>Projects</code>・<code>署名_Secrets</code> など</li>
+      <li>自動ジョブ（LaunchAgents）は、二重起動を防ぐため <code>~/LaunchAgents_移行待ち</code> に置かれるだけで、まだ動きません</li>
+      <li>途中で止まったら、同じコマンドの先頭に <code>RESUME=1</code> を付けて再実行</li>
+    </ul>
+    <div class="note"><strong>注意：<code>Desktop</code> は今回の復元対象にしない方が安全です。</strong> Lagado SSD の <code>Desktop</code> は途中までしかコピーできていません。Desktop は iCloud Drive の同期で届くのを待つのがおすすめです。</div>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">7.4</div>
+  <div>
+    <h3>【推奨・先に確認】Neo の Grok Build から Mac mini を選ぶ</h3>
+    <ol>
+      <li>Mac mini で <strong>Cursor と Grok Build を起動</strong>し、同じアカウントでサインイン（復元後のままでOK）</li>
+      <li>Neo の Grok Build を開き、下部の <strong>「このMac」</strong> をクリック</li>
+      <li>候補に <strong>Mac mini</strong> が出たら選択 → Mac mini 上で作業が動く</li>
+      <li>左のスレッドが残っているか確認<br>
+        <span class="small">残っていれば、この方法で作業するのが一番簡単です。下の 7.5（コピー）は不要になります。</span></li>
+      <li>候補に出ない・スレッドが残らない場合は、次の <strong>7.5</strong> と <strong>画面共有</strong>で対応</li>
+    </ol>
+    <div class="note">※ 「このMac」に Mac mini が出るかは、私の推測です。実際に確認してから判断してください。</div>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">7.5</div>
+  <div>
+    <h3>左のスレッド（会話履歴）を最新にそろえる（候補に出ない場合）</h3>
+    <p>Lagado SSD のコピーは<strong>今夜の作業分は入っていない</strong>ため、Neo の最新状態を Mac mini にそのままコピーします。</p>
+    <ol>
+      <li><strong>今夜の作業の最後に、Neo の Cursor と Grok Build を終了（⌘Q）</strong>（書き込み中だと正しくコピーできません）</li>
+      <li>明日、Mac mini の <strong>リモートログイン</strong>をオンにしてから、Neo のターミナルで次を実行（<strong>Lagado SSD より速い Mac mini への LAN 直接コピー</strong>）：
+<pre>rsync -a ~/.grok/ awaashima@（Mac mini の名前）.local:~/.grok/
+rsync -a "$HOME/Library/Application Support/Cursor/" "awaashima@（Mac mini の名前）.local:~/Library/Application Support/Cursor/"</pre>
+      </li>
+      <li>Mac mini で Cursor と Grok Build を開き、左のスレッドが残っているか確認</li>
+    </ol>
+    <div class="note">※ Cursor の本体は 124GB と大きいため、時間がかかります。<code>（Mac mini の名前）</code> は Mac mini の「システム設定 → 一般 → 共有」の上部に表示されている名前（例：<code>awaashima-mini</code>）です。</div>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">8</div>
+  <div>
+    <h3>Cursor と Grok Build を起動して確認する</h3>
+    <ul class="check">
+      <li class="todo">Cursor が起動し、直前の作業（チャット履歴・プロジェクト）が見える</li>
+      <li class="todo">Grok Build が起動する</li>
+      <li class="todo">主要プロジェクト（<code>~/Projects/...</code>）を開いて、<code>git status</code> が動く</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">9</div>
+  <div>
+    <h3>自動ジョブ（LaunchAgents）を有効にする</h3>
+    <p>「移す」と決めたものだけを有効にします（「要確認」9件は、先に決めておくのが前提です）。</p>
+<pre>DRY_RUN=1 bash ~/Projects/laggard-institute/scripts/migration/activate_mini_jobs.sh   # まず確認
+bash ~/Projects/laggard-institute/scripts/migration/activate_mini_jobs.sh              # 本番</pre>
+  </div>
+</div>
+
+<div class="card step">
+  <div class="num">10</div>
+  <div>
+    <h3>動作確認（最低限）</h3>
+    <ul class="check">
+      <li class="todo">Xcode でアプリをビルドできる（例：<code>おみくじ文庫</code>・<code>Sorakara</code>）</li>
+      <li class="todo">署名（Signing）エラーが出ない</li>
+      <li class="todo">Git の push / pull が通る</li>
+      <li class="todo">Cursor の Remote-SSH で、Neo から Mac mini に接続できる（必要な場合のみ）</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card step wait">
+  <div class="num">11</div>
+  <div>
+    <h3>Neo を初期化するのは最後（数日後）</h3>
+    <p>Mac mini で <strong>数日間普通に作業して、問題がないことを確認してから</strong> Neo を初期化してください。それまでは Neo も残しておきます。</p>
+  </div>
+</div>
+
+<details style="margin-top:24px">
+<summary style="cursor:pointer;color:var(--sub);font-size:14px">▶ 決定済みの事項（5件・クリックで表示）</summary>
+<div class="card" style="margin-top:8px">
+<table>
+  <tr><th>項目</th><th>決定内容</th></tr>
+  <tr><td>LaunchAgent 全29件</td><td><strong>確定済み</strong>（移す 20件・止める 9件・要確認 0件。<code>jobs_triage.tsv</code> 反映済み）</td></tr>
+  <tr><td>Desktop の扱い</td><td><strong>iCloud の同期に任せる</strong>（<code>backup_critical.sh</code> からも除外済み）</td></tr>
+  <tr><td>おみくじ <code>server/backup</code></td><td><strong>完了</strong>（Lagado SSD へ退避・照合のうえ Neo から削除済み。Neo 空き 17GB）</td></tr>
+  <tr><td>Sorakara 1.7.9</td><td><strong>Mac mini 移行後に実機確認・Organizer へ提出</strong></td></tr>
+  <tr><td>LAN DISK（<code>disk</code> 共有）</td><td><strong>当面は使わない</strong></td></tr>
+</table>
+</div>
+</details>
+
+<h2>④ 困ったとき</h2>
+<div class="card">
+  <ul>
+    <li><strong>ユーザー名が違うと言われた</strong>：Mac mini の初期設定をやり直すか、ユーザー名を <code>awaashima</code> にしてから再実行</li>
+    <li><strong>復元が途中で止まった</strong>：<code>RESUME=1</code> を付けて同じコマンドを再実行</li>
+    <li><strong>Cursor のデータがあると言われた</strong>：すでに一部戻っている可能性。<code>RESUME=1</code> を付けて再実行</li>
+    <li><strong>Lagado SSD が見えない</strong>：ケーブルを変える、または Finder の「環境設定 → サイドバー」で外部ディスクを表示</li>
+  </ul>
+</div>
+
+<p class="small" style="margin-top:28px">詳細な手順は <code>mac-mini-migration.html</code>（移行ガイド）にあります。このページは「明日の流れ」だけに絞ったおさらいです。</p>
+
+</main>
+</body>
+</html>
