@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-夜間バグチェック（この Mac で確認）
+夜間バグチェック（Claude）
 - ~/Projects/ 配下から「過去24時間以内にコミットがあった GitHub リポジトリ」だけを自動抽出
 - Jules は 2026-11-11 以降読み取り専用で、2026-12-31 に終了する。新規の依頼はしない
-- 各リポジトリの直近変更を `codex exec review` で読み取り専用確認する
+- 各リポジトリの直近変更を Antigravity の Claude（claude-sonnet-5-5-medium）で確認する
 - コードは自動マージしない
 - 完了時に iPhone（ntfy）へ通知
 
@@ -24,11 +24,12 @@ from pathlib import Path
 
 PROJECTS_DIR = Path.home() / "Projects"
 NOTIFY_SH = Path.home() / ".config" / "heian-notify" / "notify.sh"
-CODEX_CANDIDATES = (
-    Path.home() / ".local/bin/codex",
-    Path("/opt/homebrew/bin/codex"),
-    Path("/usr/local/bin/codex"),
+AGY_CANDIDATES = (
+    Path.home() / ".local/bin/agy",
+    Path("/opt/homebrew/bin/agy"),
 )
+CLAUDE_MODEL = "claude-sonnet-5-5-medium"
+DIFF_LIMIT = 80_000
 JST = timezone(timedelta(hours=9))
 REVIEW_TIMEOUT_SEC = 8 * 60
 
@@ -94,42 +95,37 @@ def notify_iphone(msg: str) -> None:
         subprocess.run([str(NOTIFY_SH), msg], check=False)
 
 
-def find_codex_bin() -> str | None:
-    for cand in CODEX_CANDIDATES:
+def find_agy_bin() -> str | None:
+    for cand in AGY_CANDIDATES:
         if cand.exists() and os.access(cand, os.X_OK):
             return str(cand)
     return None
 
 
-def review_base(repo_path: str, shas: list[str]) -> list[str]:
-    """24時間内の変更を見るための review 引数。親が無ければ最新コミット単体。"""
+def extract_review(stdout: str) -> str:
+    """確認結果の本文を取る。"""
+    return stdout.strip()
+
+
+def collect_diff(target: dict) -> str:
+    """24時間内のコミット差分。未コミットの変更は含めない。"""
+    repo = target["path"]
+    shas = target["shas"]
     oldest = shas[-1]
     parent = subprocess.run(
-        ["git", "-C", repo_path, "rev-parse", f"{oldest}^"],
+        ["git", "-C", repo, "rev-parse", f"{oldest}^"],
         capture_output=True,
         text=True,
     )
     if parent.returncode == 0 and parent.stdout.strip():
-        return ["--base", parent.stdout.strip()]
-    return ["--commit", shas[0]]
-
-
-def extract_review(stdout: str) -> str:
-    """Codex の出力から、最後のレビュー本文だけを取る。"""
-    text = stdout.strip()
-    if not text:
-        return ""
-    marker = "\ncodex\n"
-    idx = text.rfind(marker)
-    if idx >= 0:
-        text = text[idx + len(marker):].strip()
-    lines = [ln.rstrip() for ln in text.splitlines()]
-    kept: list[str] = []
-    for ln in lines:
-        if ln.startswith("Review comment:"):
-            continue
-        kept.append(ln)
-    return "\n".join(kept).strip()
+        cmd = ["git", "-C", repo, "diff", f"{parent.stdout.strip()}..HEAD"]
+    else:
+        cmd = ["git", "-C", repo, "show", "--format=", shas[0]]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    diff = res.stdout or ""
+    if len(diff) > DIFF_LIMIT:
+        diff = diff[:DIFF_LIMIT] + "\n\n[diff truncated]\n"
+    return diff
 
 
 def finding_headline(review: str) -> str:
@@ -141,63 +137,65 @@ def finding_headline(review: str) -> str:
 
 
 def has_finding(review: str) -> bool:
-    low = review.lower()
-    if not review:
+    if not review or not review.strip():
         return False
+    first = next((ln.strip() for ln in review.splitlines() if ln.strip()), "")
+    first_core = re.sub(r"[。．.\s]+$", "", first)
+    if first_core in ("指摘なし", "問題なし"):
+        return False
+    low = review.lower()
     clean_markers = (
         "no actionable",
         "no findings",
-        "問題なし",
-        "指摘なし",
         "without introducing an identifiable functional regression",
     )
-    if any(marker in low or marker in review for marker in clean_markers):
+    if any(marker in low for marker in clean_markers):
         return False
     if re.search(r'"findings"\s*:\s*\[\s*\]', review):
         return False
     return True
 
 
-def working_tree_dirty(repo_path: str) -> bool:
-    res = subprocess.run(
-        ["git", "-C", repo_path, "status", "--porcelain"],
-        capture_output=True,
-        text=True,
+def run_review(agy: str, target: dict) -> tuple[bool, str]:
+    diff = collect_diff(target)
+    if not diff.strip():
+        return True, "指摘なし"
+    prompt = (
+        "次の git diff だけを読んで、バグ・クラッシュ・境界条件の見落としだけを日本語で短く書いてください。"
+        "問題がなければ先頭に「指摘なし」とだけ書いてください。"
+        "ファイルは変更しないでください。大きな仕様変更やリファクタは提案しないでください。\n\n"
+        f"リポジトリ: {target['repo']}\n"
+        f"ブランチ: {target['branch']}\n\n"
+        f"{diff}"
     )
-    return bool(res.stdout.strip())
-
-
-def review_commands(target: dict) -> list[list[str]]:
-    """未コミットの変更が混ざらないよう、汚れているときはコミット単位で見る。"""
-    if working_tree_dirty(target["path"]):
-        return [["--commit", sha] for sha in target["shas"][:5]]
-    return [review_base(target["path"], target["shas"])]
-
-
-def run_review(codex: str, target: dict) -> tuple[bool, str]:
-    reviews: list[str] = []
-    for extra in review_commands(target):
-        cmd = [codex, "exec", "review", *extra, "-c", 'sandbox_mode="read-only"']
-        try:
-            res = subprocess.run(
-                cmd,
-                cwd=target["path"],
-                capture_output=True,
-                text=True,
-                timeout=REVIEW_TIMEOUT_SEC,
-            )
-        except subprocess.TimeoutExpired:
-            return False, "確認が時間内に終わりませんでした"
-        review = extract_review(res.stdout or "")
-        if res.returncode != 0 or not review:
-            detail = ((res.stderr or "") + "\n" + (res.stdout or "")).strip().replace("\n", " ")
-            return False, detail[:180] or "確認結果を読めませんでした"
-        reviews.append(review)
-    return True, "\n".join(reviews)
+    cmd = [
+        agy,
+        f"-p={prompt}",
+        "--model", CLAUDE_MODEL,
+        "--sandbox",
+        "--mode", "plan",
+        "--print-timeout", f"{REVIEW_TIMEOUT_SEC}s",
+        "--output-format", "text",
+    ]
+    try:
+        res = subprocess.run(
+            cmd,
+            cwd=target["path"],
+            capture_output=True,
+            text=True,
+            timeout=REVIEW_TIMEOUT_SEC + 30,
+        )
+    except subprocess.TimeoutExpired:
+        return False, "確認が時間内に終わりませんでした"
+    review = extract_review(res.stdout or "")
+    if res.returncode != 0 or not review:
+        detail = ((res.stderr or "") + "\n" + (res.stdout or "")).strip().replace("\n", " ")
+        return False, detail[:180] or "確認結果を読めませんでした"
+    return True, review
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="今日変更があったアプリだけ、この Mac で夜間バグチェック")
+    parser = argparse.ArgumentParser(description="今日変更があったアプリだけ、Claude で夜間バグチェック")
     parser.add_argument("--dry-run", action="store_true", help="対象表示のみで確認しない")
     parser.add_argument("--hours", type=int, default=24, help="対象とする過去時間（デフォルト: 24）")
     parser.add_argument("--max-repos", type=int, default=5, help="1晩に確認する最大リポ数")
@@ -218,9 +216,9 @@ def main() -> int:
         print("\n[DRY-RUN] 実際の確認はスキップしました。")
         return 0
 
-    codex = find_codex_bin()
-    if not codex:
-        print("エラー: `codex` が見つかりません。", file=sys.stderr)
+    agy = find_agy_bin()
+    if not agy:
+        print("エラー: `agy` が見つかりません。", file=sys.stderr)
         return 1
 
     checked = 0
@@ -229,7 +227,7 @@ def main() -> int:
     for t in targets:
         name = t["repo"].split("/")[-1]
         print(f"\n確認中: {name}")
-        ok, review = run_review(codex, t)
+        ok, review = run_review(agy, t)
         if not ok:
             failed.append(name)
             print(f"  NG: {review}")
