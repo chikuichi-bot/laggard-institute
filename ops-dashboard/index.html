@@ -138,6 +138,18 @@
       color: var(--muted);
       letter-spacing: 0.03em;
     }
+    .member-list { display: grid; gap: 8px; }
+    .member-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .member-card strong { display: block; font-size: 14px; }
+    .member-card span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .member-card .ok { color: var(--ok); }
+    .member-card .wait { color: var(--warn); }
+
     .panel-label {
       font-size: 11px;
       font-weight: 700;
@@ -179,16 +191,27 @@
       font-weight: 600;
     }
 
-    /* Compact 2-column AI Quota gauges */
-    .quota-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+    /* AI quotas: 5-hour and weekly are separate groups */
+    .quota-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .quota-group-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+    .quota-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .q-card {
       background: var(--surface-2);
       border-radius: 11px;
-      padding: 9px 10px;
+      padding: 8px 10px;
     }
     .q-top {
       display: flex;
@@ -198,7 +221,7 @@
       margin-bottom: 6px;
     }
     .q-name {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -411,6 +434,15 @@
     .badge.stopped { background: rgba(255, 69, 58, 0.14); color: var(--danger); }
     .badge.done { background: rgba(77, 163, 255, 0.16); color: var(--accent); }
 
+    .ai-line {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .ai-line strong {
+      color: var(--text);
+      font-weight: 700;
+    }
     .count-line {
       font-size: 13px;
       font-variant-numeric: tabular-nums;
@@ -751,6 +783,7 @@
         <span id="updatedAt" class="stamp">読込中…</span>
       </div>
       <div class="head-actions">
+        <a class="icon-btn" href="./org-chart.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0 10px;font-size:12px;">組織図</a>
         <button id="notifyBtn" class="icon-btn" type="button">🔔</button>
         <button id="refreshBtn" class="icon-btn" type="button">↻ 更新</button>
       </div>
@@ -764,6 +797,14 @@
       <ul id="morningList" class="morning-list">
         <li>読込中…</li>
       </ul>
+    </section>
+
+    <section class="panel" id="memberPanel">
+      <div class="guard-head">
+        <div class="panel-label">端末内のメンバー</div>
+        <span id="memberMeta" class="guard-meta">-</span>
+      </div>
+      <div id="memberList" class="member-list"><div class="member-card">読込中…</div></div>
     </section>
 
     <section class="hero">
@@ -790,13 +831,13 @@
 
       <div class="panel">
         <div class="panel-label">AI 使用率（100%で上限）</div>
-        <div id="quotaGrid" class="quota-grid"></div>
+        <div id="quotaGrid" class="quota-groups"></div>
       </div>
     </section>
 
     <section class="panel disk-trend-panel">
       <div class="guard-head">
-        <div class="panel-label">内蔵SSD の空き容量の推移（30分おき）</div>
+        <div class="panel-label">内蔵SSD のすぐ使える空きの推移</div>
         <span id="diskTrendMeta" class="guard-meta">-</span>
       </div>
       <div id="diskTrendSummary" class="disk-trend-summary"></div>
@@ -826,7 +867,7 @@
     </section>
 
     <div class="sec-title">
-      <span>プロジェクト進捗（優先順位順）</span>
+      <span>プロジェクト進捗（進行中が上）</span>
       <span id="taskSummary"></span>
     </div>
     <section id="taskGrid" class="task-grid"></section>
@@ -950,7 +991,7 @@
         const yearCol = colorFor(yearP);
         yp.innerHTML = `
           <div class="yp-row">
-            <div class="yp-top"><span>いま</span><span>使用 ${proj.usedNowGB.toFixed(0)}GB（${nowP.toFixed(0)}%）</span></div>
+            <div class="yp-top"><span>いま（すぐ使える基準）</span><span>使用 ${proj.usedNowGB.toFixed(0)}GB（${nowP.toFixed(0)}%）</span></div>
             <div class="yp-bar"><div class="yp-fill" style="width:${nowP.toFixed(1)}%;background:${colorFor(nowP)}"></div></div>
           </div>
           <div class="yp-row">
@@ -961,8 +1002,8 @@
             </div>
           </div>
           <div class="yp-note">${proj.full
-            ? `このペースだと1年後にはほぼいっぱいになります（容量 ${proj.totalGB.toFixed(0)}GB）`
-            : `このペースだと1年後の空きは約 ${proj.freeYearGB.toFixed(0)}GB（赤線は使用 90%）`}</div>
+            ? `すぐ使える空きの減り方だと、1年後にはほぼいっぱいになります（容量 ${proj.totalGB.toFixed(0)}GB）`
+            : `すぐ使える空きの減り方だと、1年後の空きは約 ${proj.freeYearGB.toFixed(0)}GB（赤線は使用 90%）`}</div>
         `;
       }
       const last = series[series.length - 1];
@@ -1056,10 +1097,31 @@
       `).join("");
     }
 
+    function renderMembers(members) {
+      const list = document.getElementById("memberList");
+      const meta = document.getElementById("memberMeta");
+      const rows = members || [];
+      if (!rows.length) {
+        meta.textContent = "なし";
+        list.innerHTML = `<div class="member-card"><span>端末内のメンバーはまだいません</span></div>`;
+        return;
+      }
+      const up = rows.filter(m => m.ok).length;
+      meta.textContent = `${up} / ${rows.length} 起動中`;
+      list.innerHTML = rows.map(m => `
+        <div class="member-card">
+          <strong>${m.name} · ${m.role}</strong>
+          <span class="${m.ok ? "ok" : "wait"}">${!m.ok ? "止まっている" : (m.busy ? "書いている" : "待っている")}</span>
+          <span>${m.doing || m.note || ""}</span>
+        </div>
+      `).join("");
+    }
+
     function render(data) {
       const ts = (data.updatedAtJst || "").replace(/^\d{4}-/, "").replace(/:\d{2}\s*JST$/, "");
       document.getElementById("updatedAt").textContent = ts || "更新済";
       renderMorning(data.morningBriefing);
+      renderMembers(data.members);
 
       const tasks = data.tasks || [];
       const runningN = tasks.filter(t => t.status === "running").length;
@@ -1079,23 +1141,48 @@
         `${overallPct.toFixed(1)}%`
       );
 
-      // AI Quotas (used = 100 - remaining)
+      // AI Quotas (used = 100 - remaining). Keep 5-hour and weekly apart.
       const qGrid = document.getElementById("quotaGrid");
       const quotas = data.quotas || [];
+      const serviceOrder = ["Gemini", "Claude/GPT", "Codex"];
+      const windowOrder = ["5時間枠", "週間枠", "その他"];
+      const quotaWindow = (label) => {
+        const text = String(label || "");
+        if (text.includes("5時間")) return "5時間枠";
+        if (text.includes("週間")) return "週間枠";
+        return "その他";
+      };
+      const quotaService = (label) => String(label || "").split("·")[0].trim() || "その他";
+      const renderQuotaCard = (q) => {
+        const used = Math.max(0, Math.min(100, 100 - (Number(q.remaining) || 0)));
+        const col = quotaColor(used);
+        return `
+          <div class="q-card">
+            <div class="q-top">
+              <span class="q-name">${quotaService(q.label)}</span>
+              <span class="q-pct" style="color:${col}">${used}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${used}%;background:${col}"></div>
+            </div>
+            <div class="q-reset">${formatResetShort(q.reset)}</div>
+          </div>
+        `;
+      };
       qGrid.innerHTML = quotas.length
-        ? quotas.map(q => {
-            const used = Math.max(0, Math.min(100, 100 - (Number(q.remaining) || 0)));
-            const col = quotaColor(used);
+        ? windowOrder.map(windowName => {
+            const rows = quotas
+              .filter(q => quotaWindow(q.label) === windowName)
+              .sort((a, b) => {
+                const ai = serviceOrder.indexOf(quotaService(a.label));
+                const bi = serviceOrder.indexOf(quotaService(b.label));
+                return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+              });
+            if (!rows.length) return "";
             return `
-              <div class="q-card">
-                <div class="q-top">
-                  <span class="q-name">${q.label}</span>
-                  <span class="q-pct" style="color:${col}">${used}%</span>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="width:${used}%;background:${col}"></div>
-                </div>
-                <div class="q-reset">${formatResetShort(q.reset)}</div>
+              <div class="quota-group">
+                <div class="quota-group-title">${windowName}</div>
+                <div class="quota-rows">${rows.map(renderQuotaCard).join("")}</div>
               </div>
             `;
           }).join("")
@@ -1264,7 +1351,8 @@
         healEventsEl.style.display = "none";
       }
 
-      // 優先順位（ユーザー決定）: おみくじ文庫 → そらから（ルビ完了後）→ ランデヴーラジオ → 見知らぬ駅
+      // 進行中を上、止まったものをその下、終わったものを一番下。
+      // 同じ状態の中だけ、以前の優先（おみくじ文庫 → そらから → ランデヴーラジオ → 見知らぬ駅）を残す。
       const PRIORITY = [
         "omikuji-v2-build",
         "omikuji-ruby",
@@ -1279,7 +1367,12 @@
         const i = PRIORITY.indexOf(id);
         return i < 0 ? 1000 : i;
       };
-      const sorted = [...tasks].sort((a, b) => rank(a.id) - rank(b.id) || String(a.title).localeCompare(String(b.title), "ja"));
+      const statusRank = (st) => (st === "running" ? 0 : (st === "done" ? 2 : 1));
+      const sorted = [...tasks].sort((a, b) =>
+        statusRank(a.status) - statusRank(b.status)
+        || rank(a.id) - rank(b.id)
+        || String(a.title).localeCompare(String(b.title), "ja")
+      );
 
       const grid = document.getElementById("taskGrid");
       grid.innerHTML = "";
@@ -1295,10 +1388,11 @@
               <div class="card-top">
                 <div class="card-title-wrap">
                   <span class="prio">${idx + 1}</span>
-                  <h3 class="card-title">${shortTitle(t.title)}</h3>
+                  <h3 class="card-title">${esc(shortTitle(t.title))}</h3>
                 </div>
                 <span class="badge ${t.status}">${statusLabel(t.status)}</span>
               </div>
+              ${t.ai ? `<div class="ai-line">使用予定 <strong>${esc(t.ai)}</strong></div>` : ""}
               <div class="count-line">
                 <strong>${t.done.toLocaleString()}</strong> <span>/ ${t.total.toLocaleString()} ${t.unit || ""}</span>
               </div>

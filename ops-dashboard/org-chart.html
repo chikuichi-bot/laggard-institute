@@ -362,6 +362,64 @@
     align-items: center;
     gap: 5px;
   }
+  .pict {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    flex: 0 0 auto;
+  }
+  .pict.lg { width: 34px; height: 34px; }
+  .guide {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px 12px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .guide h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .guide p, .guide li {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .guide ol {
+    margin: 6px 0 0;
+    padding-left: 1.2em;
+  }
+  .guide li { margin: 3px 0; }
+  .night-rule {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f4f7fb;
+    border: 1px solid #d5e0ea;
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .store strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tl-what {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .credit {
+    margin-top: 16px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .dept-head img.pict { width: 30px; height: 30px; }
   .tag {
     font-size: 10.5px;
     padding: 2px 7px;
@@ -612,14 +670,24 @@
 <div class="wrap">
   <header>
     <div class="title-block">
-      <h1>ラガード研究所 — AI 組織図 <span class="ver-pill">v2 LIVE</span></h1>
-      <p>Mac mini（M6 / 32GB）を中心に、社長・秘書・4部門が24時間分業する生きた組織マップ</p>
+      <h1>ラガード研究所 — 会社の地図 <span class="ver-pill">v2 LIVE</span></h1>
+      <p>社長・秘書・4つの部署が、一日を分けて動く会社です。カードを押すと、その人の仕事が開きます。</p>
     </div>
     <div class="header-actions">
       <a class="btn-link" href="./index.html" target="_blank" rel="noopener">Ops ダッシュボード</a>
       <button class="btn-refresh" id="refreshBtn" type="button">↻ 最新データ読込</button>
     </div>
   </header>
+
+  <section class="guide" aria-label="この会社の見方">
+    <h2><img class="pict" src="./ejp/B_information.svg" alt="">この会社の見方</h2>
+    <p>上から順に、社長、秘書、部署です。昼は表の制作部が作り、夜は裏の部署が点検・量産・見回りをします。</p>
+    <ol>
+      <li>緑の点は、動いているか、時間になったら動く係です。</li>
+      <li>灰の点は、いま待っている係です。</li>
+      <li>夜2時の組み立ては、見知らぬ駅の原稿が変わった夜だけします。</li>
+    </ol>
+  </section>
 
   <!-- ライブ経営サマリー -->
   <section class="kpi-bar" aria-label="経営サマリー">
@@ -629,24 +697,24 @@
       <div class="kpi-sub" id="updatedSub">データ読込中...</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label"><span>裏方・全体進捗</span></div>
+      <div class="kpi-label"><span>工場の進み具合</span></div>
       <div class="kpi-val" id="overallVal">36.6%</div>
-      <div class="kpi-sub" id="workerCountSub">稼働中ワーカーを確認中</div>
+      <div class="kpi-sub" id="workerCountSub">工場の係を確認中</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label"><span>内蔵 SSD 空き</span></div>
+      <div class="kpi-label"><span>作業机の空き</span></div>
       <div class="kpi-val" id="ssdInternalVal">600GB</div>
       <div class="kpi-sub" id="ssdInternalSub">Finder表示 / すぐ使える</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label"><span>Lagado SSD 倉庫</span></div>
+      <div class="kpi-label"><span>倉庫の空き</span></div>
       <div class="kpi-val" id="ssdLagadoVal">714GB 空き</div>
       <div class="kpi-sub" id="ssdLagadoSub">Ollama・Hermes・Builds</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label"><span>AI 利用枠（残）</span></div>
+      <div class="kpi-label"><span>使える枠（残り）</span></div>
       <div class="kpi-val" id="quotaVal">Gemini 43%</div>
-      <div class="kpi-sub" id="quotaSub">ローカル gpt-oss:20b は無制限</div>
+      <div class="kpi-sub" id="quotaSub">パソコンの中の係は制限なし</div>
     </div>
   </section>
 
@@ -670,15 +738,10 @@
   <div class="ceo-row">
     <div class="ceo-card">
       <div class="ceo-badge">CEO / 社長</div>
-      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#FFE6D3" stroke="#C76224" stroke-width="2"/>
-        <circle cx="32" cy="24" r="10" fill="#C76224"/>
-        <path d="M16 50c2-10 9-14 16-14s14 4 16 14" fill="#C76224"/>
-        <path d="M23 13l5 4 4-6 4 6 5-4-2 6H25l-2-6z" fill="#E39A2D"/>
-      </svg>
+      <img class="pict lg" src="./ejp/B_meeting-point.svg" alt="">
       <div>
         <h2>社長（淡島様）</h2>
-        <p>方針決定・アイデアの種・最終承認。<br/>秘書から毎朝06:30に報告を受け、日中は表チームと制作、夜は裏チームに任せる。</p>
+        <p>方針を決める人です。<br/>朝6:30に秘書から報告を受け、昼は表の部署と作り、夜の仕事は裏の部署に任せます。</p>
       </div>
     </div>
   </div>
@@ -692,26 +755,27 @@
   <section class="secretary-wrap" aria-label="社長室・秘書">
     <div class="sec-header">
       <div class="sec-title">
-        <span>✦ 社長室（秘書レイヤー）</span>
+        <img class="pict" src="./ejp/B_reception.svg" alt="">
+        <span>社長室（秘書）</span>
       </div>
-      <span class="sec-sub">社長への報告と、各部門への依頼振り分けハブ</span>
+      <span class="sec-sub">社長への報告と、外からの窓口</span>
     </div>
     <div class="sec-grid">
       <div class="member" data-id="hermes-sec" data-tags="live night setup">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>Hermes（仕事の秘書）</span>
-          <span class="tag live">23:00 / 01:00 / 06:30</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_memo.svg" alt=""><i class="dot on"></i>Hermes（仕事の秘書）</span>
+          <span class="tag live">夜と朝</span>
         </div>
-        <p>ローカル <code>gpt-oss:20b</code>（API無料）。23:00 日報・01:00 ゆるメモ下調べ・06:30 朝の業務ダイジェストを iPhone へ報告。Discord 受付を準備中。</p>
+        <p>夜11時に日報をまとめ、夜1時にゆるメモを下調べし、朝6:30に報告を iPhone へ届けます。</p>
         <div class="click-hint">クリックでカルテ →</div>
       </div>
 
       <div class="member" data-id="line-sec" data-tags="live">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>LINE 秘書 bot（暮らしの秘書）</span>
-          <span class="tag live">24時間 · API無料</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_telephone.svg" alt=""><i class="dot on"></i>LINE 秘書（暮らしの秘書）</span>
+          <span class="tag live">いつでも</span>
         </div>
-        <p>ローカル <code>gpt-oss:20b</code>（API無料）。外出先からの LINE 窓口・朝夕通知・買い物キュー（Gemini.app）を担当。</p>
+        <p>外出先からの LINE の窓口です。朝夕の知らせと、買い物の下調べをつなぎます。</p>
         <div class="click-hint">クリックでカルテ →</div>
       </div>
     </div>
@@ -728,31 +792,28 @@
     <!-- 1. 表：制作 -->
     <section class="dept front">
       <div class="dept-head">
-        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
-          <rect x="3" y="5" width="26" height="18" rx="3" fill="#2263A5" opacity="0.16" stroke="#2263A5" stroke-width="2"/>
-          <path d="M10 27h12" stroke="#2263A5" stroke-width="2" stroke-linecap="round"/>
-        </svg>
+        <img class="pict" src="./ejp/B_work.svg" alt="">
         <div>
           <h3>表・制作部</h3>
-          <span>社長と直接つくる</span>
+          <span>社長と一緒に作る</span>
         </div>
       </div>
 
       <div class="member" data-id="grok-build" data-tags="live">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>Grok Build</span>
-          <span class="tag live">フロント主役</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_display.svg" alt=""><i class="dot on"></i>Grok Build</span>
+          <span class="tag live">昼の主役</span>
         </div>
-        <p>アプリ開発・コード編集・ビルド・iPhone 実機転送・GitHub push・設計相談。</p>
+        <p>昼にアプリを作り、iPhone に入れ、GitHub に上げます。</p>
         <div class="click-hint">カルテ →</div>
       </div>
 
       <div class="member" data-id="bugbot" data-tags="idle">
         <div class="member-top">
-          <span class="member-name"><i class="dot idle"></i>Bugbot</span>
-          <span class="tag">必要時</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_search.svg" alt=""><i class="dot idle"></i>Bugbot</span>
+          <span class="tag">呼ばれたとき</span>
         </div>
-        <p>変更差分のその場コードレビュー専門。PR・コミット前に呼び出す。</p>
+        <p>呼ばれたときだけ、変更を見て、直すところを指摘します。</p>
         <div class="click-hint">カルテ →</div>
       </div>
     </section>
@@ -760,31 +821,37 @@
     <!-- 2. 裏：品質＆朝刊 -->
     <section class="dept think">
       <div class="dept-head">
-        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
-          <rect x="6" y="4" width="20" height="24" rx="3" fill="#64499E" opacity="0.15" stroke="#64499E" stroke-width="2"/>
-          <path d="M11 11h10M11 16h10M11 21h6" stroke="#64499E" stroke-width="2" stroke-linecap="round"/>
-        </svg>
+        <img class="pict" src="./ejp/B_newspaper.svg" alt="">
         <div>
           <h3>裏・品質＆朝刊部</h3>
-          <span>点検と記憶の蒸留</span>
+          <span>点検と、記憶の朝刊</span>
         </div>
       </div>
 
       <div class="member" data-id="jules" data-tags="live night">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>Jules</span>
-          <span class="tag live">毎晩 01:00</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_watch-fingers.svg" alt=""><i class="dot on"></i>Jules</span>
+          <span class="tag live">夜1:00</span>
         </div>
-        <p>クラウド夜間バグ点検（1日15枠・無料）。過去24時間に変更があったリポジトリ全体を確認。</p>
+        <p>夜1時に、この一日で変わったものを点検します。</p>
         <div class="click-hint">カルテ →</div>
       </div>
 
       <div class="member" data-id="refinery" data-tags="live night">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>夜勤 Refinery</span>
-          <span class="tag live">毎朝 06:00</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_history.svg" alt=""><i class="dot on"></i>夜勤 Refinery</span>
+          <span class="tag live">朝6:00</span>
         </div>
-        <p>Obsidian の記憶から朝刊・セレンディピティ発見・秘書ブリーフィングを作成。</p>
+        <p>朝6時に、記憶から朝刊と、つながりの種を作ります。</p>
+        <div class="click-hint">カルテ →</div>
+      </div>
+
+      <div class="member" data-id="qwen4" data-tags="idle">
+        <div class="member-top">
+          <span class="member-name"><img class="pict" src="./ejp/B_memo.svg" alt=""><i class="dot idle" id="dot-qwen4"></i>Qwen4（単純作業）</span>
+          <span class="tag" id="tag-qwen4">端末内 · 無料</span>
+        </div>
+        <p id="note-qwen4">起動していますが、いまは文章を書いていません。頼まれた下書きを待ちます。</p>
         <div class="click-hint">カルテ →</div>
       </div>
     </section>
@@ -792,30 +859,28 @@
     <!-- 3. 裏：量産工場 -->
     <section class="dept factory">
       <div class="dept-head">
-        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
-          <path d="M4 26V14l8 4v-4l8 4V8h8v18H4z" fill="#247B5E" opacity="0.16" stroke="#247B5E" stroke-width="2" stroke-linejoin="round"/>
-        </svg>
+        <img class="pict" src="./ejp/B_factory.svg" alt="">
         <div>
           <h3>裏・量産工場</h3>
-          <span>コンテンツ生成ワーカー</span>
+          <span>文章をまとめて作る</span>
         </div>
       </div>
 
       <div class="member" data-id="quota-boss" data-tags="live">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>AI利用枠 工場長</span>
-          <span class="tag live">常時監視</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_work.svg" alt=""><i class="dot on"></i>工場長</span>
+          <span class="tag live">いつも見る</span>
         </div>
-        <p><code>ai-quota-orchestrator</code>。利用枠が回復したら待機タスクを自動再開。</p>
+        <p>使える枠を見て、止まった仕事を再開します。</p>
         <div class="click-hint">カルテ →</div>
       </div>
 
       <div class="member" data-id="omikuji-ruby" data-tags="live">
         <div class="member-top">
-          <span class="member-name"><i class="dot on" id="dot-omikuji-ruby"></i>おみくじ文庫 係</span>
+          <span class="member-name"><img class="pict" src="./ejp/H_omikuji.svg" alt=""><i class="dot on" id="dot-omikuji-ruby"></i>おみくじ文庫 係</span>
           <span class="tag live" id="tag-omikuji-ruby">稼働中 34.6%</span>
         </div>
-        <p id="note-omikuji-ruby">Gemini Neon ＋ Codex で作品別ルビ精査・AI解説文を量産。</p>
+        <p id="note-omikuji-ruby">作品のルビと解説を進めます。</p>
         <div class="mini-prog">
           <div class="mini-prog-head"><span>ルビ精査</span><span id="pct-omikuji-ruby">34.6%</span></div>
           <div class="bar-track"><div class="bar-fill" id="bar-omikuji-ruby" style="width: 34.6%"></div></div>
@@ -824,10 +889,10 @@
 
       <div class="member" data-id="mishiranu-stations" data-tags="idle">
         <div class="member-top">
-          <span class="member-name"><i class="dot idle" id="dot-mishiranu-stations"></i>見知らぬ駅 係</span>
+          <span class="member-name"><img class="pict" src="./ejp/T_train.svg" alt=""><i class="dot idle" id="dot-mishiranu-stations"></i>見知らぬ駅 係</span>
           <span class="tag" id="tag-mishiranu-stations">待機中</span>
         </div>
-        <p id="note-mishiranu-stations">駅紹介文・音読み辞書・Wave2土地文を Gemini Neon で生成。</p>
+        <p id="note-mishiranu-stations">駅の紹介文を進めます。</p>
         <div class="mini-prog">
           <div class="mini-prog-head"><span>駅紹介文</span><span id="pct-mishiranu-stations">9.8%</span></div>
           <div class="bar-track"><div class="bar-fill idle" id="bar-mishiranu-stations" style="width: 9.8%"></div></div>
@@ -836,10 +901,10 @@
 
       <div class="member" data-id="personal-radio" data-tags="idle">
         <div class="member-top">
-          <span class="member-name"><i class="dot idle" id="dot-personal-radio"></i>ランデヴーラジオ 係</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_audio-guide.svg" alt=""><i class="dot idle" id="dot-personal-radio"></i>ランデヴーラジオ 係</span>
           <span class="tag" id="tag-personal-radio">優先②</span>
         </div>
-        <p id="note-personal-radio">宇宙チャンネル曲紹介を生成（179 / 1,000曲）。</p>
+        <p id="note-personal-radio">曲の紹介を進めます。おみくじ文庫の次です。</p>
         <div class="mini-prog">
           <div class="mini-prog-head"><span>曲紹介</span><span id="pct-personal-radio">17.9%</span></div>
           <div class="bar-track"><div class="bar-fill idle" id="bar-personal-radio" style="width: 17.9%"></div></div>
@@ -850,49 +915,48 @@
     <!-- 4. 裏：施設管理 -->
     <section class="dept infra">
       <div class="dept-head">
-        <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
-          <circle cx="16" cy="16" r="10" fill="#455868" opacity="0.15" stroke="#455868" stroke-width="2"/>
-          <path d="M16 10v6l4 3" stroke="#455868" stroke-width="2" stroke-linecap="round"/>
-        </svg>
+        <img class="pict" src="./ejp/B_locker.svg" alt="">
         <div>
           <h3>裏・施設管理部</h3>
-          <span>監視・掃除・バックアップ</span>
+          <span>見回り・仕分け・しまう</span>
         </div>
       </div>
 
+      <p class="night-rule">夜2時の係は、見知らぬ駅の原稿を見ます。前回と同じ夜は、組み直さずに帰ります。変わった夜だけ組み立て、失敗したときだけ社長の iPhone に知らせます。</p>
+
       <div class="member" data-id="ops-watch" data-tags="live">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>Ops 監視＆自己復旧</span>
-          <span class="tag live">2分 / 5分</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_search.svg" alt=""><i class="dot on"></i>見回り係</span>
+          <span class="tag live">数分おき</span>
         </div>
-        <p><code>lagado.jp/ops/</code> を更新。bot・Ollama・トンネルが落ちたら自動復旧＆iPhone通知。</p>
+        <p>会社の様子を見て、この地図を新しくします。止まったものは起こします。</p>
         <div class="click-hint">カルテ →</div>
       </div>
 
       <div class="member" data-id="night-build" data-tags="live night">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>夜間ビルド確認</span>
-          <span class="tag live">毎晩 02:00</span>
+          <span class="member-name"><img class="pict" src="./ejp/N_night-sky.svg" alt=""><i class="dot on"></i>夜の組み立て係</span>
+          <span class="tag live">変わった夜だけ</span>
         </div>
-        <p><code>mishiranu-app</code> のビルドを自動検証。失敗時だけ iPhone に通知。</p>
+        <p>夜2時に見知らぬ駅の原稿を見ます。変わった夜だけ、ホームページを組み直します。</p>
         <div class="click-hint">カルテ →</div>
       </div>
 
       <div class="member" data-id="ssd-refresh" data-tags="live night">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>夜間 SSD リフレッシュ</span>
-          <span class="tag live">毎晩 03:30</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_folder.svg" alt=""><i class="dot on"></i>夜の仕分け係</span>
+          <span class="tag live">夜3:30</span>
         </div>
-        <p>古いアーカイブ等を Lagado SSD へ仕分け、buffalo_4T へ自動バックアップ。</p>
+        <p>古いものを倉庫へ移し、金庫へしまいます。</p>
         <div class="click-hint">カルテ →</div>
       </div>
 
       <div class="member" data-id="weekly-storage" data-tags="live night">
         <div class="member-top">
-          <span class="member-name"><i class="dot on"></i>週次ストレージ監査</span>
-          <span class="tag live">日曜 05:30</span>
+          <span class="member-name"><img class="pict" src="./ejp/B_calendar.svg" alt=""><i class="dot on"></i>日曜の容量係</span>
+          <span class="tag live">日曜 5:30</span>
         </div>
-        <p>内蔵・Lagado SSD の容量と大きいフォルダ上位10を Obsidian に報告。</p>
+        <p>日曜の朝に、机と倉庫の空きを記録します。</p>
         <div class="click-hint">カルテ →</div>
       </div>
     </section>
@@ -901,30 +965,30 @@
   <!-- 基盤：記憶と倉庫 -->
   <section class="foundation">
     <div class="foundation-title">
-      <span>会社の基盤（記憶と倉庫）</span>
-      <span style="font-weight:500;font-size:11.5px;color:var(--muted)">内蔵を増やさず、倉庫と金庫へ流す設計</span>
+      <span>会社の奥（記憶と倉庫）</span>
+      <span style="font-weight:500;font-size:11.5px;color:var(--muted)">机は増やさず、倉庫と金庫へ流します</span>
     </div>
     <div class="storage-grid">
       <div class="store">
-        <strong>Obsidian Vault（第二の脳）</strong>
-        <span>日報・ゆるメモ・朝のダイジェスト・全書の正本（iPhone と同期）</span>
-        <div class="store-live">同期中（iCloud Drive）</div>
+        <strong><img class="pict" src="./ejp/B_history.svg" alt="">記憶の棚</strong>
+        <span>日報、ゆるメモ、朝の報告の正本です。iPhone と同期します。</span>
+        <div class="store-live">同期中</div>
       </div>
       <div class="store">
-        <strong>内蔵 SSD（作業台 · 1TB）</strong>
-        <span>OS・Cursor・Grok・制作中ソース（増やさない設計）</span>
+        <strong><img class="pict" src="./ejp/B_display.svg" alt="">作業机</strong>
+        <span>いま使うものだけ置きます。増やさない机です。</span>
         <div class="store-live" id="store-internal-txt">空き 600GB（使用 63%）</div>
         <div class="bar-track" style="margin-top:5px"><div class="bar-fill storage" id="store-internal-bar" style="width:63.5%"></div></div>
       </div>
       <div class="store">
-        <strong>Lagado SSD（倉庫 · 1TB）</strong>
-        <span>Ollama 13GB・Hermes・Builds・古い Archives・キャッシュ</span>
+        <strong><img class="pict" src="./ejp/B_folder.svg" alt="">倉庫</strong>
+        <span>大きなファイルと、終わった作業の置き場です。</span>
         <div class="store-live" id="store-lagado-txt">空き 714GB（使用 29%）</div>
         <div class="bar-track" style="margin-top:5px"><div class="bar-fill storage" id="store-lagado-bar" style="width:28.6%"></div></div>
       </div>
       <div class="store">
-        <strong>buffalo_4T（金庫 · 4TB）</strong>
-        <span>Time Machine 専用バックアップ（毎晩 03:30 に自動保存）</span>
+        <strong><img class="pict" src="./ejp/B_locker.svg" alt="">金庫</strong>
+        <span>控えの保存専用です。夜3:30にしまいます。</span>
         <div class="store-live" id="store-buffalo-txt">空きを確認中</div>
         <div class="bar-track" style="margin-top:5px"><div class="bar-fill storage" id="store-buffalo-bar" style="width:57%"></div></div>
       </div>
@@ -934,47 +998,48 @@
   <!-- 24時間タイムライン -->
   <section class="timeline">
     <div class="timeline-head">
-      <h3>1日の自動運転タイムライン</h3>
-      <span style="font-size:11.5px;color:var(--muted)">現在の時間帯を自動ハイライト</span>
+      <h3>一日の順番</h3>
+      <span style="font-size:11.5px;color:var(--muted)">いまの時間に印がつきます</span>
     </div>
     <div class="tl-bar" id="timelineBar">
       <div class="tl-slot" data-hours="7-22">
-        <div class="tl-time">07:00 – 22:59</div>
-        <div class="tl-what">社長 × Grok Build</div>
-        <div class="tl-who">アプリ制作・判断・push</div>
+        <div class="tl-time">7:00 – 22:59</div>
+        <div class="tl-what"><img class="pict" src="./ejp/B_work.svg" alt="">昼の制作</div>
+        <div class="tl-who">社長と Grok Build が作る</div>
       </div>
       <div class="tl-slot" data-hours="23-24">
         <div class="tl-time">23:00</div>
-        <div class="tl-what">日報＆引き継ぎ</div>
-        <div class="tl-who">Hermes（gpt-oss:20b）</div>
+        <div class="tl-what"><img class="pict" src="./ejp/B_memo.svg" alt="">日報</div>
+        <div class="tl-who">仕事の秘書がまとめる</div>
       </div>
       <div class="tl-slot" data-hours="1-1">
-        <div class="tl-time">01:00</div>
-        <div class="tl-what">バグ点検＆ゆるメモ</div>
-        <div class="tl-who">Jules ＋ Hermes</div>
+        <div class="tl-time">1:00</div>
+        <div class="tl-what"><img class="pict" src="./ejp/B_watch-fingers.svg" alt="">点検</div>
+        <div class="tl-who">Jules と秘書の下調べ</div>
       </div>
       <div class="tl-slot" data-hours="2-2">
-        <div class="tl-time">02:00</div>
-        <div class="tl-what">Web ビルド確認</div>
-        <div class="tl-who">night-build</div>
+        <div class="tl-time">2:00</div>
+        <div class="tl-what"><img class="pict" src="./ejp/N_night-sky.svg" alt="">原稿を見る</div>
+        <div class="tl-who">変わった夜だけ組み立てる</div>
       </div>
       <div class="tl-slot" data-hours="3-5">
-        <div class="tl-time">03:30</div>
-        <div class="tl-what">仕分け＆バックアップ</div>
-        <div class="tl-who">Lagado SSD ＋ buffalo_4T</div>
+        <div class="tl-time">3:30</div>
+        <div class="tl-what"><img class="pict" src="./ejp/B_folder.svg" alt="">仕分け</div>
+        <div class="tl-who">倉庫へ移し、金庫へしまう</div>
       </div>
       <div class="tl-slot" data-hours="6-6">
-        <div class="tl-time">06:00</div>
-        <div class="tl-what">朝刊・ブリーフィング</div>
-        <div class="tl-who">夜勤 Refinery（日曜05:30監査）</div>
+        <div class="tl-time">6:00</div>
+        <div class="tl-what"><img class="pict" src="./ejp/B_newspaper.svg" alt="">朝刊</div>
+        <div class="tl-who">記憶から朝の紙を作る</div>
       </div>
       <div class="tl-slot" data-hours="6.5-6.99">
-        <div class="tl-time">06:30</div>
-        <div class="tl-what">朝の業務ダイジェスト</div>
-        <div class="tl-who">Hermes 秘書 → iPhone 通知</div>
+        <div class="tl-time">6:30</div>
+        <div class="tl-what"><img class="pict" src="./ejp/N_sunrise.svg" alt="">朝の報告</div>
+        <div class="tl-who">秘書から社長の iPhone へ</div>
       </div>
     </div>
   </section>
+  <p class="credit">アイコン 素材提供：日本デザインセンター／EXPERIENCE JAPAN PICTOGRAMS https://experience-japan.info</p>
 </div>
 
 <!-- 社員カルテ Modal -->
@@ -989,7 +1054,7 @@
       <div id="modalMeta"></div>
     </div>
     <div class="modal-row" id="modalLiveRow" style="display:none">
-      <strong>ライブ稼働状況（status.json）</strong>
+      <strong id="modalLiveLabel">いまの進み具合</strong>
       <div id="modalLive"></div>
     </div>
     <div class="rule-box">
@@ -1010,125 +1075,133 @@ const PROFILES = {
   "hermes-sec": {
     dept: "社長室 / 仕事の秘書",
     name: "Hermes（仕事の秘書）",
-    desc: "23:00 に日報＆明日への引き継ぎ、01:00 にゆるメモ未完了項目の下調べ、06:30 に夜間の全結果を統合した朝の業務ダイジェストを作成して iPhone へ通知。Discord からの依頼受付も接続準備中。",
-    meta: "毎晩 23:00・01:00・毎朝 06:30 / ローカル Ollama gpt-oss:20b（API無料）",
-    do: "日報・ゆるメモ下調べ・朝の業務ダイジェスト・依頼の整理と振り分け",
-    dont: "本番コードの直接編集・git push・ゆるメモ原本の書き換え"
+    desc: "夜11時に日報をまとめ、夜1時にゆるメモを下調べし、朝6:30に夜の結果を社長へ届けます。",
+    meta: "夜11時・夜1時・朝6:30。パソコンの中の無料の係です。",
+    do: "日報、ゆるメモの下調べ、朝の報告、依頼の整理",
+    dont: "本番の文章を勝手に書き換えること。原本のゆるメモを消すこと"
   },
   "line-sec": {
     dept: "社長室 / 暮らしの秘書",
-    name: "LINE 秘書 bot",
-    desc: "外出先からスマホの LINE で話しかけられる常駐窓口。ローカル LLM（gpt-oss:20b）で応答するため API 代金は0円。買い物キューはデスクトップ Gemini.app 連携。",
-    meta: "24時間常駐（com.lagado.bot） / ローカル Ollama gpt-oss:20b（API無料）",
-    do: "LINE会話・買い物キュー連携・朝夕リマインド・暮らしのメモ",
-    dont: "開発リポジトリや Xcode ビルドの操作・有料APIの勝手な消費"
+    name: "LINE 秘書",
+    desc: "外出先から LINE で話しかける窓口です。返事はパソコンの中で作るので、使うたびの代金はかかりません。",
+    meta: "いつでも。パソコンの中の無料の係です。",
+    do: "LINE の返事、買い物の下調べ、朝夕の知らせ",
+    dont: "アプリのビルドや、有料の調べものを勝手に増やすこと"
   },
   "grok-build": {
     dept: "表・制作部",
     name: "Grok Build",
-    desc: "社長と一緒にアプリを設計・実装・ビルド・iPhone 実機インストール・GitHub push まで完結させるフロント主役。",
-    meta: "日中・社長と対話しながら稼働 / 最上位クラウド推論",
-    do: "コード実装・UI制作・ビルド検証・実機転送・設計相談・GitHub push",
-    dont: "社長不在の夜間に無断で方針変更やリリース"
+    desc: "社長と一緒にアプリを作り、iPhone に入れ、GitHub に上げる昼の主役です。",
+    meta: "昼。社長と話しながら動きます。",
+    do: "作る、直す、iPhone に入れる、相談する、GitHub に上げる",
+    dont: "社長がいない夜に、方針や公開を勝手に変えること"
   },
   "bugbot": {
     dept: "表・制作部",
     name: "Bugbot",
-    desc: "コード変更の差分をその場で精密レビューする専門エージェント。",
-    meta: "オンデマンド起動（依頼時のみ）",
-    do: "バグ・エッジケース・回帰リスクの指摘",
-    dont: "勝手な大規模リファクタリング"
+    desc: "呼ばれたときだけ、いま変えたところを見て、危ないところを指摘します。",
+    meta: "呼ばれたときだけ。",
+    do: "不具合や、前に動いていたものが壊れていないかの指摘",
+    dont: "頼まれていない大きな作り直し"
   },
   "jules": {
     dept: "裏・品質＆記録部",
     name: "Jules",
-    desc: "毎晩01:00に自動でコードベースのバグチェックを走らせる夜間品質担当。",
-    meta: "毎晩 01:00（jp.lagado.jules-nightly-bugcheck）",
-    do: "夜間バグ検知・問題の洗い出し・レポート記録",
-    dont: "未承認のまま本番ブランチへ直接マージ"
+    desc: "夜1時に、この一日で変わったものを点検します。",
+    meta: "毎晩 1:00",
+    do: "夜の点検と、見つかったことの記録",
+    dont: "社長の許しなく、本番へ入れること"
   },
   "hermes-night": {
     dept: "裏・品質＆記録部",
     name: "Hermes（記録・下調べ）",
-    desc: "23:00にその日の git コミットと SSD 空き容量から日報を作成。01:00にゆるメモの未完了項目を読み取り、下調べノートを別フォルダに用意する。",
-    meta: "毎晩 23:00 日報 / 01:00 ゆるメモ下調べ / ローカル gpt-oss:20b",
+    desc: "夜11時に日報を作り、夜1時にゆるメモの残りを下調べします。",
+    meta: "夜11時の日報、夜1時のゆるメモ下調べ。",
     do: "日報作成・明日への引き継ぎ・未完了メモの事前調査",
     dont: "ゆるメモ原本の書き換え・本番コードの編集"
   },
   "refinery": {
     dept: "裏・品質＆記録部",
     name: "夜勤 Refinery",
-    desc: "Obsidian の記憶を蒸留し、朝刊・セレンディピティの種・秘書ブリーフィングを作る。",
-    meta: "毎朝 06:00（com.awashima.night-shift-refinery）",
-    do: "記憶の接続発見・朝刊生成・ブリーフィング更新",
-    dont: "原本ノートの削除"
+    desc: "朝6時に、記憶から朝刊と、つながりの種と、秘書の朝の下書きを作ります。",
+    meta: "毎朝 6:00",
+    do: "記憶のつながりを見つける、朝刊を作る、朝の下書きを更新する",
+    dont: "原本のノートを消すこと"
+  },
+  "qwen4": {
+    dept: "裏・品質＆朝刊部",
+    name: "Qwen4（単純作業）",
+    desc: "パソコンの中だけで動く下書き係です。渡した文章から、ひとことや短い要約を書きます。起動していても、頼まれるまでは文章を書きません。",
+    meta: "頼まれたときだけ書く。パソコンの中だけで完結します。",
+    do: "ひとことの下書き、短い要約、分け方の候補",
+    dont: "検索が要る確認、ルビの検品、審査、LINE、ホームページの更新、正本への無断の書き込み"
   },
   "quota-boss": {
     dept: "裏・量産工場",
-    name: "AI利用枠 工場長",
-    desc: "Gemini / Codex などの利用枠を常時監視し、枠が戻ったタイミングで待機中の量産ワーカーを自動再開する。",
-    meta: "常時監視（ai-quota-orchestrator）",
-    do: "利用枠監視・優先順位に沿った自動再開",
-    dont: "上限超過の無理な連打"
+    name: "工場長",
+    desc: "使える枠をいつも見て、枠が戻ったら、待っている仕事を順番に再開します。",
+    meta: "いつも見ています。",
+    do: "枠を見る、順番どおりに再開する",
+    dont: "上限を超えて無理に回すこと"
   },
   "omikuji-ruby": {
     dept: "裏・量産工場",
     name: "おみくじ文庫 係",
-    desc: "青空文庫全作品のルビ精査と AI 解説文の量産を担当。現在最優先で稼働中。",
-    meta: "Gemini Neon + Codex（ルビ完了後に解説文へ自動移行）",
-    do: "作品別ルビ精査・日英AI解説文の生成",
-    dont: "承認前の App Store 提出",
+    desc: "おみくじ文庫のルビと解説を、作品ごとに進めます。",
+    meta: "工場の仕事。いまの進み具合はカードに出ます。",
+    do: "ルビの確認、日本語と英語の解説",
+    dont: "許しの前に審査へ出すこと",
     taskId: "omikuji-ruby"
   },
   "mishiranu-stations": {
     dept: "裏・量産工場",
     name: "見知らぬ駅 係",
-    desc: "全国9,000駅の紹介文、音読み辞書、Wave2 土地文を量産するワーカー群。",
-    meta: "Gemini Neon（現在待機中・再開待ち）",
-    do: "駅紹介文・音読み辞書・土地文のバッチ生成",
-    dont: "おみくじ文庫・ランデヴーラジオより先に枠を独占",
+    desc: "全国の駅の紹介文を進めます。",
+    meta: "待っているときは、枠が空くのを待ちます。",
+    do: "駅の紹介文、読みの辞書、土地の文",
+    dont: "おみくじ文庫より先に枠を使い切ること",
     taskId: "mishiranu-stations"
   },
   "personal-radio": {
     dept: "裏・量産工場",
     name: "ランデヴーラジオ 係",
-    desc: "宇宙チャンネルの曲紹介を目標1,000曲（まず300曲）まで拡充する優先②ワーカー。",
-    meta: "優先②（おみくじ文庫の次に最優先）",
-    do: "曲紹介テキストの量産・登録",
-    dont: "既存収録曲の無断上書き",
+    desc: "曲の紹介を増やします。おみくじ文庫の次の順番です。",
+    meta: "優先は二番目です。",
+    do: "曲の紹介を書いて登録する",
+    dont: "すでにある曲の紹介を勝手に上書きすること",
     taskId: "personal-radio"
   },
   "ops-watch": {
     dept: "裏・施設管理部",
-    name: "Ops 監視＆自己復旧",
-    desc: "2分〜5分おきに Mac mini の健康状態・進捗を収集して lagado.jp/ops/ へ公開。落ちたサービスを自動復旧する。",
-    meta: "2分 / 5分 / 30分間隔（scripts/ops_collector.py）",
-    do: "死活監視・自動再起動・ダッシュボード更新・異常時通知",
-    dont: "Cursor本体データの削除・移動"
+    name: "見回り係",
+    desc: "数分おきに会社の様子を見て、この地図を新しくします。止まったものは起こし、おかしいときは iPhone に知らせます。",
+    meta: "2分、5分、30分おき。",
+    do: "様子を見る、止まったものを起こす、地図を新しくする",
+    dont: "Cursor の本体データを消すこと、動かすこと"
   },
   "night-build": {
     dept: "裏・施設管理部",
-    name: "夜間ビルド確認",
-    desc: "毎晩02:00に mishiranu-app の Next.js ビルドを自動実行し、壊れていないか検証する。",
-    meta: "毎晩 02:00（com.lagado.night-build）",
-    do: "npm run build 検証・結果記録・失敗時のみ iPhone 通知",
-    dont: "コードの自動書き換え"
+    name: "夜の組み立て係",
+    desc: "夜2時に、見知らぬ駅の原稿を見ます。前回成功したときから変わった夜だけ、ホームページを組み直します。同じ夜は組み直しません。",
+    meta: "夜2時に見る。組み立ては、原稿が変わった夜だけ。",
+    do: "原稿を見る、変わった夜だけ組み直す、失敗したときだけ iPhone に知らせる",
+    dont: "原稿を勝手に書き換えること"
   },
   "ssd-refresh": {
     dept: "裏・施設管理部",
-    name: "夜間 SSD リフレッシュ",
-    desc: "毎晩03:30に古い Xcode Archives や大きな Downloads を Lagado SSD へ移し、buffalo_4T へ Time Machine 実行、キャッシュ掃除を行う。",
-    meta: "毎晩 03:30（com.lagado.nightly-ssd-refresh）",
-    do: "Lagado SSD への仕分け・buffalo_4T 保護・キャッシュ掃除",
-    dont: "Cursor 本体・.grok・Unity Library への接触"
+    name: "夜の仕分け係",
+    desc: "夜3:30に、古いものと大きなものを倉庫へ移し、金庫へしまいます。",
+    meta: "毎晩 3:30",
+    do: "倉庫への仕分け、金庫への保存、いらなくなった一時ファイルの掃除",
+    dont: "Cursor の本体、Grok の記録、Unity の作業場所に触ること"
   },
   "weekly-storage": {
     dept: "裏・施設管理部",
-    name: "週次ストレージ監査",
-    desc: "毎週日曜05:30に内蔵・Lagado SSD の空き容量と大きいフォルダ上位10を Obsidian 週次ノートに記録する。",
-    meta: "毎週日曜 05:30（com.lagado.weekly-storage-report）",
-    do: "読み取り専用の容量計測とレポート作成",
-    dont: "ファイルの自動削除"
+    name: "日曜の容量係",
+    desc: "日曜の朝5:30に、作業机と倉庫の空きと、大きい置き場を記録します。",
+    meta: "毎週日曜 5:30",
+    do: "空きを見て、記録する",
+    dont: "ファイルを勝手に消すこと"
   }
 };
 
@@ -1179,7 +1252,7 @@ function applyStatus(data) {
   const tasks = data.tasks || [];
   const running = tasks.filter(t => t.status === "running").length;
   const stopped = tasks.filter(t => t.status === "stopped").length;
-  document.getElementById("workerCountSub").textContent = `稼働中 ${running} / 待機 ${stopped}`;
+      document.getElementById("workerCountSub").textContent = `動いている ${running} / 待っている ${stopped}`;
 
   tasks.forEach(t => {
     const dot = document.getElementById(`dot-${t.id}`);
@@ -1194,7 +1267,6 @@ function applyStatus(data) {
       tag.className = `tag ${isRun ? "live" : ""}`;
       tag.textContent = isRun ? `稼働中 ${t.percent}%` : (t.id === "personal-radio" ? "優先②" : "待機中");
     }
-    if (note && t.note) note.textContent = t.note;
     if (pct) pct.textContent = `${t.percent}%`;
     if (bar) {
       bar.style.width = `${Math.min(100, Math.max(0, t.percent))}%`;
@@ -1232,14 +1304,29 @@ function applyStatus(data) {
     document.getElementById("store-buffalo-bar").style.width = `${buffalo.percent || 57}%`;
   }
 
+  const qwen = (data.members || []).find(m => m.id === "qwen4");
+  if (qwen) {
+    const dot = document.getElementById("dot-qwen4");
+    const tag = document.getElementById("tag-qwen4");
+    const note = document.getElementById("note-qwen4");
+    const card = document.querySelector('.member[data-id="qwen4"]');
+    if (dot) dot.className = `dot ${qwen.ok ? "on" : "idle"}`;
+    if (tag) {
+      tag.className = `tag ${qwen.ok ? "live" : ""}`;
+      tag.textContent = !qwen.ok ? "止まっている" : (qwen.busy ? "書いている" : "待っている");
+    }
+    if (note) note.textContent = qwen.doing || qwen.note || "起動していますが、いまは文章を書いていません。";
+    if (card) card.dataset.tags = qwen.ok ? "live" : "idle";
+  }
+
   const quotas = data.quotas || [];
   const gemWeek = quotas.find(q => (q.label || "").includes("Gemini") && (q.label || "").includes("週間"));
   const gem5h = quotas.find(q => (q.label || "").includes("Gemini") && (q.label || "").includes("5時間"));
   if (gemWeek) {
     document.getElementById("quotaVal").textContent = `Gemini ${gemWeek.remaining}%`;
     document.getElementById("quotaSub").textContent = gem5h
-      ? `5時間枠 ${gem5h.remaining}% · ローカル無制限`
-      : "ローカル gpt-oss:20b は無制限";
+      ? `5時間枠 ${gem5h.remaining}% · パソコンの中は制限なし`
+      : "パソコンの中の係は制限なし";
   }
 }
 
@@ -1285,7 +1372,13 @@ function openModal(id) {
 
   const liveRow = document.getElementById("modalLiveRow");
   const liveBox = document.getElementById("modalLive");
-  if (p.taskId && latestStatus && latestStatus.tasks) {
+  const liveLabel = document.getElementById("modalLiveLabel");
+  if (liveLabel) liveLabel.textContent = id === "qwen4" ? "いましていること" : "いまの進み具合";
+  if (id === "qwen4" && latestStatus) {
+    const qwen = (latestStatus.members || []).find(m => m.id === "qwen4");
+    liveRow.style.display = "block";
+    liveBox.textContent = (qwen && (qwen.doing || qwen.note)) || "いま何をしているかは、まだ取れていません。";
+  } else if (p.taskId && latestStatus && latestStatus.tasks) {
     const t = latestStatus.tasks.find(x => x.id === p.taskId);
     if (t) {
       liveRow.style.display = "block";

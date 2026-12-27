@@ -1,36 +1,396 @@
 {
-  "updatedAt": "2026-12-26T23:03:26.816405+09:00",
-  "updatedAtJst": "2026-12-26 23:03:26 JST",
+  "updatedAt": "2026-12-28T07:43:15.199631+09:00",
+  "updatedAtJst": "2026-12-28 07:43:15 JST",
   "overall": {
-    "percent": 71.1
+    "percent": 91.8
   },
   "morningBriefing": {
-    "date": "2026-12-26",
-    "title": "秘書 · 朝の連絡 12月26日（土）",
+    "date": "2026-12-28",
+    "title": "秘書 · 朝の連絡 12月28日（月）",
     "items": [
       {
         "id": "checkin",
         "label": "チェックイン",
-        "text": "トンボ · 今日のチェックイン 2組：山根（1泊）／澤さん（7人・2泊）"
+        "text": "トンボ · 今日のチェックインはありません"
       },
       {
         "id": "dm",
         "label": "平安蚤の市",
-        "text": "平安蚤の市 · DM制作期限は1月4日（月）（開催1月19日（火）の15日前）。あと9日"
+        "text": "平安蚤の市 · DM制作期限は1月4日（月）（開催1月19日（火）の15日前）。あと7日"
       },
       {
         "id": "ssd",
         "label": "内蔵HD",
-        "text": "内蔵HD · 夜中の掃除で使用量が約586MB減りました。いまの空きは約349GB"
+        "text": "内蔵HD · 夜中の掃除は一部だけできました。できたこと: DerivedData、brew、npm、iCloud 5件、Time Machine開始。できなかったこと: Downloads の一覧が取れず、古い大きなファイルの移動は未完了。空き容量は増えず、約10MB減りました。夜の時点のすぐ使える空きは約354GB。朝に追加で掃除した。古いローカル控えを間引き、すぐ使える空きは約355GBから約379GBへ増えた。使用量は約25GB減った。いまのすぐ使える空きは約379GB。"
       },
       {
         "id": "bugcheck",
         "label": "バグチェック",
-        "text": "バグチェック · laggard-instituteを確認。1件をJulesへ送り、送信は成功。結果の本文は朝の時点では未取得です"
+        "text": "バグチェック · globe-trekker、laggard-institute、OmikujiBunko、wazukana-byoを確認。5件をClaudeで確認。指摘は4件。修正: おみくじのルビは直し、さくらへ上げた。そらからの監査は直した。夜間チェックの見逃しと二重確認も直した。相対性理論計のバナー、駅の吸い寄せ、種類の指定は不具合ではなかったので触っていない。指摘: globe-trekker · 1. Tools/audit_call_loudness.py, 約 59 行目: measur / laggard-institute · 1. has_finding の誤判定（見逃し）: clean_markers を本文全体への部 / OmikujiBunko · 1. ruby_okurigana.php の omikuji_ruby_align_runs / OmikujiBunko · 1. ルビ整形の omikuji_ruby_align_runs で $anchor === ' / wazukana-byo · 1. Android SettingsScreen: showUndoBanner は reme"
       }
     ]
   },
   "tasks": [
+    {
+      "id": "grok-ops-hd-build",
+      "title": "Grok · opsのHD表示のあとビルド",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "ops の HD 表示を更新し、ビルドと実機起動まで確認",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-hd-thin",
+      "title": "Grok · 内蔵HDの追加掃除",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "すぐ使える空き 354.8GB → 379.4GB。使用量は約24.6GB減",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-soba-voice-defaults",
+      "title": "Grok · 宇宙の声の既定を更新",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "宇宙の既定を zagan と perseus にした",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-morning-fixes",
+      "title": "Grok · 朝の指摘の修正",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "朝の指摘のうち、確認できたものを直した",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-qwen-hitokoto",
+      "title": "Grok · Qwen4 ひとことの下書き",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "空欄18件のひとことを下書きした。正本にはまだ入れていない",
+      "ai": "Qwen4 · Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-ops-org-plain",
+      "title": "Grok · 組織図を会社の言葉に直す",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "組織図を会社の言葉とアイコンに直して公開した",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-qwen-ops-member",
+      "title": "Grok · Qwen4 を ops のメンバーへ",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "Qwen4 を端末内の単純作業メンバーとして Ops と組織図に載せた",
+      "ai": "Qwen4 · Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-184-1369",
+      "title": "Grok · そらから 1.8.4 / 1369 再提出",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "1.8.4 / 1369 を Upload し、iPhone にも入れた。1368 は紐づけない",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-qwen4-try",
+      "title": "Grok · Qwen4 を試す",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "Qwen4 を起動し、短い日本語の返答を確認した。試す画面は http://127.0.0.1:8010/",
+      "ai": "Qwen4 · Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-backyard-order-fix",
+      "title": "Codex · そらから順番修正",
+      "worker": "Codex",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "左右の未保存既定と高松シンボルタワーの吸い寄せを直し、1.8.4 / 1368 のまま iPhone 16e に入れた",
+      "ai": "Codex gpt-5.6-sol",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-omikuji-web-guard",
+      "title": "Grok · おみくじ文庫 Web 構造ガード",
+      "worker": "Grok Build",
+      "done": 95,
+      "total": 100,
+      "unit": "%",
+      "percent": 95.0,
+      "status": "stopped",
+      "note": "作業は終わっている。95%のままなのは、Safari が導入画面のまま残ったため。ブラウザでは抽選済み",
+      "ai": "Grok Build",
+      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
+      "eta": "停止中（再開後に算出）",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-184-submit",
+      "title": "Grok · そらから 1.8.4 / 1368 提出",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "1.8.4 / 1368 を Upload し、iPhone にも入れた。Connect で紐づけと提出は人手",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-wazukana-233",
+      "title": "Grok · 相対性理論計 2.3.3 提出",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "2.3.3 (30) Upload succeeded",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-past-today-codex-review",
+      "title": "Codex · 過去新聞再監査",
+      "worker": "Codex",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "Codex再監査済。DB未変更。次は日付頁の空爆方針",
+      "ai": "Codex gpt-5.6-sol",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-past-today-backyard",
+      "title": "Grok · 過去新聞バックヤード",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "監査・評価・磨き・Watch再焼まで済。実機ビルドはまだ",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-omikuji-always-ruby-web",
+      "title": "Grok · Webにルビ常時表示を戻す",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "本番設定にルビを常に表示を戻した。初期オフ",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-qwen4-splash",
+      "title": "Grok · Qwen4 を Lagado SSD へ入れて実測",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "Lagado SSD に Qwen4 を入れ、同じ質問で試した。メモ付きは正しく、知らない開催情報は作らなかった。前回の gemma3 は宇治の市だと誤答。岡崎の説明ではまだ誤りあり。",
+      "ai": "Qwen4 · Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-backyard-claude-gpt",
+      "title": "そらから · バックヤード検査（Claude / GPT）",
+      "worker": "Claude / GPT",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "Claude はスティックと傾き、GPT は駅名・日英・鳥以外の音。止まり中の横寄り斜め下で速い後退。看板英語は 1128 以降の決め。飛び心地は未修正",
+      "ai": "Claude / GPT",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-backyard-fix",
+      "title": "Grok · そらから · バックヤード修正",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "下降のブレーキでゆるめが外れるのを直し、iPhone に入れた。視線・見どころ・鳴き声は外れなし",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-omikuji-always-ruby",
+      "title": "Grok · おみくじ ルビ設定を実機へ",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "iPhone 16e にインストールして起動済み",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-egret-climb",
+      "title": "Grok · そらから · コサギ上昇の段差",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "コサギの上昇境目の段差を直し、検査と iPhone 16e へのインストールまで完了",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-sorakara-flap-audit",
+      "title": "Grok · そらから · 羽ばたき検査",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "9種×6を計測済み。コサギの上昇またぎは 5.4°。1コマが大きいのはトンビとイソヒヨドリのほぼ停止・上昇またぎ",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-nightly-bugcheck",
+      "title": "Grok · 夜間バグチェックを手元の確認へ切替",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "Julesをやめ、このMacのCodex確認に切り替え。今夜1:00から同じ確認が動きます",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
+    {
+      "id": "grok-morning-fix",
+      "title": "Grok · 朝の掃除と報告をやり直す",
+      "worker": "Grok Build",
+      "done": 100,
+      "total": 100,
+      "unit": "%",
+      "percent": 100.0,
+      "status": "done",
+      "note": "朝の掃除は 03:30 に始まり、06:34 にやり直して完了。Downloads は移動対象なし。Jules のログインは済み、バグチェックは手元の確認へ切り替え済み。",
+      "ai": "Grok Build",
+      "reason": "",
+      "eta": "完了",
+      "rate": ""
+    },
     {
       "id": "grok-ssd-refresh",
       "title": "Grok · 内蔵SSDの安全リフレッシュ",
@@ -41,6 +401,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "すぐ使える空き 348GB から 356GB へ",
+      "ai": "Grok Build",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -55,6 +416,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "残り2.5GBを削除し、gemma3:27b（17GB）を Lagado SSD に入れた。短い返答を確認済み",
+      "ai": "gemma3:27b · Grok Build",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -69,6 +431,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "1365・1366・1367 を Lagado SSD へ移し、中身の一致を確認。内蔵はリンク。夜の処理もアーカイブを外付けへ移す。",
+      "ai": "Grok Build",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -83,6 +446,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "1364 を Lagado SSD へ移し、チェックサム一致を確認。夜の自動実行は外付けへ書ける経路に変更。",
+      "ai": "Grok Build",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -97,6 +461,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "1.8.3 / 1367 を Upload。Connect で紐づけて審査提出。",
+      "ai": "Grok Build",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -111,6 +476,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "iPhone に入れ直した。100m付近の下降は毎秒約21m。前回の毎秒約6mから戻した。",
+      "ai": "Grok Build",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -125,6 +491,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "ラガード音楽 212曲をミュージックへ読み込み。buffaloの元ファイルは残置",
+      "ai": "Grok Build",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -139,6 +506,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "作品別ルビ差分をサクラへ載せ、以降は作品完了ごとに自動配信",
+      "ai": "Grok Build",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -147,14 +515,15 @@
       "id": "codex-sorakara-flap-audit",
       "title": "Codex · そらから · 羽ばたき滑らかさ自動検査（野鳥9種×6シナリオ）",
       "worker": "Codex",
-      "done": 0,
+      "done": 100,
       "total": 100,
       "unit": "%",
-      "percent": 0.0,
-      "status": "stopped",
-      "note": "設計済（DESIGN-flap-smoothness-backyard.md）· おみくじ文庫ルビ完了後に着手",
-      "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
-      "eta": "停止中（再開後に算出）",
+      "percent": 100.0,
+      "status": "done",
+      "note": "9種×6を計測済み。コサギの上昇またぎは 5.4°。1コマが大きいのはトンビとイソヒヨドリのほぼ停止・上昇またぎ",
+      "ai": "Codex gpt-5.6-sol",
+      "reason": "",
+      "eta": "完了",
       "rate": ""
     },
     {
@@ -167,6 +536,7 @@
       "percent": 100.0,
       "status": "done",
       "note": "完了 (6159MB)",
+      "ai": "なし",
       "reason": "",
       "eta": "完了",
       "rate": ""
@@ -175,14 +545,15 @@
       "id": "omikuji-ruby",
       "title": "おみくじ文庫 · 作品別ルビ精査",
       "worker": "裏: Gemini Neon + Codex",
-      "done": 190753,
+      "done": 262315,
       "total": 421939,
       "unit": "断片",
-      "percent": 45.2,
-      "status": "stopped",
-      "note": "完了作品 860 / 13,328 作品 · Neon:停止 / Codex:停止",
-      "reason": "Codex（ChatGPT Plus）の利用上限で停止中。11:05 PM 頃に再開見込み（その後は自動再開）",
-      "eta": "停止中（再開後に算出）",
+      "percent": 62.2,
+      "status": "running",
+      "note": "完了作品 1,666 / 13,328 作品 · Neon:停止 / Codex:稼働",
+      "ai": "gemini-4-neon-high · Codex gpt-5.6-sol",
+      "reason": "",
+      "eta": "計測中（進捗待ち）",
       "rate": ""
     },
     {
@@ -195,6 +566,7 @@
       "percent": 9.8,
       "status": "stopped",
       "note": "残り 8,115 駅 · 待機中",
+      "ai": "gemini-4-neon-high",
       "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
       "eta": "停止中（再開後に算出）",
       "rate": ""
@@ -209,6 +581,7 @@
       "percent": 61.4,
       "status": "stopped",
       "note": "ワーカー停止中",
+      "ai": "gemini-4-neon-high",
       "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
       "eta": "停止中（再開後に算出）",
       "rate": ""
@@ -223,6 +596,7 @@
       "percent": 32.5,
       "status": "stopped",
       "note": "未完パックあり・停止中",
+      "ai": "gemini-4-neon-high",
       "reason": "ワーカー未起動（実行プロセスなし・実行ログなし）",
       "eta": "停止中（再開後に算出）",
       "rate": ""
@@ -237,6 +611,7 @@
       "percent": 17.9,
       "status": "stopped",
       "note": "登録済 179 曲 · おみくじ文庫の次に最優先で完成予定",
+      "ai": "gemini-4-neon",
       "reason": "待機中（優先②：おみくじ文庫の次・見知らぬ駅より先に、目標1,000曲へ拡充予定）",
       "eta": "停止中（再開後に算出）",
       "rate": ""
@@ -244,29 +619,34 @@
   ],
   "quotas": [
     {
-      "label": "Gemini · 週間枠",
-      "remaining": 0,
-      "reset": "2026-12-26T23:59:29Z"
-    },
-    {
-      "label": "Claude/GPT · 週間枠",
-      "remaining": 0,
-      "reset": "2026-12-27T04:42:56Z"
+      "label": "Claude/GPT · 5時間枠",
+      "remaining": 100,
+      "reset": ""
     },
     {
       "label": "Codex · 5時間枠",
-      "remaining": 6,
-      "reset": "12/26 23:05"
+      "remaining": 52,
+      "reset": "12/28 11:57"
+    },
+    {
+      "label": "Gemini · 週間枠",
+      "remaining": 0,
+      "reset": "2027-01-02T23:59:29Z"
+    },
+    {
+      "label": "Claude/GPT · 週間枠",
+      "remaining": 38,
+      "reset": "2027-01-03T07:32:20Z"
     },
     {
       "label": "Codex · 週間枠",
-      "remaining": 54,
-      "reset": "01/02 07:51"
+      "remaining": 30,
+      "reset": "01/03 10:22"
     }
   ],
   "health": {
     "intervalMin": 30,
-    "checkedAt": "12/26 23:03",
+    "checkedAt": "12/28 07:15",
     "status": "warn",
     "alerts": [],
     "checks": [
@@ -274,50 +654,50 @@
         "id": "cpu",
         "name": "CPU",
         "status": "ok",
-        "percent": 25.5,
-        "value": "26%",
-        "detail": "3.06 / 12core"
+        "percent": 14.3,
+        "value": "14%",
+        "detail": "1.71 / 12core"
       },
       {
         "id": "memory",
         "name": "メモリ",
         "status": "warn",
-        "percent": 80.1,
-        "value": "80%",
-        "detail": "使用 25.6 / 32 GB"
+        "percent": 52.6,
+        "value": "53%",
+        "detail": "使用 16.8 / 32 GB"
       },
       {
         "id": "disk-内蔵 SSD",
         "name": "内蔵 SSD",
         "status": "ok",
-        "percent": 64.2,
-        "value": "空き 594GB（すぐ使える 356GB）",
-        "detail": "使用 64% / 全 995GB"
+        "percent": 39.7,
+        "value": "空き 600GB（すぐ使える 379GB）",
+        "detail": "使用 40% / 全 995GB"
       },
       {
         "id": "disk-Lagado SSD",
         "name": "Lagado SSD",
         "status": "ok",
-        "percent": 31.4,
-        "value": "空き 686GB",
-        "detail": "使用 31% / 全 1000GB"
+        "percent": 35.5,
+        "value": "空き 645GB（すぐ使える 645GB）",
+        "detail": "使用 36% / 全 1000GB"
       },
       {
         "id": "disk-buffalo_4T",
         "name": "buffalo_4T",
         "status": "ok",
-        "percent": 58.4,
-        "value": "空き 1666GB",
-        "detail": "使用 58% / 全 4000GB"
+        "percent": 60.5,
+        "value": "空き 1581GB（すぐ使える 1581GB）",
+        "detail": "使用 60% / 全 4000GB"
       },
       {
         "id": "network",
         "name": "通信",
         "status": "ok",
         "percent": 100.0,
-        "ms": 11,
-        "value": "11ms",
-        "detail": "lagado.jp 11ms"
+        "ms": 12,
+        "value": "12ms",
+        "detail": "lagado.jp 12ms"
       },
       {
         "id": "schedule",
@@ -330,7 +710,7 @@
   },
   "selfHeal": {
     "intervalMin": 5,
-    "checkedAt": "12/26 22:58",
+    "checkedAt": "12/28 07:41",
     "allOk": true,
     "services": [
       {
@@ -366,10 +746,16 @@
   },
   "diskTrend": {
     "lowThresholdGB": 30.0,
-    "spanDays": 1.9,
-    "consumeGBPerDay": 16.8,
-    "daysToLow": 19.0,
-    "projection": null,
+    "spanDays": 3.2,
+    "consumeGBPerDay": 7.6,
+    "daysToLow": 46.0,
+    "projection": {
+      "totalGB": 994.6,
+      "usedNowGB": 615.5,
+      "usedYearGB": 994.6,
+      "freeYearGB": 0.0,
+      "full": true
+    },
     "series": [
       {
         "ts": 1798131593.0,
@@ -1165,15 +1551,582 @@
         "internalFinderFreeGB": 593.9,
         "lagadoFreeGB": 686.4,
         "unitGB": true
+      },
+      {
+        "ts": 1798295678.0,
+        "label": "12/26 23:34",
+        "internalFreeGB": 354.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 593.1,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798297550.0,
+        "label": "12/27 00:05",
+        "internalFreeGB": 354.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.3,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798299418.0,
+        "label": "12/27 00:36",
+        "internalFreeGB": 354.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.5,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798301288.0,
+        "label": "12/27 01:08",
+        "internalFreeGB": 354.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.5,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798303158.0,
+        "label": "12/27 01:39",
+        "internalFreeGB": 355.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.8,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798305023.0,
+        "label": "12/27 02:10",
+        "internalFreeGB": 354.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.4,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798306891.0,
+        "label": "12/27 02:41",
+        "internalFreeGB": 354.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.1,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798308755.0,
+        "label": "12/27 03:12",
+        "internalFreeGB": 354.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.1,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798310619.0,
+        "label": "12/27 03:43",
+        "internalFreeGB": 354.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.1,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798312482.0,
+        "label": "12/27 04:14",
+        "internalFreeGB": 354.3,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.9,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798314345.0,
+        "label": "12/27 04:45",
+        "internalFreeGB": 353.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.5,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798316208.0,
+        "label": "12/27 05:16",
+        "internalFreeGB": 353.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.1,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798318070.0,
+        "label": "12/27 05:47",
+        "internalFreeGB": 352.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.5,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798319933.0,
+        "label": "12/27 06:18",
+        "internalFreeGB": 352.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.4,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798321798.0,
+        "label": "12/27 06:49",
+        "internalFreeGB": 352.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.8,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798323662.0,
+        "label": "12/27 07:21",
+        "internalFreeGB": 352.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.6,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798325526.0,
+        "label": "12/27 07:52",
+        "internalFreeGB": 351.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.3,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798327392.0,
+        "label": "12/27 08:23",
+        "internalFreeGB": 351.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.2,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798329255.0,
+        "label": "12/27 08:54",
+        "internalFreeGB": 352.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.7,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798331120.0,
+        "label": "12/27 09:25",
+        "internalFreeGB": 352.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.2,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798332990.0,
+        "label": "12/27 09:56",
+        "internalFreeGB": 351.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.4,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798334851.0,
+        "label": "12/27 10:27",
+        "internalFreeGB": 355.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.8,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798336726.0,
+        "label": "12/27 10:58",
+        "internalFreeGB": 354.3,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.9,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798338593.0,
+        "label": "12/27 11:29",
+        "internalFreeGB": 354.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.7,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798340460.0,
+        "label": "12/27 12:01",
+        "internalFreeGB": 353.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.5,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798342330.0,
+        "label": "12/27 12:32",
+        "internalFreeGB": 353.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.4,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798344200.0,
+        "label": "12/27 13:03",
+        "internalFreeGB": 353.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.4,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798346069.0,
+        "label": "12/27 13:34",
+        "internalFreeGB": 355.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.8,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798347939.0,
+        "label": "12/27 14:05",
+        "internalFreeGB": 354.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.5,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798349807.0,
+        "label": "12/27 14:36",
+        "internalFreeGB": 355.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.8,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798351676.0,
+        "label": "12/27 15:07",
+        "internalFreeGB": 355.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 599.7,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798353542.0,
+        "label": "12/27 15:39",
+        "internalFreeGB": 360.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 605.5,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798355409.0,
+        "label": "12/27 16:10",
+        "internalFreeGB": 360.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 605.3,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798357224.0,
+        "label": "12/27 16:40",
+        "internalFreeGB": 360.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 605.6,
+        "lagadoFreeGB": 686.4,
+        "unitGB": true
+      },
+      {
+        "ts": 1798359064.0,
+        "label": "12/27 17:11",
+        "internalFreeGB": 358.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 603.1,
+        "lagadoFreeGB": 685.0,
+        "unitGB": true
+      },
+      {
+        "ts": 1798360896.0,
+        "label": "12/27 17:41",
+        "internalFreeGB": 356.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.3,
+        "lagadoFreeGB": 648.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798362768.0,
+        "label": "12/27 18:12",
+        "internalFreeGB": 357.3,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 602.0,
+        "lagadoFreeGB": 648.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798364636.0,
+        "label": "12/27 18:43",
+        "internalFreeGB": 357.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 602.1,
+        "lagadoFreeGB": 648.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798366505.0,
+        "label": "12/27 19:15",
+        "internalFreeGB": 357.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.7,
+        "lagadoFreeGB": 648.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798368371.0,
+        "label": "12/27 19:46",
+        "internalFreeGB": 356.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.5,
+        "lagadoFreeGB": 648.1,
+        "unitGB": true
+      },
+      {
+        "ts": 1798370172.0,
+        "label": "12/27 20:16",
+        "internalFreeGB": 356.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 601.2,
+        "lagadoFreeGB": 647.0,
+        "unitGB": true
+      },
+      {
+        "ts": 1798372048.0,
+        "label": "12/27 20:47",
+        "internalFreeGB": 353.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.2,
+        "lagadoFreeGB": 646.5,
+        "unitGB": true
+      },
+      {
+        "ts": 1798373916.0,
+        "label": "12/27 21:18",
+        "internalFreeGB": 353.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.0,
+        "lagadoFreeGB": 646.6,
+        "unitGB": true
+      },
+      {
+        "ts": 1798375731.0,
+        "label": "12/27 21:48",
+        "internalFreeGB": 351.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 595.7,
+        "lagadoFreeGB": 646.8,
+        "unitGB": true
+      },
+      {
+        "ts": 1798377534.0,
+        "label": "12/27 22:18",
+        "internalFreeGB": 350.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 594.8,
+        "lagadoFreeGB": 645.2,
+        "unitGB": true
+      },
+      {
+        "ts": 1798379436.0,
+        "label": "12/27 22:50",
+        "internalFreeGB": 355.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 600.4,
+        "lagadoFreeGB": 644.9,
+        "unitGB": true
+      },
+      {
+        "ts": 1798381343.0,
+        "label": "12/27 23:22",
+        "internalFreeGB": 354.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.3,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798383238.0,
+        "label": "12/27 23:53",
+        "internalFreeGB": 353.6,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 596.0,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798385139.0,
+        "label": "12/28 00:25",
+        "internalFreeGB": 352.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 595.0,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798387032.0,
+        "label": "12/28 00:57",
+        "internalFreeGB": 352.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.6,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798388924.0,
+        "label": "12/28 01:28",
+        "internalFreeGB": 353.4,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.0,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798390818.0,
+        "label": "12/28 02:00",
+        "internalFreeGB": 354.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.9,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798392711.0,
+        "label": "12/28 02:31",
+        "internalFreeGB": 354.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.7,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798394601.0,
+        "label": "12/28 03:03",
+        "internalFreeGB": 353.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.8,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798396495.0,
+        "label": "12/28 03:34",
+        "internalFreeGB": 354.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.2,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798398386.0,
+        "label": "12/28 04:06",
+        "internalFreeGB": 354.2,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.9,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798400279.0,
+        "label": "12/28 04:37",
+        "internalFreeGB": 354.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.3,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798402169.0,
+        "label": "12/28 05:09",
+        "internalFreeGB": 354.5,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 597.9,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798404080.0,
+        "label": "12/28 05:41",
+        "internalFreeGB": 354.9,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.4,
+        "lagadoFreeGB": 645.3,
+        "unitGB": true
+      },
+      {
+        "ts": 1798405971.0,
+        "label": "12/28 06:12",
+        "internalFreeGB": 354.7,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.1,
+        "lagadoFreeGB": 645.2,
+        "unitGB": true
+      },
+      {
+        "ts": 1798407863.0,
+        "label": "12/28 06:44",
+        "internalFreeGB": 355.0,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.4,
+        "lagadoFreeGB": 645.2,
+        "unitGB": true
+      },
+      {
+        "ts": 1798409754.0,
+        "label": "12/28 07:15",
+        "internalFreeGB": 354.8,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 598.0,
+        "lagadoFreeGB": 645.2,
+        "unitGB": true
+      },
+      {
+        "ts": 1798410946.0,
+        "label": "12/28 07:35",
+        "internalFreeGB": 379.1,
+        "internalTotalGB": 994.6,
+        "internalFinderFreeGB": 600.2,
+        "lagadoFreeGB": 644.7,
+        "unitGB": true
       }
     ]
   },
   "watchers": [
     {
       "name": "Codex CLI（ChatGPT Plus）",
-      "active": false,
-      "state": "待機中",
-      "detail": "ChatGPT Plus · 自動再開対象"
+      "active": true,
+      "state": "稼働中（ルビ精査）",
+      "detail": "ChatGPT Plus · codex exec 実行中"
     },
     {
       "name": "見知らぬ駅 · 音読み辞書",
@@ -1200,18 +2153,30 @@
       "detail": "jp.lagado.ops-dashboard"
     }
   ],
+  "members": [
+    {
+      "id": "qwen4",
+      "name": "Qwen4",
+      "role": "単純な下書き",
+      "ok": false,
+      "busy": false,
+      "detail": "Splash が止まっている",
+      "doing": "止まっている。文章は書いていない。",
+      "note": "止まっている。文章は書いていない。"
+    }
+  ],
   "foreground": [
     {
       "name": "見知らぬ駅 / lagado.jp (laggard-institute)",
       "branch": "cursor/mishiranu-native-ios-64a3",
       "dirtyCount": 5,
-      "lastCommit": "b72d3299 ops: 定期監視ステータスを更新 (35 hours ago)"
+      "lastCommit": "de39736d ops: 夜間バグチェックの見逃しと、同じリポジトリの二重確認を直す (2 hours ago)"
     },
     {
       "name": "おみくじ文庫 (omikuji-bunko-work)",
       "branch": "wip/backup-2026-12-24",
-      "dirtyCount": 329,
-      "lastCommit": "81f420a chore(android): bump versionCode to 56 and versionName to 2.1 (2 days ago)"
+      "dirtyCount": 1133,
+      "lastCommit": "70e66d3 Keep ruby alignment from stopping a draw when the reading is short. (2 hours ago)"
     }
   ]
 }

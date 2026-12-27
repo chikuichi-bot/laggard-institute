@@ -332,6 +332,48 @@ def launchd_loaded(label: str) -> bool:
     return any(line.endswith(f"\t{label}") or line.strip() == label for line in r.stdout.splitlines())
 
 
+def collect_local_members() -> list[dict]:
+    """端末内の単純作業メンバー。自己復旧では再起動しない。"""
+    alive = False
+    busy = False
+    detail = "Splash が止まっている"
+    try:
+        import urllib.request
+        with urllib.request.urlopen("http://127.0.0.1:8010/v1/models", timeout=2) as res:
+            alive = res.status == 200
+            detail = "http://127.0.0.1:8010/" if alive else f"応答 {res.status}"
+    except Exception:
+        alive = False
+    if alive:
+        try:
+            established = subprocess.run(
+                ["lsof", "-nP", "-iTCP:8010", "-sTCP:ESTABLISHED"],
+                capture_output=True,
+                text=True,
+            )
+            busy = established.returncode == 0 and any(
+                line.strip() for line in established.stdout.splitlines()[1:]
+            )
+        except Exception:
+            busy = False
+    if not alive:
+        doing = "止まっている。文章は書いていない。"
+    elif busy:
+        doing = "いま、渡された文章の下書きを書いている。"
+    else:
+        doing = "起動しているが、いまは文章を書いていない。頼まれた下書きを待っている。"
+    return [{
+        "id": "qwen4",
+        "name": "Qwen4",
+        "role": "単純な下書き",
+        "ok": alive,
+        "busy": busy,
+        "detail": detail,
+        "doing": doing,
+        "note": doing,
+    }]
+
+
 def collect_watchers() -> list[dict]:
     """自動再開・監視ジョブの状態を収集する。"""
     readings_la = launchd_loaded("jp.lagado.mishiranu-readings-auto")
@@ -524,6 +566,46 @@ def _find_quota(quotas: list[dict], *keys: str) -> dict | None:
     return None
 
 
+PAUSE_CODEX = Path.home() / ".lagado" / "pause-codex"
+
+
+def planned_ai(task: dict) -> str:
+    """Card label for the AI this job is set to use."""
+    tid = str(task.get("id") or "")
+    title = str(task.get("title") or "")
+    worker = str(task.get("worker") or "")
+    if tid == "omikuji-ruby":
+        if PAUSE_CODEX.exists():
+            return "gemini-4-neon-high · Codex gpt-5.6-sol（停止中）"
+        return "gemini-4-neon-high · Codex gpt-5.6-sol"
+    if tid in {"mishiranu-stations", "mishiranu-readings", "mishiranu-wave2"}:
+        return "gemini-4-neon-high"
+    if tid == "personal-radio":
+        return "gemini-4-neon"
+    if tid in {"omikuji-v2-build", "grok-cursor-icloud-backup"}:
+        return "なし"
+    if tid in {"omikuji-explanations", "grok-sorakara-backyard-order-fix", "grok-past-today-codex-review"}:
+        return "Codex gpt-5.6-sol"
+    if "Qwen4" in title:
+        return "Qwen4 · Grok Build"
+    if "gemma3" in title:
+        return "gemma3:27b · Grok Build"
+    if "Claude" in worker or "GPT" in worker or "Claude" in title:
+        return "Claude / GPT"
+    if worker.startswith("Grok") or title.startswith("Grok"):
+        return "Grok Build"
+    if "Gemini" in worker:
+        return "gemini-4-neon-high"
+    if "Codex" in worker:
+        return "Codex gpt-5.6-sol"
+    return "なし"
+
+
+def annotate_planned_ai(tasks: list[dict]) -> None:
+    for task in tasks:
+        task["ai"] = planned_ai(task)
+
+
 def annotate_stop_reasons(tasks: list[dict], quotas: list[dict]) -> None:
     """停止中のタスクに「なぜ止まっているか」を付ける（ログ・クォータの実測から判定）。"""
     g5 = _find_quota(quotas, "Gemini", "5時間")
@@ -657,6 +739,18 @@ def upload_to_sakura() -> None:
         if fpath.exists():
             with fpath.open("rb") as f:
                 ftp.storbinary(f"STOR {fname}", f)
+    ejp_dir = OPS_DIR / "ejp"
+    if ejp_dir.is_dir():
+        try:
+            ftp.mkd("ejp")
+        except error_perm:
+            pass
+        ftp.cwd("ejp")
+        for icon in sorted(ejp_dir.iterdir()):
+            if icon.is_file() and icon.suffix.lower() in {".svg", ".txt"}:
+                with icon.open("rb") as f:
+                    ftp.storbinary(f"STOR {icon.name}", f)
+        ftp.cwd("..")
     trigger = OPS_DIR / "server" / "trigger.php"
     if trigger.exists():
         with trigger.open("rb") as f:
@@ -1188,6 +1282,11 @@ def _disk_metric(path: Path, label: str, warn_pct: float = 85.0, crit_pct: float
         status = "warn"
     else:
         status = "ok"
+    # 円グラフの中央は Finder の空き。使用率も同じ基準に揃える。
+    # 警告は、今すぐ書き込める空きが少ないときだけ出す。
+    shown_free_gb = finder_gb if finder_gb is not None else avail_gb
+    shown_used_pct = ((total_gb - shown_free_gb) / total_gb * 100.0) if total_gb else 0.0
+    shown_used_pct = max(0.0, min(100.0, shown_used_pct))
     if finder_gb is not None:
         value = f"空き {finder_gb:.0f}GB（すぐ使える {avail_gb:.0f}GB）"
     else:
@@ -1196,9 +1295,9 @@ def _disk_metric(path: Path, label: str, warn_pct: float = 85.0, crit_pct: float
         "id": f"disk-{label}",
         "name": label,
         "status": status,
-        "percent": round(used_pct, 1),
+        "percent": round(shown_used_pct, 1),
         "value": value,
-        "detail": f"使用 {used_pct:.0f}% / 全 {total_gb:.0f}GB",
+        "detail": f"使用 {shown_used_pct:.0f}% / 全 {total_gb:.0f}GB",
     }
 
 
@@ -1293,7 +1392,29 @@ def collect_system_health(now: datetime) -> dict:
     due = (now_ts - last_ts) >= 1800 or not cached or "memory" not in cached_ids
 
     if not due:
-        return state["last_health_result"]
+        # CPU などは30分おきのまま。ディスクだけは毎回測り直し、掃除の直後も表示を合わせる。
+        result = dict(cached)
+        fresh_disks = [
+            _disk_metric(Path("/"), "内蔵 SSD"),
+            _disk_metric(Path("/Volumes/Lagado SSD"), "Lagado SSD", warn_pct=88.0, crit_pct=94.0),
+            _disk_metric(Path("/Volumes/buffalo_4T"), "buffalo_4T", warn_pct=95.0, crit_pct=98.0),
+        ]
+        rebuilt: list[dict] = []
+        inserted = False
+        for check in result.get("checks") or []:
+            if str(check.get("id") or "").startswith("disk-"):
+                if not inserted:
+                    rebuilt.extend(fresh_disks)
+                    inserted = True
+                continue
+            rebuilt.append(check)
+        if not inserted:
+            rebuilt.extend(fresh_disks)
+        alerts = [f"{c['name']}: {c['value']}（{c['detail']}）" for c in rebuilt if c.get("status") == "error"]
+        result["checks"] = rebuilt
+        result["alerts"] = alerts
+        result["status"] = "error" if alerts else ("warn" if any(c.get("status") == "warn" for c in rebuilt) else "ok")
+        return result
 
     checks: list[dict] = []
 
@@ -1412,9 +1533,14 @@ def record_disk_history(now: datetime) -> dict:
 
     now_ts = now.timestamp()
     last_ts = float(series[-1]["ts"]) if series else 0.0
-    if now_ts - last_ts >= 1800 or not series:
-        internal = _free_gb(Path("/"))
-        lagado = _free_gb(Path("/Volumes/Lagado SSD"))
+    internal = _free_gb(Path("/"))
+    lagado = _free_gb(Path("/Volumes/Lagado SSD"))
+    jumped = False
+    if internal and series:
+        prev_free = series[-1].get("internalFreeGB")
+        if prev_free is not None and abs(float(internal[0]) - float(prev_free)) >= 1.0:
+            jumped = True
+    if now_ts - last_ts >= 1800 or not series or jumped:
         if internal:
             series.append({
                 "ts": round(now_ts, 0),
@@ -1517,12 +1643,20 @@ def main() -> None:
         collect_personal_radio(),
     ]
     overall_pct = sum(t["percent"] for t in tasks) / len(tasks) if tasks else 0.0
-    quotas = collect_agy_quota() + collect_codex_quota()
+    quotas = sorted(
+        collect_agy_quota() + collect_codex_quota(),
+        key=lambda q: (
+            0 if "5時間" in str(q.get("label") or "") else (1 if "週間" in str(q.get("label") or "") else 2),
+            {"Gemini": 0, "Claude/GPT": 1, "Codex": 2}.get(str(q.get("label") or "").split("·")[0].strip(), 9),
+            str(q.get("label") or ""),
+        ),
+    )
     watchers = collect_watchers()
     self_heal = run_self_heal(now)
     health = collect_system_health(now)
     disk_trend = record_disk_history(now)
     morning = collect_morning_briefing(now)
+    annotate_planned_ai(tasks)
     annotate_stop_reasons(tasks, quotas)
     annotate_etas(tasks, quotas, now)
 
@@ -1539,6 +1673,7 @@ def main() -> None:
         "selfHeal": self_heal,
         "diskTrend": disk_trend,
         "watchers": watchers,
+        "members": collect_local_members(),
         "foreground": [
             collect_git_repo("見知らぬ駅 / lagado.jp (laggard-institute)", ROOT),
             collect_git_repo("おみくじ文庫 (omikuji-bunko-work)", OMIKUJI_ROOT),
