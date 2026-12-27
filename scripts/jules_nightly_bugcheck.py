@@ -29,7 +29,7 @@ AGY_CANDIDATES = (
     Path("/opt/homebrew/bin/agy"),
 )
 CLAUDE_MODEL = "claude-sonnet-5-5-medium"
-DIFF_LIMIT = 80_000
+DIFF_LIMIT = 240_000
 JST = timezone(timedelta(hours=9))
 REVIEW_TIMEOUT_SEC = 8 * 60
 
@@ -51,7 +51,7 @@ def find_today_changed_repos(hours: int = 24) -> list[dict]:
             continue
 
         log = subprocess.run(
-            ["git", "-C", str(p), "log", f"--since={hours} hours ago", "--format=%H", "-n", "50"],
+            ["git", "-C", str(p), "log", f"--since={hours} hours ago", "--format=%H"],
             capture_output=True,
             text=True,
         )
@@ -79,6 +79,11 @@ def find_today_changed_repos(hours: int = 24) -> list[dict]:
             text=True,
         ).stdout.strip()
 
+        stamp = subprocess.run(
+            ["git", "-C", str(p), "log", "-1", "--format=%ct"],
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
         found.append({
             "dir": p.name,
             "path": str(p),
@@ -86,8 +91,20 @@ def find_today_changed_repos(hours: int = 24) -> list[dict]:
             "branch": branch,
             "shas": shas,
             "commits": [subject] if subject else shas[:1],
+            "head_time": int(stamp) if stamp.isdigit() else 0,
         })
-    return found
+    # 同じ GitHub リポジトリのフォルダが複数あっても、新しい側を1回だけ見る
+    best: dict[str, dict] = {}
+    order: list[str] = []
+    for item in found:
+        repo = item["repo"]
+        prev = best.get(repo)
+        if prev is None:
+            best[repo] = item
+            order.append(repo)
+        elif item["head_time"] > prev["head_time"]:
+            best[repo] = item
+    return [best[repo] for repo in order]
 
 
 def notify_iphone(msg: str) -> None:
@@ -120,7 +137,8 @@ def collect_diff(target: dict) -> str:
     if parent.returncode == 0 and parent.stdout.strip():
         cmd = ["git", "-C", repo, "diff", f"{parent.stdout.strip()}..HEAD"]
     else:
-        cmd = ["git", "-C", repo, "show", "--format=", shas[0]]
+        # 最古が初回コミットなら、親が無い。空の木と比べて、範囲内の変更を全部見る
+        cmd = ["git", "-C", repo, "diff", "4b825dc642cb6eb9a060e54bf8d69288fbee4904", "HEAD"]
     res = subprocess.run(cmd, capture_output=True, text=True)
     diff = res.stdout or ""
     if len(diff) > DIFF_LIMIT:
@@ -128,12 +146,20 @@ def collect_diff(target: dict) -> str:
     return diff
 
 
+def diff_was_truncated(diff: str) -> bool:
+    return diff.endswith("[diff truncated]\n")
+
+
 def finding_headline(review: str) -> str:
-    for ln in review.splitlines():
-        s = ln.strip()
-        if s:
-            return s[:180]
-    return "指摘なし"
+    lines = [ln.strip() for ln in review.splitlines() if ln.strip()]
+    if not lines:
+        return "指摘なし"
+    first = re.sub(r"[。．.\s]+$", "", lines[0])
+    if first in ("指摘なし", "問題なし"):
+        for ln in lines[1:]:
+            if re.match(r"\d+[\.\)]", ln) or ln.startswith("指摘"):
+                return ln[:180]
+    return lines[0][:180]
 
 
 def has_finding(review: str) -> bool:
@@ -141,17 +167,20 @@ def has_finding(review: str) -> bool:
         return False
     first = next((ln.strip() for ln in review.splitlines() if ln.strip()), "")
     first_core = re.sub(r"[。．.\s]+$", "", first)
+    numbered = bool(re.search(r"^\s*\d+[\.\)]\s+\S", review, flags=re.M))
     if first_core in ("指摘なし", "問題なし"):
-        return False
-    low = review.lower()
+        # 先頭が指摘なしでも、後から番号付きの指摘が続くなら見逃さない
+        return numbered
+    # 本文の途中に no findings と書いてあっても、先頭が指摘なら指摘として扱う
+    low_first = first.lower()
     clean_markers = (
         "no actionable",
         "no findings",
         "without introducing an identifiable functional regression",
     )
-    if any(marker in low for marker in clean_markers):
+    if any(marker in low_first for marker in clean_markers) and not numbered:
         return False
-    if re.search(r'"findings"\s*:\s*\[\s*\]', review):
+    if re.search(r'"findings"\s*:\s*\[\s*\]', review) and not numbered:
         return False
     return True
 
@@ -160,10 +189,14 @@ def run_review(agy: str, target: dict) -> tuple[bool, str]:
     diff = collect_diff(target)
     if not diff.strip():
         return True, "指摘なし"
+    truncated_note = ""
+    if diff_was_truncated(diff):
+        truncated_note = "diff は途中で切れています。読めた範囲だけ指摘し、先頭にその旨を書いてください。\n"
     prompt = (
         "次の git diff だけを読んで、バグ・クラッシュ・境界条件の見落としだけを日本語で短く書いてください。"
         "問題がなければ先頭に「指摘なし」とだけ書いてください。"
-        "ファイルは変更しないでください。大きな仕様変更やリファクタは提案しないでください。\n\n"
+        "ファイルは変更しないでください。大きな仕様変更やリファクタは提案しないでください。\n"
+        f"{truncated_note}\n"
         f"リポジトリ: {target['repo']}\n"
         f"ブランチ: {target['branch']}\n\n"
         f"{diff}"
@@ -238,9 +271,19 @@ def main() -> int:
             print(f"指摘: {finding_headline(review)}")
         else:
             print("指摘: なし")
-        for ln in review.splitlines()[1:12]:
-            if ln.strip():
-                print(f"  {ln.strip()[:240]}")
+        printed = 0
+        seen_headline = False
+        for ln in review.splitlines():
+            s = ln.strip()
+            if not s:
+                continue
+            if not seen_headline:
+                seen_headline = True
+                continue
+            print(f"  {s[:240]}")
+            printed += 1
+            if printed >= 11:
+                break
 
     summary = f"夜間バグチェック: {checked}件確認"
     if findings:
